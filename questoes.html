@@ -420,13 +420,18 @@ async function init(){
   let rs=[]
   try{rs=await todasLinhas(function(){return _supabase.from('questao_respostas').select('questao_id,correta,respondido_em').eq('aluno_id',_alunoId).order('questao_id')})}catch(e){rs=[]}
   rs.forEach(function(r){_resp[r.questao_id]={correta:r.correta,em:r.respondido_em}})
+  // estatistica: TODAS as tentativas (refazer e acertar nao apaga o erro de antes)
+  let tents=null
+  try{tents=await todasLinhas(function(){return _supabase.from('questao_tentativas').select('correta,respondido_em').eq('aluno_id',_alunoId).order('id')})}catch(e){tents=null}
+  if(tents&&tents.length>=rs.length){_tent={t:tents.length,a:tents.filter(function(x){return x.correta}).length}}
+  else{_tent=null;tents=rs}
   // a coluna de confianca so existe depois de rodar atualizacao-metacognicao.sql
   try{const tc=await _supabase.from('questao_respostas').select('confianca').limit(1);_temConf=!tc.error}catch(e){_temConf=false}
 
   if(al&&al.meta_questoes_dia)_metaDia=al.meta_questoes_dia
   // "hoje" no horario local (antes usava o horario de Londres e virava o dia as 21h)
   const hj=diaLocal(new Date())
-  _respHoje=rs.filter(function(r){return r.respondido_em&&diaLocal(new Date(r.respondido_em))===hj}).length
+  _respHoje=tents.filter(function(r){return r.respondido_em&&diaLocal(new Date(r.respondido_em))===hj}).length
   renderMeta()
 
   await carregarFacetas()
@@ -568,16 +573,21 @@ function renderMeta(){
     +'<div style="color:var(--tx3);font-size:11px">questoes hoje</div></div></div></div>'
 }
 
+// contagem de todas as tentativas (null = banco ainda sem o historico: conta a ultima resposta)
+let _tent=null
+function contarTentativa(acertou){if(_tent){_tent.t++;if(acertou)_tent.a++}}
 function renderEstat(){
   const ids=Object.keys(_resp)
-  const ac=ids.filter(function(i){return _resp[i].correta}).length
-  const pct=ids.length?Math.round(ac/ids.length*100):0
+  const tot=_tent?_tent.t:ids.length
+  const ac=_tent?_tent.a:ids.filter(function(i){return _resp[i].correta}).length
+  const pct=tot?Math.round(ac/tot*100):0
   const cor=pct>=70?'#6ddba0':pct>=50?'#e8b04b':'#f07171'
   document.getElementById('est').innerHTML=
-    '<div class="est-c"><div class="est-n" style="color:var(--ouro)">'+ids.length+'</div><div class="est-l">Resolvidas</div></div>'
+    '<div class="est-c"><div class="est-n" style="color:var(--ouro)">'+tot+'</div><div class="est-l">Resolvidas</div></div>'
    +'<div class="est-c"><div class="est-n" style="color:#6ddba0">'+ac+'</div><div class="est-l">Acertos</div></div>'
-   +'<div class="est-c"><div class="est-n" style="color:#f07171">'+(ids.length-ac)+'</div><div class="est-l">Erros</div></div>'
-   +'<div class="est-c"><div class="est-n" style="color:'+(ids.length?cor:'var(--tx3)')+'">'+(ids.length?pct+'%':'--')+'</div><div class="est-l">Aproveitamento</div></div>'
+   +'<div class="est-c"><div class="est-n" style="color:#f07171">'+(tot-ac)+'</div><div class="est-l">Erros</div></div>'
+   +'<div class="est-c"><div class="est-n" style="color:'+(tot?cor:'var(--tx3)')+'">'+(tot?pct+'%':'--')+'</div><div class="est-l">Aproveitamento</div></div>'
+   +(_tent&&tot>ids.length?'<div style="grid-column:1/-1;font-size:11px;color:var(--tx4);text-align:center">Conta toda resolucao: '+ids.length+' questoes diferentes, '+(tot-ids.length)+' refeitas</div>':'')
 }
 
 function setStatus(s){
@@ -784,6 +794,7 @@ async function responder(id){
   })
 
   _resp[id]={correta:acertou,visto:true,em:new Date().toISOString()}
+  contarTentativa(acertou)
   _respHoje++
   contarSessaoCron(acertou)
   renderEstat();renderMeta()
@@ -1689,7 +1700,7 @@ async function finalizarSimulado(){
     const d=q.disciplina||'?'
     if(!porD[d])porD[d]={t:0,a:0}
     porD[d].t++; if(ok)porD[d].a++
-    if(r){const ln={aluno_id:_alunoId,questao_id:q.id,resposta:r,correta:ok,respondido_em:new Date().toISOString()};if(_temConf)ln.confianca=_simConf[q.id]||null;linhas.push(ln)}
+    if(r){const ln={aluno_id:_alunoId,questao_id:q.id,resposta:r,correta:ok,respondido_em:new Date().toISOString()};if(_temConf)ln.confianca=_simConf[q.id]||null;linhas.push(ln);contarTentativa(ok)}
     _resp[q.id]={correta:ok,em:new Date().toISOString()}
   })
 

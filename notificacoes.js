@@ -103,7 +103,7 @@
   /* ---------------- LGPD: meus dados ---------------- */
   var TABELAS = [
     ['alunos', 'id'], ['config_cronograma', 'aluno_id'], ['sessoes_estudo', 'aluno_id'], ['registros_diarios', 'aluno_id'],
-    ['questao_respostas', 'aluno_id'], ['questao_comentarios', 'aluno_id'], ['caderno_erros', 'aluno_id'],
+    ['questao_respostas', 'aluno_id'], ['questao_tentativas', 'aluno_id'], ['questao_comentarios', 'aluno_id'], ['caderno_erros', 'aluno_id'],
     ['flashcards', 'aluno_id'], ['flashcard_progresso', 'aluno_id'], ['edital_progresso', 'aluno_id'],
     ['simulado_tentativas', 'aluno_id'], ['sim_resultados', 'aluno_id'], ['sim_respostas', 'aluno_id'],
     ['lei_leituras', 'aluno_id'], ['relatorio_ciclo_visto', 'aluno_id'], ['cronograma_log', 'aluno_id'],

@@ -31,7 +31,7 @@ async function rcMedir (alunoId, p) {
   var res = await Promise.all([
     _supabase.from('sessoes_estudo').select('data,concluida,tempo_minutos,questoes_feitas,questoes_certas,caderno_erros_lido,disciplina')
       .eq('aluno_id', alunoId).gte('data', p.ini).lt('data', p.fimExcl).limit(1000),
-    _supabase.from('questao_respostas').select('correta,respondido_em').eq('aluno_id', alunoId)
+    _supabase.from('questao_tentativas').select('correta,respondido_em').eq('aluno_id', alunoId)
       .gte('respondido_em', tz(desde)).lt('respondido_em', tz(ate)).limit(5000),
     _supabase.from('simulado_tentativas').select('acertos,total,finalizado_em').eq('aluno_id', alunoId)
       .gte('finalizado_em', tz(desde)).lt('finalizado_em', tz(ate)).limit(200)

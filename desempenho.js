@@ -30,10 +30,10 @@ async function buscarDesempenhoAssuntos (alunoId, desde, ate) {
   } catch (e) {}
   // plano B (antes de rodar o SQL)
   var rs = await desLinhas(function () {
-    var q = _supabase.from('questao_respostas').select('questao_id,correta,respondido_em').eq('aluno_id', alunoId)
+    var q = _supabase.from('questao_tentativas').select('questao_id,correta,respondido_em').eq('aluno_id', alunoId)
     if (desde) q = q.gte('respondido_em', desde)
     if (ate) q = q.lt('respondido_em', ate)
-    return q.order('questao_id')
+    return q.order('id')
   })
   if (!rs.length) return []
   var ids = rs.map(function (x) { return x.questao_id }).filter(function (x, i, a) { return a.indexOf(x) === i })

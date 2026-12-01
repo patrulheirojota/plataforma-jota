@@ -3173,7 +3173,7 @@ function alternarFlashMeta(ocultar){try{localStorage.setItem('fc_off_'+_alunoId,
 async function carregarMetasDia(){
   const ini=new Date();ini.setHours(0,0,0,0)
   try{
-    const r=await _supabase.from('questao_respostas').select('questao_id').eq('aluno_id',_alunoId).gte('respondido_em',ini.toISOString())
+    const r=await _supabase.from('questao_tentativas').select('questao_id').eq('aluno_id',_alunoId).gte('respondido_em',ini.toISOString())
     _metas.q=r.error?0:(r.data||[]).length
   }catch(e){_metas.q=0}
   try{

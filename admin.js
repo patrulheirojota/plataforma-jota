@@ -1623,7 +1623,7 @@ async function abrirRelatorioCiclo(aluno_id) {
 
   const [rs, rq, rn, rl] = await Promise.all([
     _supabase.from('sessoes_estudo').select('*').eq('aluno_id',aluno_id).gte('data',ini).lte('data',fim),
-    _supabase.from('questao_respostas').select('correta,respondido_em').eq('aluno_id',aluno_id).gte('respondido_em',ini+'T00:00:00'),
+    _supabase.from('questao_tentativas').select('correta,respondido_em').eq('aluno_id',aluno_id).gte('respondido_em',ini+'T00:00:00').limit(5000),
     _supabase.from('anotacoes_aluno').select('*').eq('aluno_id',aluno_id).gte('criado_em',ini+'T00:00:00').order('criado_em'),
     _supabase.from('cronograma_log').select('*').eq('aluno_id',aluno_id).gte('criado_em',ini+'T00:00:00').order('criado_em',{ascending:false})
   ])

@@ -264,8 +264,8 @@ async function carregar(){
     _supabase.from('alunos').select('id,nome,concursos(nome)'),
     pag(function(){return _supabase.from('sessoes_estudo').select('aluno_id,tempo_minutos,questoes_feitas,questoes_certas,concluida,data').eq('concluida',true).gte('data',desde).order('id')},
         function(){return _supabase.from('sessoes_estudo').select('aluno_id,tempo_minutos,questoes_feitas,questoes_certas,concluida,data').eq('concluida',true).gte('data',desde)}),
-    pag(function(){return _supabase.from('questao_respostas').select('aluno_id,correta,respondido_em').gte('respondido_em',new Date(desde+'T00:00:00').toISOString()).order('aluno_id').order('questao_id')},
-        function(){return _supabase.from('questao_respostas').select('aluno_id,correta,respondido_em').gte('respondido_em',new Date(desde+'T00:00:00').toISOString())}),
+    pag(function(){return _supabase.from('questao_tentativas').select('aluno_id,correta,respondido_em').gte('respondido_em',new Date(desde+'T00:00:00').toISOString()).order('id')},
+        function(){return _supabase.from('questao_tentativas').select('aluno_id,correta,respondido_em').gte('respondido_em',new Date(desde+'T00:00:00').toISOString())}),
     pag(function(){return _supabase.from('registros_diarios').select('aluno_id,questoes_feitas,questoes_certas,cumpriu,data').gte('data',desde).order('aluno_id').order('data')},
         function(){return _supabase.from('registros_diarios').select('aluno_id,questoes_feitas,questoes_certas,cumpriu,data').gte('data',desde)})
   ])
