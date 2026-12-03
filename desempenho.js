@@ -29,6 +29,10 @@ async function buscarDesempenhoAssuntos (alunoId, desde, ate) {
     if (!r.error && Array.isArray(r.data)) return r.data
   } catch (e) {}
   // plano B (antes de rodar o SQL)
+  try {
+    var mk = await _supabase.from('questoes_marco').select('desde').eq('aluno_id', alunoId).maybeSingle()
+    if (mk && !mk.error && mk.data && mk.data.desde && (!desde || mk.data.desde > desde)) desde = mk.data.desde
+  } catch (e) {}
   var rs = await desLinhas(function () {
     var q = _supabase.from('questao_tentativas').select('questao_id,correta,respondido_em').eq('aluno_id', alunoId)
     if (desde) q = q.gte('respondido_em', desde)

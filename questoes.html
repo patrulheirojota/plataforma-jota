@@ -163,6 +163,7 @@
     <section class="sec on" id="sec-questoes" style="display:none">
       <div id="meta-dia"></div>
       <div class="est" id="est"></div>
+      <div id="est-zerar" style="text-align:center;font-size:12px;margin:-8px 0 10px;line-height:1.7"></div>
       <div style="text-align:right;margin:-6px 0 12px"><a onclick="ir('cronograma.html#desempenho')" style="color:var(--ouro);font-size:12.5px;font-weight:700;cursor:pointer">📈 Ver meu desempenho por assunto →</a></div>
       <div id="treinar-aviso"></div>
       <div class="painel" style="margin-bottom:16px">
@@ -417,12 +418,20 @@ async function init(){
     .map(function(x){return '<div class="chip'+(x[0]==='todas'?' on':'')+'" data-st="'+x[0]+'" onclick="setStatus(\''+x[0]+'\')">'+x[1]+'</div>'}).join('')
 
   // todas as respostas (de 1000 em 1000: quem ja respondeu mais de 1000 nao perde o historico)
+  // estatisticas zeradas: so conta o que foi respondido a partir do marco (nada e apagado)
+  _marco=null;_temMarco=false
+  try{const mk=await _supabase.from('questoes_marco').select('desde').eq('aluno_id',_alunoId).maybeSingle();_temMarco=!mk.error;if(mk.data&&mk.data.desde)_marco=mk.data.desde}catch(e){_temMarco=false}
+  const depoisMarco=function(r){return !_marco||(r.respondido_em&&new Date(r.respondido_em)>=new Date(_marco))}
   let rs=[]
   try{rs=await todasLinhas(function(){return _supabase.from('questao_respostas').select('questao_id,correta,respondido_em').eq('aluno_id',_alunoId).order('questao_id')})}catch(e){rs=[]}
+  const rsTodas=rs
+  rs=rs.filter(depoisMarco)
   rs.forEach(function(r){_resp[r.questao_id]={correta:r.correta,em:r.respondido_em}})
   // estatistica: TODAS as tentativas (refazer e acertar nao apaga o erro de antes)
   let tents=null
   try{tents=await todasLinhas(function(){return _supabase.from('questao_tentativas').select('correta,respondido_em').eq('aluno_id',_alunoId).order('id')})}catch(e){tents=null}
+  const tentsTodas=tents||rsTodas
+  if(tents){tents=tents.filter(depoisMarco)}
   if(tents&&tents.length>=rs.length){_tent={t:tents.length,a:tents.filter(function(x){return x.correta}).length}}
   else{_tent=null;tents=rs}
   // a coluna de confianca so existe depois de rodar atualizacao-metacognicao.sql
@@ -431,7 +440,8 @@ async function init(){
   if(al&&al.meta_questoes_dia)_metaDia=al.meta_questoes_dia
   // "hoje" no horario local (antes usava o horario de Londres e virava o dia as 21h)
   const hj=diaLocal(new Date())
-  _respHoje=tents.filter(function(r){return r.respondido_em&&diaLocal(new Date(r.respondido_em))===hj}).length
+  // meta do dia conta tudo o que foi feito hoje, mesmo depois de zerar
+  _respHoje=tentsTodas.filter(function(r){return r.respondido_em&&diaLocal(new Date(r.respondido_em))===hj}).length
   renderMeta()
 
   await carregarFacetas()
@@ -574,7 +584,7 @@ function renderMeta(){
 }
 
 // contagem de todas as tentativas (null = banco ainda sem o historico: conta a ultima resposta)
-let _tent=null
+let _tent=null, _marco=null, _temMarco=false
 function contarTentativa(acertou){if(_tent){_tent.t++;if(acertou)_tent.a++}}
 function renderEstat(){
   const ids=Object.keys(_resp)
@@ -588,6 +598,25 @@ function renderEstat(){
    +'<div class="est-c"><div class="est-n" style="color:#f07171">'+(tot-ac)+'</div><div class="est-l">Erros</div></div>'
    +'<div class="est-c"><div class="est-n" style="color:'+(tot?cor:'var(--tx3)')+'">'+(tot?pct+'%':'--')+'</div><div class="est-l">Aproveitamento</div></div>'
    +(_tent&&tot>ids.length?'<div style="grid-column:1/-1;font-size:11px;color:var(--tx4);text-align:center">Conta toda resolucao: '+ids.length+' questoes diferentes, '+(tot-ids.length)+' refeitas</div>':'')
+  const zm=document.getElementById('est-zerar'); if(!zm)return
+  if(!_temMarco){zm.innerHTML='';return}
+  const quem=_mentor?'do aluno':''
+  zm.innerHTML=(_marco?'<span style="color:var(--tx3)">📊 Contando desde <strong style="color:var(--tx2)">'+new Date(_marco).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+'</strong> · </span><a onclick="contarTudo()" style="color:var(--tx3);cursor:pointer;text-decoration:underline">voltar a contar tudo</a> · ':'')
+    +'<a onclick="zerarEstat()" style="color:var(--erro,#f07171);font-weight:700;cursor:pointer">🔄 Zerar estatisticas '+quem+'</a>'
+}
+async function zerarEstat(){
+  const alvo=_mentor?'deste aluno':'suas'
+  if(!confirm('Zerar as estatisticas '+alvo+' na aba Questoes?\n\n• Resolvidas, acertos, erros e aproveitamento voltam a zero.\n• Os filtros Resolvidas / Acertei / Errei recomecam (as questoes voltam a aparecer como nao resolvidas).\n• O desempenho por assunto tambem passa a contar so daqui em diante.\n\nNada e apagado: o caderno de erros, as anotacoes e o historico continuam guardados, e da para voltar a contar tudo depois.'))return
+  const { data:{user} }=await _supabase.auth.getUser()
+  const r=await _supabase.from('questoes_marco').upsert({aluno_id:_alunoId,desde:new Date().toISOString(),zerado_por:user?user.id:null,atualizado_em:new Date().toISOString()},{onConflict:'aluno_id'})
+  if(r.error){alert('Nao foi possivel zerar: '+r.error.message);return}
+  location.reload()
+}
+async function contarTudo(){
+  if(!confirm('Voltar a contar todas as questoes ja respondidas (antes e depois de zerar)?'))return
+  const r=await _supabase.from('questoes_marco').update({desde:null,atualizado_em:new Date().toISOString()}).eq('aluno_id',_alunoId)
+  if(r.error){alert('Nao foi possivel: '+r.error.message);return}
+  location.reload()
 }
 
 function setStatus(s){
