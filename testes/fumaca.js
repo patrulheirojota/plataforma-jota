@@ -12,7 +12,7 @@ const TIPOS = { '.html': 'text/html', '.js': 'application/javascript', '.css': '
 const ALUNO = ['cronograma.html', 'questoes.html', 'questoes.html#simulados', 'flashcards.html', 'edital.html', 'lei-seca.html', 'ranking.html', 'cronograma.html#desempenho', 'cronograma.html#perfil']
 const MENTOR = ['rotina-admin.html', 'rotina-admin.html?aluno=al1', 'rotina.html?aluno=al1', 'banco-cobertura.html', 'migrar-concurso.html', 'notificacoes-admin.html', 'admin.html', 'questoes-admin.html', 'questoes-admin.html#estatisticas', 'simulados-admin.html', 'leis-admin.html', 'vendas-admin.html', 'gerador.html', 'ajustar.html', 'overview.html', 'flashcards-admin.html', 'cronograma.html?aluno=al1']
 const PUBLICAS = ['index.html', 'primeiro-acesso.html', 'privacidade.html', 'assinatura.html', 'nova-senha.html']
-ALUNO.push('meu-cronograma.html', 'rotina.html')
+ALUNO.push('meu-cronograma.html', 'rotina.html', 'treino-taf.html')
 
 const srv = http.createServer((req, res) => {
   let f = decodeURIComponent(req.url.split('?')[0].split('#')[0]); if (f === '/') f = '/index.html'
