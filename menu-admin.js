@@ -16,6 +16,8 @@
     ['🏆','Concursos','aba-concursos'],
     ['🔔','Avisos','aba-avisos'],
     ['📝','Evolucao','aba-evolucao'],
+    ['Treino TAF'],
+    ['🏋️','Treino TAF','treino-taf.html?admin=1','EM BREVE'],
     ['Cronograma'],
     ['⚡','Gerador','gerador.html'],
     ['📅','Planos','aba-cronograma'],
@@ -31,7 +33,6 @@
     ['⚖️','Lei seca','leis-admin.html'],
     ['🗂️','Flashcards','flashcards-admin.html'],
     ['📖','Editais','edital-admin.html'],
-    ['🏋️','Treino TAF','treino-taf.html?admin=1'],
     ['Acompanhamento'],
     ['🏆','Ranking','ranking.html?admin=1'],
     ['📊','Visao Geral','overview.html'],
@@ -54,10 +55,10 @@
     const atual = ativo || paginaAtual()
     let h = '<div class="logo"><div class="logo-i"><span class="logo-j">J<b>365</b></span></div><div class="logo-t">Painel<span>do Mentor</span></div></div>'
     ITENS.forEach(function(it){
-      if (it.length === 1) { h += '<div class="side-h">' + it[0] + '</div>'; return }
+      if (it.length === 1) { h += '<div class="side-h"' + (it[0] === 'Treino TAF' ? ' style="color:var(--ouro,#C9A83C)"' : '') + '>' + it[0] + '</div>'; return }
       const dest = it[2], arq = dest.split('?')[0]
       const on = arq === atual
-      h += '<div class="nav-i' + (on ? ' on' : '') + '" onclick="MenuAdmin.ir(\'' + dest + '\')"><span class="nav-ic">' + it[0] + '</span>' + it[1] + '</div>'
+      h += '<div class="nav-i' + (on ? ' on' : '') + '" onclick="MenuAdmin.ir(\'' + dest + '\')"><span class="nav-ic">' + it[0] + '</span>' + it[1] + (it[3] ? '<span class="madm-selo">' + it[3] + '</span>' : '') + '</div>'
     })
     h += '<div class="side-b">'
       + '<div class="nav-i" onclick="MenuAdmin.tema()"><span class="nav-ic" id="madm-tema-ic">🌙</span>Tema</div>'
@@ -85,6 +86,7 @@
       + '@media(min-width:861px){body.madm-on{padding-left:228px}body.madm-on .container{max-width:1140px}}'
       + 'body.madm-on .voltar-mob{display:none!important}'
       + '.madm-side .nav-i{white-space:nowrap}'
+      + '.madm-selo{margin-left:auto;font-size:9px;font-weight:800;letter-spacing:.8px;color:#0e1110;background:var(--ouro,#C9A83C);border-radius:20px;padding:2px 7px}'
     document.head.appendChild(css)
     const titulo = (document.title || '').split('—')[0].trim()
     const topo = document.createElement('div')

@@ -42,6 +42,28 @@
   .carga small{color:var(--tx3);font-size:11.5px}
   .resumo{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--tx2)}
   .resumo b{color:var(--tx)}
+  .tipo-dia{display:inline-block;font-size:12px;font-weight:700;color:var(--ouro);margin-bottom:8px;letter-spacing:.5px}
+  .ex.parcial{border-left-color:#e8b04b}.ex.nao{border-left-color:#f07171}
+  .series{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+  .serie{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:6px 8px}
+  .serie.ok{border-color:var(--ok)}
+  .serie .sn{font-size:12.5px;font-weight:700;min-width:62px}
+  .serie .alvo{font-size:11.5px;color:var(--tx3);min-width:74px}
+  .serie .cps{display:flex;align-items:center;gap:5px;margin-left:auto}
+  .serie .cps small{color:var(--tx3)}
+  .serie input{width:64px;min-height:0;padding:6px 8px;border-radius:8px;border:1px solid var(--bd2);background:var(--card2);color:var(--tx);font-size:13px;margin:0}
+  .chk{width:34px!important;height:34px;min-height:0;margin:0;padding:0;border-radius:8px;border:2px solid var(--bd2);background:transparent;color:#06210f;font-weight:900;font-size:16px;flex-shrink:0;cursor:pointer}
+  .serie.ok .chk{background:var(--ok);border-color:var(--ok)}
+  .cont{font-size:12.5px;color:var(--tx2);font-weight:700}
+  .ops .op{margin-left:auto}
+  .graficos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+  .gbox{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:12px}
+  .gbox b{font-size:13.5px}
+  .leg{font-size:11.5px;color:var(--tx3);margin:4px 0 6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .leg i{display:inline-block;width:10px;height:10px}
+  .gsvg{width:100%;height:auto;display:block}
+  .gsvg text{font-size:10px;fill:var(--tx3);font-family:inherit}
+  @media(max-width:520px){.serie .alvo{display:none}.serie .sn{min-width:52px}}
   .mentor{background:linear-gradient(90deg,#3a2c08,#1d1a10);border:1px solid var(--ouro);border-radius:12px;padding:10px 14px;margin-bottom:14px;color:#f3e2a8;font-size:13px;line-height:1.5}
   @media(max-width:520px){.carga{margin-left:0;width:100%}.carga input{flex:1}}
 </style>
@@ -65,9 +87,9 @@
   </div>
 
   <div class="passos">
-    <div class="passo"><div class="n">1</div><b>Planilha do seu edital</b><span>Os treinos partem dos indices do seu concurso (sexo, idade e provas cobradas).</span></div>
+    <div class="passo"><div class="n">1</div><b>Treino completo para o seu edital</b><span>Musculacao, corrida, barra e simulados de TAF, montados a partir dos indices do seu concurso.</span></div>
     <div class="passo"><div class="n">2</div><b>Treino do dia</b><span>Voce abre o dia, faz os exercicios e marca o cumprimento de cada um.</span></div>
-    <div class="passo"><div class="n">3</div><b>Carga e repeticoes</b><span>Registra a carga ou as repeticoes que conseguiu, para ver a evolucao.</span></div>
+    <div class="passo"><div class="n">3</div><b>Serie por serie</b><span>Voce marca cada serie feita e anota a carga e as repeticoes. Isso vira o grafico da sua evolucao.</span></div>
     <div class="passo"><div class="n">4</div><b>Ajustes</b><span>O acompanhamento ajusta a planilha conforme os seus registros e reavaliacoes.</span></div>
   </div>
 
@@ -78,53 +100,84 @@
     <div id="lista"></div>
     <div class="resumo" id="resumo"></div>
   </div>
+
+  <div class="card">
+    <div class="demo-tag">📈 Demonstracao — dados ficticios</div>
+    <h3 style="margin:6px 0 10px">Sua evolucao semana a semana</h3>
+    <div class="graficos" id="graficos"></div>
+  </div>
 </div>
 
 <script src="config.js"></script>
 <script src="comum.js"></script>
 <script>
 // exemplo de planilha (so para mostrar como vai funcionar)
+// s = numero de series; u = o que se anota em cada serie (reps, kg+reps, s, min)
 const DEMO=[
-  {nome:'Dia 1 · Forca superior',ex:[
-    {n:'Barra fixa (pegada pronada)',p:'4 x maximo',o:'Descanso de 2 min. Desca ate estender os bracos.',u:'reps'},
-    {n:'Flexao de braco',p:'4 x 15',o:'Corpo alinhado, peito proximo ao chao.',u:'reps'},
-    {n:'Remada curvada',p:'3 x 12',o:'Controle a descida.',u:'kg'},
-    {n:'Prancha',p:'3 x 45 s',o:'Abdome contraido, sem elevar o quadril.',u:'s'}]},
-  {nome:'Dia 2 · Corrida',ex:[
-    {n:'Aquecimento (trote leve)',p:'10 min',o:'Ritmo confortavel, da para conversar.',u:'min'},
-    {n:'Tiros de 400 m',p:'6 x 400 m',o:'Pausa de 1 min e 30 s entre os tiros.',u:'s'},
-    {n:'Desaquecimento',p:'5 min',o:'Caminhada e alongamento.',u:'min'}]},
-  {nome:'Dia 3 · Abdominal e core',ex:[
-    {n:'Abdominal remador',p:'4 x 30',o:'Ritmo constante, como no teste.',u:'reps'},
-    {n:'Elevacao de pernas',p:'3 x 15',o:'Sem balancar o tronco.',u:'reps'},
-    {n:'Prancha lateral',p:'3 x 30 s cada lado',o:'',u:'s'}]}
+  {nome:'Dia 1 · Academia',tipo:'🏋️ Academia',ex:[
+    {n:'Barra fixa (pegada pronada)',p:'4 series · maximo',o:'Descanso de 2 min. Desca ate estender os bracos.',s:4,u:'reps',alvo:'max'},
+    {n:'Supino reto com barra',p:'4 x 8-10 · RPE 8',o:'Desca a barra ate o peito, sem quicar.',s:4,u:'kgreps',alvo:'8-10'},
+    {n:'Remada curvada',p:'3 x 10-12',o:'Tronco firme, controle a descida.',s:3,u:'kgreps',alvo:'10-12'},
+    {n:'Prancha',p:'3 x 45 s',o:'Abdome contraido, sem elevar o quadril.',s:3,u:'s',alvo:'45'}]},
+  {nome:'Dia 2 · Corrida',tipo:'🏃 Rua',ex:[
+    {n:'Trote leve',p:'10 min',o:'Ritmo confortavel, da para conversar.',s:1,u:'min',alvo:'10'},
+    {n:'Tiros de 400 m',p:'6 tiros · ritmo de prova',o:'Pausa de 1 min e 30 s entre os tiros. Anote o tempo de cada tiro.',s:6,u:'s',alvo:'110'},
+    {n:'Desaquecimento',p:'5 min',o:'Caminhada e alongamento.',s:1,u:'min',alvo:'5'}]},
+  {nome:'Dia 3 · Simulado TAF',tipo:'🎯 Simulado',ex:[
+    {n:'Barra fixa (teste)',p:'1 tentativa · como no edital',o:'Execucao completa, sem balanco.',s:1,u:'reps',alvo:'max'},
+    {n:'Abdominal remador (1 min)',p:'1 tentativa',o:'Ritmo constante, como no teste.',s:1,u:'reps',alvo:'max'},
+    {n:'Corrida de 12 min',p:'1 tentativa',o:'Anote a distancia em metros.',s:1,u:'m',alvo:'max'}]}
 ]
-const UN={reps:'repeticoes',kg:'kg',s:'segundos',min:'minutos'}
+const UN={reps:'reps',kg:'kg',s:'seg',min:'min',m:'metros'}
 let _dia=0,_reg={},_mentor=false,_alvo=null
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 let _painel=/[?&]admin=/.test(location.search)
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function voltar(){location.href=_painel?'admin.html':_mentor?'cronograma.html?aluno='+_alvo:'cronograma.html'}
-function chave(i){return _dia+'-'+i}
-function marcar(i,v){const k=chave(i);_reg[k]=Object.assign({},_reg[k],{c:(_reg[k]||{}).c===v?null:v});render()}
-function carga(i,v){const k=chave(i);_reg[k]=Object.assign({},_reg[k],{v:v});resumo()}
+function k(i,s){return _dia+'-'+i+'-'+s}
+function feita(i,s){const r=_reg[k(i,s)]||{};r.ok=!r.ok;_reg[k(i,s)]=r;render()}
+function anota(i,s,c,v){const r=_reg[k(i,s)]||{};r[c]=v;_reg[k(i,s)]=r;resumo()}
+function naoFiz(i){const e=DEMO[_dia].ex[i];const x=_reg[_dia+'-'+i+'-nao'];_reg[_dia+'-'+i+'-nao']=!x;if(!x)for(let s=0;s<e.s;s++){const r=_reg[k(i,s)];if(r)r.ok=false};render()}
+function estado(i){const e=DEMO[_dia].ex[i];if(_reg[_dia+'-'+i+'-nao'])return{f:0,t:e.s,c:'nao'};let f=0;for(let s=0;s<e.s;s++)if((_reg[k(i,s)]||{}).ok)f++;return{f:f,t:e.s,c:f===e.s?'100':f?'par':''}}
+function inp(i,s,c,ph,val){return '<input type="number" min="0" inputmode="decimal" placeholder="'+ph+'" value="'+esc(val||'')+'" oninput="anota('+i+','+s+',\''+c+'\',this.value)">'}
 function render(){
   document.getElementById('dias').innerHTML=DEMO.map(function(d,i){return '<div class="dia'+(i===_dia?' on':'')+'" onclick="_dia='+i+';render()">'+esc(d.nome)+'</div>'}).join('')
-  document.getElementById('lista').innerHTML=DEMO[_dia].ex.map(function(e,i){
-    const r=_reg[chave(i)]||{}
-    const b=function(v,t,cl){return '<button class="op '+cl+(r.c===v?' on':'')+'" onclick="marcar('+i+',\''+v+'\')">'+t+'</button>'}
-    return '<div class="ex'+(r.c==='100'?' feito':'')+'"><div class="tt"><div class="nm">'+esc(e.n)+'</div><div class="pr">'+esc(e.p)+'</div></div>'
+  document.getElementById('lista').innerHTML='<div class="tipo-dia">'+DEMO[_dia].tipo+'</div>'+DEMO[_dia].ex.map(function(e,i){
+    const st=estado(i)
+    let linhas=''
+    for(let s=0;s<e.s;s++){
+      const r=_reg[k(i,s)]||{}
+      const campos=e.u==='kgreps'?inp(i,s,'kg','kg',r.kg)+'<small>×</small>'+inp(i,s,'rp','reps',r.rp):inp(i,s,'v',UN[e.u],r.v)
+      linhas+='<div class="serie'+(r.ok?' ok':'')+'"><span class="sn">'+(e.s>1?(e.u==='s'&&e.n.indexOf('Tiro')===0?'Tiro ':'Serie ')+(s+1):'Resultado')+'</span><span class="alvo">meta '+esc(e.alvo==='max'?'maximo':e.alvo)+'</span><span class="cps">'+campos+'</span><button class="chk" onclick="feita('+i+','+s+')" aria-label="Serie feita">'+(r.ok?'✓':'')+'</button></div>'
+    }
+    return '<div class="ex '+(st.c==='100'?'feito':st.c==='par'?'parcial':st.c==='nao'?'nao':'')+'"><div class="tt"><div class="nm">'+esc(e.n)+'</div><div class="pr">'+esc(e.p)+'</div></div>'
       +(e.o?'<div class="ob">'+esc(e.o)+'</div>':'')
-      +'<div class="ops">'+b('100','✅ 100%','c100')+b('par','◐ Menos de 100%','cpar')+b('nao','✕ Nao fiz','cnao')
-      +'<label class="carga"><small>'+UN[e.u]+'</small><input type="number" min="0" inputmode="decimal" placeholder="—" value="'+esc(r.v||'')+'" oninput="carga('+i+',this.value)"></label></div></div>'
+      +'<div class="series">'+linhas+'</div>'
+      +'<div class="ops"><span class="cont">'+(st.c==='nao'?'✕ Nao fiz':st.f+'/'+st.t+(e.s>1?' series':'')+(st.c==='100'?' · ✅ 100%':st.c==='par'?' · <span style="color:#e8b04b">● parcial</span>':''))+'</span><button class="op cnao'+(st.c==='nao'?' on':'')+'" onclick="naoFiz('+i+')">✕ Nao fiz</button></div></div>'
   }).join('')
   resumo()
 }
 function resumo(){
-  const ex=DEMO[_dia].ex, n=ex.length
-  let c100=0,par=0,nao=0
-  ex.forEach(function(e,i){const r=_reg[chave(i)]||{};if(r.c==='100')c100++;else if(r.c==='par')par++;else if(r.c==='nao')nao++})
-  const pct=n?Math.round((c100+par*0.5)/n*100):0
-  document.getElementById('resumo').innerHTML='<span>Cumprimento do dia: <b>'+pct+'%</b></span><span>✅ '+c100+'</span><span>◐ '+par+'</span><span>✕ '+nao+'</span><span style="color:var(--tx3)">de '+n+' exercicios</span>'
+  const ex=DEMO[_dia].ex
+  let tot=0,f=0,vol=0
+  ex.forEach(function(e,i){const st=estado(i);tot+=st.t;f+=st.f;if(e.u==='kgreps')for(let s=0;s<e.s;s++){const r=_reg[k(i,s)]||{};if(r.ok)vol+=(+r.kg||0)*(+r.rp||0)}})
+  const pct=tot?Math.round(f/tot*100):0
+  document.getElementById('resumo').innerHTML='<span>Cumprimento do dia: <b>'+pct+'%</b></span><span>Series feitas: <b>'+f+'/'+tot+'</b></span>'+(vol?'<span>Volume: <b>'+vol.toLocaleString('pt-BR')+' kg</b></span>':'')
+}
+// graficos de exemplo (dados ficticios)
+function graficos(){
+  const sem=['S1','S2','S3','S4','S5','S6'],sup=[40,42.5,45,45,47.5,50],rem=[35,35,37.5,40,40,42.5],ad=[72,80,85,64,90,94]
+  const W=320,H=150,px=30,py=16,mx=55,mn=30
+  const X=function(i){return px+i*(W-px-10)/5},Y=function(v){return H-py-(v-mn)/(mx-mn)*(H-2*py)}
+  const lin=function(d,c){return '<polyline fill="none" stroke="'+c+'" stroke-width="2.5" points="'+d.map(function(v,i){return X(i)+','+Y(v)}).join(' ')+'"/>'+d.map(function(v,i){return '<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.5" fill="'+c+'"/>'}).join('')}
+  let g='<svg viewBox="0 0 '+W+' '+H+'" class="gsvg">'
+  ;[30,40,50].forEach(function(v){g+='<line x1="'+px+'" x2="'+(W-10)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--bd)"/><text x="'+(px-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>'})
+  sem.forEach(function(s,i){g+='<text x="'+X(i)+'" y="'+(H-2)+'" text-anchor="middle">'+s+'</text>'})
+  g+=lin(sup,'var(--ouro)')+lin(rem,'#8fb08a')+'</svg>'
+  let b='<svg viewBox="0 0 '+W+' '+H+'" class="gsvg">'
+  ad.forEach(function(v,i){const h=(v/100)*(H-2*py),x=X(i)-14;b+='<rect x="'+x+'" y="'+(H-py-h)+'" width="28" height="'+h+'" rx="0" fill="'+(v>=80?'var(--ouro)':'#5c6658')+'"/><text x="'+X(i)+'" y="'+(H-py-h-4)+'" text-anchor="middle">'+v+'%</text><text x="'+X(i)+'" y="'+(H-2)+'" text-anchor="middle">'+sem[i]+'</text>'})
+  b+='</svg>'
+  document.getElementById('graficos').innerHTML='<div class="gbox"><b>Evolucao de carga (kg na melhor serie)</b><div class="leg"><i style="background:var(--ouro)"></i>Supino reto <i style="background:#8fb08a"></i>Remada curvada</div>'+g+'</div>'
+    +'<div class="gbox"><b>Adesao ao treino (% das series feitas)</b><div class="leg">Semana 4 abaixo da meta de 80%</div>'+b+'</div>'
 }
 async function init(){
   try{
@@ -143,7 +196,7 @@ async function init(){
       m.innerHTML='👁️ <b>Visao do mentor</b> — e assim que o aluno ve a pagina do Treino TAF (ainda em breve).'
     }
   }catch(e){}
-  render()
+  render();graficos()
 }
 init()
 </script>

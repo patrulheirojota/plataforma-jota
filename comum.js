@@ -6,7 +6,7 @@
    A cada atualizacao, troque a VERSAO abaixo.
    ===================================================================== */
 (function () {
-  var VERSAO = '2026.12.05-b'
+  var VERSAO = '2026.12.05-c'
   window.VERSAO_PLATAFORMA = VERSAO
 
   var pagina = (location.pathname.split('/').pop() || 'index.html').toLowerCase()
@@ -141,34 +141,44 @@
 
   /* ---------------- Treino TAF (em breve) no menu do aluno ---------------- */
   function menuTaf () {
-    // aparece para o aluno e para o mentor vendo a tela do aluno (?aluno=); some so no painel do mentor
+    // secao propria "Preparacao fisica" no alto do menu, vista por todos os alunos (cria o desejo pelo adicional)
+    // aparece tambem para o mentor vendo a tela do aluno (?aluno=); no painel do mentor fica no menu-admin.js
     if (PAGINAS_MENTOR.indexOf(pagina) >= 0 || /[?&]admin=/.test(location.search)) return
     if (document.getElementById('nav-taf')) return
     var aluno = new URLSearchParams(location.search).get('aluno')
     var destino = 'treino-taf.html' + (aluno ? '?aluno=' + encodeURIComponent(aluno) : '')
-    var selo = '<span style="margin-left:6px;font-size:9.5px;font-weight:800;letter-spacing:.8px;color:#0e1110;background:var(--ouro,#C9A83C);border-radius:20px;padding:2px 7px;white-space:nowrap">EM BREVE</span>'
-    // 1) logo depois de "Lei seca" (ou "Mapas mentais"), copiando o estilo do menu da propria pagina
-    var ancs = [].slice.call(document.querySelectorAll('[onclick*="lei-seca.html"],[onclick*="questoes.html#mapas"]'))
-      .filter(function (e) { return /nav/.test(e.className || '') })
-    var anc = ancs.length ? ancs[ancs.length - 1] : null
+    var selo = '<span style="margin-left:auto;padding-left:6px"><span style="font-size:9px;font-weight:800;letter-spacing:.8px;color:#0e1110;background:var(--ouro,#C9A83C);border-radius:20px;padding:2px 7px;white-space:nowrap">EM BREVE</span></span>'
+    var navs = [].slice.call(document.querySelectorAll('.nav-i,.e-nav')).filter(function (e) {
+      return e.id !== 'nav-feedback' && e.id !== 'nav-sair' && !(e.closest && e.closest('.side-b'))
+    })
+    if (!navs.length) return
+    function acha (re) {
+      for (var i = 0; i < navs.length; i++) {
+        if (re.test(navs[i].getAttribute('onclick') || '') || re.test(navs[i].textContent || '')) return navs[i]
+      }
+      return null
+    }
+    // logo depois de "Minha rotina"; sem ela, depois de "Meu Cronograma"; sem ele, no topo do menu
+    var anc = acha(/rotina\.html|Minha rotina/) || acha(/Meu Cronograma/)
+    var modelo = anc || navs[0]
+    var ic = modelo.querySelector('span')
+    var cab = document.createElement('div')
+    cab.id = 'nav-taf-h'
+    cab.className = 'side-h'
+    cab.style.cssText = 'font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro,#C9A83C);padding:12px 12px 4px;margin:0'
+    cab.textContent = 'Preparação física'
     var it = document.createElement('div')
     it.id = 'nav-taf'
+    it.className = String(modelo.className).replace(/\bon\b/g, '').trim() + (pagina === 'treino-taf.html' ? ' on' : '')
+    it.style.display = 'flex'
+    it.style.alignItems = 'center'
+    it.innerHTML = '<span class="' + (ic ? ic.className : 'nav-ic') + '">🏋️</span>Treino TAF' + selo
     it.onclick = function () { location.href = destino }
-    if (anc) {
-      var ic = anc.querySelector('span')
-      it.className = String(anc.className).replace(/\bon\b/g, '').trim() + (pagina === 'treino-taf.html' ? ' on' : '')
-      it.innerHTML = '<span class="' + (ic ? ic.className : 'nav-ic') + '">🏋️</span>Treino TAF ' + selo
-      anc.parentNode.insertBefore(it, anc.nextSibling)
-      return
-    }
-    // 2) sem "Lei seca" no menu: antes do "Sair"
-    var sair = document.getElementById('nav-sair')
-    if (!sair || !sair.parentNode) return
-    it.className = 'nav-i' + (pagina === 'treino-taf.html' ? ' on' : '')
-    it.innerHTML = '<span class="nav-ic">🏋️</span>Treino TAF ' + selo
-    var alvo = sair.parentNode.classList && sair.parentNode.classList.contains('side-b') ? sair.parentNode : sair
-    var fb = document.getElementById('nav-feedback')
-    alvo.parentNode.insertBefore(it, fb && fb.parentNode === alvo.parentNode ? fb : alvo)
+    var pai = modelo.parentNode
+    if (anc) { pai.insertBefore(it, anc.nextSibling); pai.insertBefore(cab, it) }
+    else { pai.insertBefore(cab, modelo); pai.insertBefore(it, modelo) }
+    // menu em abas horizontais (celular): o titulo da secao nao cabe na barra
+    try { if (getComputedStyle(pai).flexDirection === 'row') cab.style.display = 'none' } catch (e) {}
   }
 
   /* ---------------- bugs e sugestoes (turma de teste) ---------------- */
