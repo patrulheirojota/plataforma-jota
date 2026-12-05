@@ -1,15 +1,15 @@
 /* ===== PATRULHEIROS DE ELITE — ADMIN ===== */
 :root{
   --ouro:#C9A83C; --ouro-esc:#8a6f1e;
-  --bg:#0a1420; --bg2:#0c1826; --card:#101d2c; --card2:#0d1a28;
-  --btn:#132030; --bd:#1b2c40; --bd2:#24384f; --hov:#16283c;
-  --tx:#e8edf4; --tx2:#8fa5bd; --tx3:#63809e; --tx4:#4d6684;
+  --bg:#0e1110; --bg2:#121614; --card:#161b18; --card2:#131714;
+  --btn:#1b211d; --bd:#252d27; --bd2:#323c34; --hov:#1f2721;
+  --tx:#e6e7e3; --tx2:#b4b9b1; --tx3:#8b9189; --tx4:#656b63;
   --ok:#6ddba0; --alerta:#e8b04b; --erro:#f07171; --info:#5bb3f0; --roxo:#b98ae0;
 }
 [data-tema="claro"]{
-  --bg:#eef1f6; --bg2:#fff; --card:#fff; --card2:#f7f9fc;
-  --btn:#fff; --bd:#dde4ed; --bd2:#c6d2e0; --hov:#eaf0f8;
-  --tx:#0f1b2a; --tx2:#4a5f78; --tx3:#66809b; --tx4:#8fa2b8;
+  --bg:#e6e7e3; --bg2:#fff; --card:#fff; --card2:#f4f5f2;
+  --btn:#fff; --bd:#d6d9d2; --bd2:#bfc4bb; --hov:#eceee9;
+  --tx:#151a16; --tx2:#4e5a4b; --tx3:#6b7468; --tx4:#959b92;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;font-size:14px;line-height:1.5}
@@ -34,7 +34,7 @@ textarea{resize:vertical;line-height:1.6}
 
 /* ===== BOTOES ===== */
 button{
-  width:100%;padding:12px 18px;background:var(--ouro);color:#0a1420;
+  width:100%;padding:12px 18px;background:var(--ouro);color:#0e1110;
   border:none;border-radius:10px;font-size:14px;font-weight:700;
   cursor:pointer;margin-top:8px;font-family:inherit;transition:.15s
 }
@@ -89,7 +89,7 @@ header button{width:auto;padding:9px 15px;font-size:13px}
   font-weight:500;margin-top:0
 }
 .aba-btn:hover{background:var(--hov);color:var(--tx);filter:none}
-.aba-btn.ativa{background:var(--ouro);color:#0a1420;border-color:var(--ouro);font-weight:700}
+.aba-btn.ativa{background:var(--ouro);color:#0e1110;border-color:var(--ouro);font-weight:700}
 
 /* ===== LISTAS ===== */
 .item-lista{
@@ -108,13 +108,13 @@ header button{width:auto;padding:9px 15px;font-size:13px}
 /* ===== BOTOES DE ACAO ===== */
 .btn-acao{width:auto;padding:7px 13px;font-size:12.5px;margin:0;border-radius:8px;font-weight:600}
 .btn-editar{background:transparent;color:var(--ouro);border:1px solid var(--ouro)}
-.btn-editar:hover{background:var(--ouro);color:#0a1420;filter:none}
+.btn-editar:hover{background:var(--ouro);color:#0e1110;filter:none}
 .btn-excluir{background:transparent;color:var(--erro);border:1px solid var(--erro)}
 .btn-excluir:hover{background:var(--erro);color:#fff;filter:none}
 .btn-ok{background:transparent;color:var(--ok);border:1px solid var(--ok)}
-.btn-ok:hover{background:var(--ok);color:#0a1420;filter:none}
+.btn-ok:hover{background:var(--ok);color:#0e1110;filter:none}
 .btn-info{background:transparent;color:var(--info);border:1px solid var(--info)}
-.btn-info:hover{background:var(--info);color:#0a1420;filter:none}
+.btn-info:hover{background:var(--info);color:#0e1110;filter:none}
 .btn-neutro{background:var(--btn);color:var(--tx2);border:1px solid var(--bd2)}
 .btn-neutro:hover{border-color:var(--ouro);color:var(--tx);filter:none}
 
@@ -176,7 +176,7 @@ header button{width:auto;padding:9px 15px;font-size:13px}
   .nav-i{margin-bottom:3px;padding:13px 14px;font-size:14.5px;white-space:normal}
   .nav-tag{display:inline-block}
   .mob-ov{
-    display:block;position:fixed;inset:0;background:rgba(4,9,16,.62);
+    display:block;position:fixed;inset:0;background:rgba(5,7,6,.62);
     opacity:0;pointer-events:none;transition:opacity .22s;z-index:50
   }
   .mob-ov.on{opacity:1;pointer-events:auto}

@@ -137,11 +137,11 @@ function rcAbrirCaixa (conteudo) {
   var ov = document.getElementById('rc-ov')
   if (!ov) {
     ov = document.createElement('div'); ov.id = 'rc-ov'; ov.className = 'rc-ov on'
-    ov.style.cssText = 'position:fixed;inset:0;z-index:700;background:rgba(5,10,18,.88);overflow-y:auto;padding:18px 12px;display:flex;justify-content:center;align-items:flex-start'
+    ov.style.cssText = 'position:fixed;inset:0;z-index:700;background:rgba(6,8,7,.88);overflow-y:auto;padding:18px 12px;display:flex;justify-content:center;align-items:flex-start'
     document.body.appendChild(ov)
   }
   ov.className = 'rc-ov on'; ov.style.display = 'flex'
-  ov.innerHTML = '<div style="background:var(--bg2,#0c1826);border:1px solid var(--ouro);border-radius:18px;padding:18px 16px;width:100%;max-width:560px;margin:auto 0">' + conteudo + '</div>'
+  ov.innerHTML = '<div style="background:var(--bg2,#121614);border:1px solid var(--ouro);border-radius:18px;padding:18px 16px;width:100%;max-width:560px;margin:auto 0">' + conteudo + '</div>'
 }
 function rcFechar () {
   var ov = document.getElementById('rc-ov'); if (ov) { ov.style.display = 'none'; ov.className = 'rc-ov' }

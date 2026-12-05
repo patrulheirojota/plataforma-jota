@@ -8,8 +8,8 @@ var BANCO_PRIOS = [
   ['urgente', 'Edital aberto', 4, '#f07171'],
   ['alta', 'Alta', 3, '#e8b04b'],
   ['media', 'Media', 2, '#5bb3f0'],
-  ['baixa', 'Baixa', 1, '#8a9bb0'],
-  ['fora', 'Fora do radar', 0, '#5c6b7d']
+  ['baixa', 'Baixa', 1, '#9aa199'],
+  ['fora', 'Fora do radar', 0, '#6a7069']
 ]
 function bancoPrio (p) {
   for (var i = 0; i < BANCO_PRIOS.length; i++) if (BANCO_PRIOS[i][0] === p) return { id: BANCO_PRIOS[i][0], nome: BANCO_PRIOS[i][1], peso: BANCO_PRIOS[i][2], cor: BANCO_PRIOS[i][3] }

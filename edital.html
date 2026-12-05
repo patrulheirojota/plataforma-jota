@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Meu Edital — Patrulheiros de Elite</title>
+  <title>Meu Edital — Método J365</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="style.css">
   <script>document.documentElement.setAttribute("data-tema",localStorage.getItem("tema")||"escuro")</script>
@@ -44,7 +44,7 @@
     }
     .filtros-edital { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
     .filtro-e { width: auto; padding: 6px 12px; font-size: 12px; background: var(--card); color: var(--tx3); border: 1px solid var(--bd2); border-radius: 8px; font-weight: normal; }
-    .filtro-e.ativo { background: var(--ouro); color: #0a1420; border-color: var(--ouro); font-weight:700 }
+    .filtro-e.ativo { background: var(--ouro); color: #0e1110; border-color: var(--ouro); font-weight:700 }
     .nota-input { width: 100%; padding: 6px; border-radius: 6px; border: 1px solid var(--bd2); background: var(--bg); color: var(--tx); font-size: 12px; margin-top: 4px; resize: none; }
 
     .e-shell{display:flex;min-height:100vh}
@@ -68,17 +68,20 @@
     }
   </style>
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#0a1420">
+<meta name="theme-color" content="#0e1110">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Patrulheiros">
 <link rel="apple-touch-icon" href="/icone-192.png">
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
 </head>
 <body>
 <div class="e-shell">
 <aside class="e-side">
-  <div class="e-logo"><div class="e-logo-i">🛡️</div><div class="e-logo-t">Patrulheiros<span>de Elite</span></div></div>
+  <div class="e-logo"><div class="e-logo-i"><span class="logo-j">J<b>365</b></span></div><div class="e-logo-t">Método J365<span>Patrulheiro Jota</span></div></div>
   <div class="e-nav" onclick="irE('cronograma.html')"><span class="e-ic">📅</span>Meu Cronograma</div>
   <div class="e-nav" onclick="irE('questoes.html')"><span class="e-ic">❓</span>Questoes</div>
   <div class="e-nav" onclick="irE('questoes.html#simulados')"><span class="e-ic">🎯</span>Simulados</div>
@@ -380,7 +383,7 @@ function atualizarAvisoCron() {
   box.innerHTML = '<div style="background:rgba(129,199,132,.10);border:1px solid #81c784;border-radius:10px;padding:12px 14px;margin-bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">'
     + '<div style="flex:1;min-width:200px;color:var(--tx2);font-size:13px;line-height:1.5"><b style="color:#81c784">' + ids.length + ' tema(s) marcados</b> ainda tem ' + n + ' sessao(oes) de teoria no cronograma. '
     + 'Abra o cronograma para tira-las (questoes e revisao continuam).</div>'
-    + '<button onclick="location.href=\'' + url + '\'" style="width:auto;margin:0;padding:10px 16px;background:#81c784;color:#0d1b2a;border:none;border-radius:8px;font-weight:bold">Tirar do cronograma</button></div>'
+    + '<button onclick="location.href=\'' + url + '\'" style="width:auto;margin:0;padding:10px 16px;background:#81c784;color:#131714;border:none;border-radius:8px;font-weight:bold">Tirar do cronograma</button></div>'
 }
 
 function atualizarBarras() {

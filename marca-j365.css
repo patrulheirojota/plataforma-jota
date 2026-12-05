@@ -1,0 +1,48 @@
+/* =====================================================================
+   SISTEMA VISUAL — METODO J365 (padrao Patrulheiro Jota)
+   Paleta: preto tatico, verde militar, verde campo, cinza aco,
+   cinza concreto, dourado (so detalhe) e vermelho alerta (so alerta).
+   Fontes: Oswald (titulos), Barlow Condensed (rotulos), Inter (texto).
+   Carregado por ultimo em todas as paginas: so ajusta a aparencia.
+   ===================================================================== */
+:root{
+  --verde:#3D4A3A; --verde2:#55624E; --aco:#8B9189; --concreto:#E6E7E3; --vermelho:#C1281F;
+  --f-titulo:'Oswald','Arial Narrow',Arial,sans-serif;
+  --f-rotulo:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
+  --f-texto:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  --chanfro:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
+}
+
+/* texto corrido */
+body{font-family:var(--f-texto)}
+
+/* titulos: Oswald, caixa alta, entreletras */
+h1,.pag-t,header h2,.login-box h1,.h1,.ola{
+  font-family:var(--f-titulo);text-transform:uppercase;letter-spacing:.045em;font-weight:700
+}
+
+/* marca na barra lateral */
+.logo-t,.e-logo-t{font-family:var(--f-titulo);text-transform:uppercase;letter-spacing:.07em;font-weight:700;font-size:14.5px;line-height:1.15}
+.logo-t span,.e-logo-t span{font-family:var(--f-rotulo);letter-spacing:.16em;font-size:10.5px;font-weight:600;color:var(--ouro);margin-top:2px}
+.logo-i,.e-logo-i,.demo-li{
+  background:var(--verde)!important;border-radius:0!important;clip-path:var(--chanfro);
+  box-shadow:inset 0 0 0 1px rgba(201,168,60,.55);display:flex;align-items:center;justify-content:center
+}
+.logo-i img{border-radius:0!important}
+.logo-j{font-family:var(--f-titulo);font-weight:700;color:var(--ouro);font-size:17px;line-height:1;letter-spacing:-.01em;display:inline-flex;align-items:baseline}
+.logo-j b{font-size:.58em;color:var(--concreto);margin-left:1px;font-weight:600;letter-spacing:.02em}
+
+/* rotulos pequenos: Barlow Condensed */
+.side-h,.nav-tag,.est-l,.lbl,.rotulo,.tag,th,
+.strip-l,.pill-t,.metas-t,.hero-nl,.hero-l,.cal-m,.lst-h,.tc-pos,.cx-t,.bizu-t,.lado,.sec,.k,.tp,.demo-tag,.passo,.etq,.kick{
+  font-family:var(--f-rotulo);letter-spacing:.12em}
+
+/* item ativo do menu: filete dourado a esquerda sobre verde */
+.nav-i.on{background:rgba(61,74,58,.38);border-color:transparent;box-shadow:inset 3px 0 0 var(--ouro)}
+[data-tema="claro"] .nav-i.on{background:rgba(61,74,58,.12)}
+
+/* botoes principais: caixa chanfrada (forma-assinatura) */
+button:not([class]),.btn-ouro,.btn.btn-ouro{border-radius:0;clip-path:var(--chanfro)}
+
+/* faixa de rodape da versao */
+#versao-rodape{font-family:var(--f-rotulo);letter-spacing:.12em;text-transform:uppercase}

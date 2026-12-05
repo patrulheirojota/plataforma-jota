@@ -111,7 +111,7 @@
   ]
   window.baixarMeusDados = async function (b) {
     var m = document.getElementById('lgpd-msg'); b.disabled = true
-    var out = { gerado_em: new Date().toISOString(), plataforma: 'Patrulheiros de Elite', dados: {} }
+    var out = { gerado_em: new Date().toISOString(), plataforma: 'Método J365', dados: {} }
     for (var i = 0; i < TABELAS.length; i++) {
       var t = TABELAS[i]; if (m) m.textContent = 'Juntando seus dados... (' + (i + 1) + '/' + TABELAS.length + ')'
       var linhas = []

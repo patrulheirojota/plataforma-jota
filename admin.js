@@ -453,7 +453,7 @@ function renderPaginaAlunos() {
   let ant = -1
   nums.forEach(function(i){
     if (i - ant > 1) h += '<span style="color:var(--tx4);padding:0 2px">…</span>'
-    h += '<button class="btn-acao' + (i === pg ? '' : ' btn-editar') + '" style="padding:9px 13px;min-width:40px;' + (i === pg ? 'background:var(--ouro);color:#0a1420;border:1px solid var(--ouro);font-weight:800' : '') + '" onclick="irPaginaAlunos(' + i + ')">' + (i + 1) + '</button>'
+    h += '<button class="btn-acao' + (i === pg ? '' : ' btn-editar') + '" style="padding:9px 13px;min-width:40px;' + (i === pg ? 'background:var(--ouro);color:#0e1110;border:1px solid var(--ouro);font-weight:800' : '') + '" onclick="irPaginaAlunos(' + i + ')">' + (i + 1) + '</button>'
     ant = i
   })
   h += '<button class="btn-acao btn-editar" style="padding:9px 14px" ' + (pg < np - 1 ? '' : 'disabled ') + 'onclick="irPaginaAlunos(' + (pg + 1) + ')">Proxima ›</button></div>'
@@ -549,16 +549,16 @@ function renderizarListaAlunos(alunos, total) {
         </div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-content:flex-start">
-        <button class="btn-acao" onclick="verComoAluno('${a.id}')" style="background:var(--ouro);color:#0a1420;border:1px solid var(--ouro);font-weight:700"><span class="ic">👁️</span><span class="lb">Ver como aluno</span></button>
+        <button class="btn-acao" onclick="verComoAluno('${a.id}')" style="background:var(--ouro);color:#0e1110;border:1px solid var(--ouro);font-weight:700"><span class="ic">👁️</span><span class="lb">Ver como aluno</span></button>
         <button class="btn-acao btn-editar" onclick="location.href='cronograma.html?aluno=${a.id}&dias=1'" title="Trocar os dias da semana sem reiniciar o plano"><span class="ic">📅</span><span class="lb">Dias de estudo</span></button>
         <button class="btn-acao btn-editar" onclick="location.href='cronograma.html?aluno=${a.id}&carga=1'" title="Aumentar ou reduzir a carga horaria sem reiniciar o plano"><span class="ic">⏱️</span><span class="lb">Carga horaria</span></button>
-        <button class="btn-acao btn-editar" onclick="location.href='cronograma.html?aluno=${a.id}&pausa=1'" title="Pausar ou retomar o cronograma (o prazo da mentoria continua contando)"${al.pausa?' style="background:var(--alerta);color:#0a1420;border:1px solid var(--alerta);font-weight:700"':''}><span class="ic">${al.pausa?'▶️':'⏸️'}</span><span class="lb">${al.pausa?'Retomar plano':'Pausar plano'}</span></button>
-        ${bloq ? `<button class="btn-acao" onclick="reativarAluno('${a.id}','${escJ(a.nome)}')" style="background:var(--ok);color:#0a1420;border:1px solid var(--ok);font-weight:700"><span class="ic">🔓</span><span class="lb">Reativar</span></button>` : ''}
+        <button class="btn-acao btn-editar" onclick="location.href='cronograma.html?aluno=${a.id}&pausa=1'" title="Pausar ou retomar o cronograma (o prazo da mentoria continua contando)"${al.pausa?' style="background:var(--alerta);color:#0e1110;border:1px solid var(--alerta);font-weight:700"':''}><span class="ic">${al.pausa?'▶️':'⏸️'}</span><span class="lb">${al.pausa?'Retomar plano':'Pausar plano'}</span></button>
+        ${bloq ? `<button class="btn-acao" onclick="reativarAluno('${a.id}','${escJ(a.nome)}')" style="background:var(--ok);color:#0e1110;border:1px solid var(--ok);font-weight:700"><span class="ic">🔓</span><span class="lb">Reativar</span></button>` : ''}
         <button class="btn-acao btn-editar" onclick="abrirEditarAluno('${a.id}','${nomeJs}','${emailJs}','${a.concurso_id||''}')"><span class="ic">✏️</span><span class="lb">Editar</span></button>
         <button class="btn-acao btn-editar" onclick="gerenciarConcursosAluno('${a.id}','${nomeJs}')"><span class="ic">🏆</span><span class="lb">Concursos</span></button>
         <button class="btn-acao btn-editar" onclick="location.href='migrar-concurso.html?aluno=${a.id}'" title="Trocar o concurso-alvo levando o que o aluno ja estudou" style="background:var(--hov);color:var(--roxo,#b48cff);border:1px solid var(--roxo,#b48cff)"><span class="ic">🔁</span><span class="lb">Mudar concurso</span></button>
         <button class="btn-acao btn-editar" onclick="irParaCronogramaAluno('${a.id}','${nomeJs}')" style="background:var(--hov);color:var(--info);border:1px solid var(--info)"><span class="ic">📅</span><span class="lb">Cronograma</span></button>
-        <button class="btn-acao" onclick="abrirRelatorioCiclo('${a.id}')" style="background:${(ci&&ci.vencido)?'var(--alerta)':'var(--card2)'};color:${(ci&&ci.vencido)?'#0a1420':'var(--alerta)'};border:1px solid var(--alerta);font-weight:700"><span class="ic">🗓️</span><span class="lb">Relatorio 21d</span></button>
+        <button class="btn-acao" onclick="abrirRelatorioCiclo('${a.id}')" style="background:${(ci&&ci.vencido)?'var(--alerta)':'var(--card2)'};color:${(ci&&ci.vencido)?'#0e1110':'var(--alerta)'};border:1px solid var(--alerta);font-weight:700"><span class="ic">🗓️</span><span class="lb">Relatorio 21d</span></button>
         <button class="btn-acao btn-editar" onclick="anotarAluno('${a.id}','${escJ(a.nome)}')"><span class="ic">📝</span><span class="lb">Anotar</span></button>
         <button class="btn-acao btn-info" onclick="avisoParaAluno('${a.id}','${escJ(a.nome)}')"><span class="ic">🔔</span><span class="lb">Aviso</span></button>
         <button class="btn-acao btn-excluir" onclick="confirmarExcluirAluno('${a.id}','${nomeJs}')"><span class="ic">🗑️</span><span class="lb">Excluir</span></button>

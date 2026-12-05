@@ -51,7 +51,7 @@
   }
   function html(ativo){
     const atual = ativo || paginaAtual()
-    let h = '<div class="logo"><div class="logo-i">🛡️</div><div class="logo-t">Painel<span>do Mentor</span></div></div>'
+    let h = '<div class="logo"><div class="logo-i"><span class="logo-j">J<b>365</b></span></div><div class="logo-t">Painel<span>do Mentor</span></div></div>'
     ITENS.forEach(function(it){
       if (it.length === 1) { h += '<div class="side-h">' + it[0] + '</div>'; return }
       const dest = it[2], arq = dest.split('?')[0]

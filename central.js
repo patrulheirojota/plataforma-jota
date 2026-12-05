@@ -143,7 +143,7 @@ function renderCentral() {
     return '<div class="item-lista" style="gap:8px"><div style="flex:1;min-width:200px"><strong>' + escC(p.nome || p.email) + '</strong>' + (p.tipo === 'renovacao' ? ' <span style="color:var(--info);font-size:11.5px">renovacao</span>' : '')
       + '<div style="color:var(--tx3);font-size:12px">' + escC(p.email || '') + ' · ' + escC(p.forma_pagamento || '') + ' · ' + new Date(p.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</div>'
       + (p.observacao ? '<div style="color:var(--tx2);font-size:12.5px;margin-top:3px">“' + escC(p.observacao) + '”</div>' : '') + '</div>'
-      + '<button style="width:auto;margin:0;padding:8px 14px;background:var(--ok);color:#0a1420;border:1px solid var(--ok);font-weight:800" onclick="location.href=\'vendas-admin.html?ap=' + p.id + '#pedidos\'">✓ Aprovar</button></div>'
+      + '<button style="width:auto;margin:0;padding:8px 14px;background:var(--ok);color:#0e1110;border:1px solid var(--ok);font-weight:800" onclick="location.href=\'vendas-admin.html?ap=' + p.id + '#pedidos\'">✓ Aprovar</button></div>'
   })
   const esp = (c.comprasEsperando || []).filter(function (x) { return (Date.now() - new Date(x.criado_em).getTime()) > 30 * 60000 })
   if (esp.length) h += '<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-color:var(--alerta)"><div style="font-size:24px">🛒</div>'
@@ -180,7 +180,7 @@ function renderCentral() {
   else if (c.banco && c.banco.length) h += grupo('banco', '📚', 'Banco de questoes: onde alimentar primeiro', 'var(--ouro)', c.banco, function (x) {
     const l = x.l
     return '<div class="item-lista" style="gap:8px"><div style="flex:1;min-width:200px">'
-      + '<span style="background:' + x.c.prio.cor + ';color:#0a1420;border-radius:7px;padding:1px 8px;font-size:10.5px;font-weight:800;margin-right:6px">' + escC(x.c.prio.nome) + '</span>'
+      + '<span style="background:' + x.c.prio.cor + ';color:#0e1110;border-radius:7px;padding:1px 8px;font-size:10.5px;font-weight:800;margin-right:6px">' + escC(x.c.prio.nome) + '</span>'
       + '<strong>' + escC(x.c.nome) + ' · ' + escC(l.disc) + '</strong>'
       + '<div style="height:6px;border-radius:4px;background:var(--bd2);overflow:hidden;margin:6px 0 3px;max-width:320px"><i style="display:block;height:100%;width:' + l.pct + '%;background:' + l.status.cor + '"></i></div>'
       + '<div style="color:var(--tx3);font-size:12px">' + l.nBanco + ' de ' + l.meta + ' questoes (' + l.pct + '%) · faltam ' + l.falta + (l.temasSem ? ' · <span style="color:var(--erro)">' + l.temasSem + ' tema(s) sem questao</span>' : '') + '</div></div>'
@@ -227,7 +227,7 @@ function grupo(id, ic, titulo, cor, itens, linha, extra, fechado) {
   return '<div class="card" style="border-left:4px solid ' + cor + '">'
     + '<div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex-wrap:wrap" onclick="alternarGrupoCentral(\'' + id + '\',' + (!aberto) + ')">'
     + '<span style="font-size:20px">' + ic + '</span><strong style="flex:1;min-width:160px">' + titulo + '</strong>'
-    + '<span style="background:' + cor + ';color:#0a1420;border-radius:10px;padding:2px 10px;font-weight:800;font-size:12px">' + itens.length + '</span>'
+    + '<span style="background:' + cor + ';color:#0e1110;border-radius:10px;padding:2px 10px;font-weight:800;font-size:12px">' + itens.length + '</span>'
     + '<span style="color:var(--tx4)">' + (aberto ? '▾' : '▸') + '</span></div>'
     + (aberto ? '<div style="margin-top:12px">' + mostrar.map(linha).join('')
       + (itens.length > mostrar.length ? '<button class="btn-acao btn-editar" style="padding:8px 14px" onclick="_abertosCentral[\'' + id + '_todos\']=true;renderCentral()">Ver todos (' + itens.length + ')</button>' : '')
@@ -299,11 +299,11 @@ async function msgCentral(tipo, id, dias) {
     const conquistas = itens ? 'Olha o que voce ja construiu na mentoria:\n' + itens
       : 'Ainda da tempo de tirar muito proveito do cronograma, das questoes e do acompanhamento.\n'
     if (tipo === 'renovar') {
-      t = 'Fala, ' + n + '! Aqui e o Jota. Seu acesso a mentoria Patrulheiros de Elite vence em ' + dataBR(a.data_expiracao)
+      t = 'Fala, ' + n + '! Aqui e o Jota. Seu acesso a mentoria Método J365 vence em ' + dataBR(a.data_expiracao)
         + (dias === 0 ? ' (hoje)' : ' (daqui a ' + dias + ' dia' + (dias > 1 ? 's' : '') + ')') + '.\n\n'
         + conquistas + '\nNao deixa esse ritmo parar agora. Quer renovar e seguir firme ate a aprovacao? Me responde aqui que eu te passo as condicoes. 🛡️'
     } else {
-      t = 'Fala, ' + n + '! Aqui e o Jota. Seu acesso a mentoria Patrulheiros de Elite venceu em ' + dataBR(a.data_expiracao) + '.\n\n'
+      t = 'Fala, ' + n + '! Aqui e o Jota. Seu acesso a mentoria Método J365 venceu em ' + dataBR(a.data_expiracao) + '.\n\n'
         + conquistas + '\nSeu plano e todo o seu progresso continuam guardados. Quer renovar e retomar de onde parou? Me responde aqui. 🛡️'
     }
   }
@@ -314,7 +314,7 @@ function abrirMsgCentral(a, texto) {
   let ov = document.getElementById('msg-central-ov')
   if (!ov) {
     ov = document.createElement('div'); ov.id = 'msg-central-ov'
-    ov.style.cssText = 'position:fixed;inset:0;background:rgba(4,9,16,.7);z-index:300;display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;overflow-y:auto'
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(5,7,6,.7);z-index:300;display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;overflow-y:auto'
     ov.onclick = function (e) { if (e.target === ov) ov.style.display = 'none' }
     document.body.appendChild(ov)
   }
@@ -326,7 +326,7 @@ function abrirMsgCentral(a, texto) {
     + '<p style="color:var(--tx3);font-size:12.5px;margin:6px 0 8px">Edite se quiser e envie pelo WhatsApp.</p>'
     + '<textarea id="msg-central-txt" rows="10" style="font-size:14px">' + escC(texto) + '</textarea>'
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">'
-    + '<button style="flex:1;min-width:150px;margin:0;background:#25D366;color:#0a1420" onclick="enviarWhatsCentral(\'' + tel + '\')">📲 Abrir no WhatsApp</button>'
+    + '<button style="flex:1;min-width:150px;margin:0;background:#25D366;color:#0e1110" onclick="enviarWhatsCentral(\'' + tel + '\')">📲 Abrir no WhatsApp</button>'
     + '<button style="flex:1;min-width:120px;margin:0;background:var(--card2);color:var(--tx2);border:1px solid var(--bd2)" onclick="copiarMsgCentral()">📋 Copiar</button></div>'
     + (tel ? '' : '<p style="color:var(--tx4);font-size:11.5px;margin-top:8px">Dica: cadastre o telefone do aluno (Editar aluno) para o WhatsApp abrir direto na conversa dele.</p>')
     + '<p id="msg-central-ok" style="color:var(--ok);font-size:12.5px;margin-top:6px"></p></div>'

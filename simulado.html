@@ -3,22 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Simulado — Patrulheiros de Elite</title>
+<title>Simulado — Método J365</title>
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#0a1420">
+<meta name="theme-color" content="#0e1110">
 <link rel="apple-touch-icon" href="/icone-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>document.documentElement.setAttribute("data-tema",localStorage.getItem("tema")||"escuro")</script>
 <style>
-  :root{--ouro:#C9A83C;--bg:#0a1420;--bg2:#0c1826;--card:#101d2c;--card2:#0d1a28;--btn:#132030;--bd:#1b2c40;--bd2:#24384f;--tx:#e8edf4;--tx2:#8fa5bd;--tx3:#63809e;--tx4:#4d6684;--hov:#16283c;--ok:#6ddba0;--erro:#f07171;--alerta:#e8b04b;--info:#5bb3f0}
-  [data-tema="claro"]{--bg:#eef1f6;--bg2:#fff;--card:#fff;--card2:#f7f9fc;--btn:#fff;--bd:#dde4ed;--bd2:#c6d2e0;--tx:#0f1b2a;--tx2:#4a5f78;--tx3:#66809b;--tx4:#8fa2b8;--hov:#eaf0f8;--ok:#1f9d61;--erro:#d24646;--alerta:#b9800f}
+  :root{--ouro:#C9A83C;--bg:#0e1110;--bg2:#121614;--card:#161b18;--card2:#131714;--btn:#1b211d;--bd:#252d27;--bd2:#323c34;--tx:#e6e7e3;--tx2:#b4b9b1;--tx3:#8b9189;--tx4:#656b63;--hov:#1f2721;--ok:#6ddba0;--erro:#f07171;--alerta:#e8b04b;--info:#5bb3f0}
+  [data-tema="claro"]{--bg:#e6e7e3;--bg2:#fff;--card:#fff;--card2:#f4f5f2;--btn:#fff;--bd:#d6d9d2;--bd2:#bfc4bb;--tx:#151a16;--tx2:#4e5a4b;--tx3:#6b7468;--tx4:#959b92;--hov:#eceee9;--ok:#1f9d61;--erro:#d24646;--alerta:#b9800f}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
   .wrap{max-width:820px;margin:0 auto;padding:16px 14px 110px}
   .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:14px}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:11px;border:1px solid var(--bd2);background:var(--btn);color:var(--tx);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none}
   .btn:disabled{opacity:.45;cursor:default}
-  .btn-ouro{background:var(--ouro);border-color:var(--ouro);color:#0a1420;font-weight:800}
+  .btn-ouro{background:var(--ouro);border-color:var(--ouro);color:#0e1110;font-weight:800}
   .h1{font-size:21px;font-weight:800}
   .sub{color:var(--tx3);font-size:13px;margin-top:3px}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
@@ -32,7 +32,7 @@
   .relogio.pouco{color:var(--erro)}
   .salvo{font-size:11px;color:var(--tx3)}
   .q-num{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-  .q-n{background:var(--ouro);color:#0a1420;font-weight:800;border-radius:9px;padding:4px 10px;font-size:14px}
+  .q-n{background:var(--ouro);color:#0e1110;font-weight:800;border-radius:9px;padding:4px 10px;font-size:14px}
   .apoio{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;color:var(--tx2);white-space:pre-wrap;margin-bottom:12px;max-height:360px;overflow-y:auto}
   .enun{font-size:15.5px;line-height:1.7;white-space:pre-wrap;margin-bottom:14px}
   .ce{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -43,13 +43,13 @@
   .alt .lt{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--bd2);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;color:var(--tx2)}
   .alt .tx{flex:1;font-size:14.5px;line-height:1.6}
   .alt.on{border-color:var(--ouro);background:var(--hov)}
-  .alt.on .lt{background:var(--ouro);border-color:var(--ouro);color:#0a1420}
+  .alt.on .lt{background:var(--ouro);border-color:var(--ouro);color:#0e1110}
   .alt.risc .tx{text-decoration:line-through;opacity:.45}
   .risca{background:none;border:0;color:var(--tx4);font-size:15px;cursor:pointer;padding:2px 4px}
   .nav-q{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg2);border-top:1px solid var(--bd);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
   .nav-q .btn{flex:1;max-width:220px}
   /* folha de respostas */
-  .ov{position:fixed;inset:0;background:rgba(5,10,18,.86);z-index:80;display:none;align-items:flex-start;justify-content:center;padding:14px 10px;overflow-y:auto}
+  .ov{position:fixed;inset:0;background:rgba(6,8,7,.86);z-index:80;display:none;align-items:flex-start;justify-content:center;padding:14px 10px;overflow-y:auto}
   .ov.on{display:flex}
   .ov-c{background:var(--bg2);border:1px solid var(--bd2);border-radius:16px;padding:16px;width:100%;max-width:760px}
   .folha{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
@@ -58,7 +58,7 @@
   .fl .fn{font-weight:800;font-size:12.5px;width:30px;cursor:pointer;color:var(--tx2)}
   .fl .fn.rev{color:var(--alerta)}
   .bol{width:25px;height:25px;border-radius:50%;border:1.5px solid var(--bd2);background:transparent;color:var(--tx3);font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;padding:0}
-  .bol.on{background:var(--ouro);border-color:var(--ouro);color:#0a1420}
+  .bol.on{background:var(--ouro);border-color:var(--ouro);color:#0e1110}
   .filtro{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
   .filtro button{padding:7px 12px;border-radius:9px;border:1px solid var(--bd2);background:var(--card2);color:var(--tx3);font-size:12.5px;cursor:pointer;font-family:inherit}
   .filtro button.on{border-color:var(--ouro);color:var(--ouro);font-weight:700}
@@ -75,6 +75,9 @@
   table.rk tr.eu td{background:var(--hov);font-weight:700}
   .estado{text-align:center;padding:60px 20px;color:var(--tx3)}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
 </head>
 <body>
 <div id="app">
@@ -442,7 +445,7 @@ function renderCorrecao(){
       +(q.texto_apoio?'<details style="margin-bottom:8px"><summary style="cursor:pointer;color:var(--tx3);font-size:12.5px">Ver texto de apoio</summary><div class="apoio" style="margin-top:6px">'+esc(q.texto_apoio)+'</div></details>':'')
       +'<div class="enun" style="font-size:14.5px">'+esc(q.enunciado)+'</div>'
       +(q.tipo==='multipla'?(q.alternativas||[]).map(function(a,i){const l=LETRAS[i],ok=l===g,mi=l===r
-        return '<div class="alt" style="cursor:default;'+(ok?'border-color:var(--ok);background:rgba(109,219,160,.10)':mi?'border-color:var(--erro);background:rgba(240,113,113,.08)':'')+'"><div class="lt" style="'+(ok?'background:var(--ok);border-color:var(--ok);color:#0a1420':mi?'background:var(--erro);border-color:var(--erro);color:#fff':'')+'">'+l+'</div><div class="tx">'+esc(a)+'</div></div>'}).join(''):'')
+        return '<div class="alt" style="cursor:default;'+(ok?'border-color:var(--ok);background:rgba(109,219,160,.10)':mi?'border-color:var(--erro);background:rgba(240,113,113,.08)':'')+'"><div class="lt" style="'+(ok?'background:var(--ok);border-color:var(--ok);color:#0e1110':mi?'background:var(--erro);border-color:var(--erro);color:#fff':'')+'">'+l+'</div><div class="tx">'+esc(a)+'</div></div>'}).join(''):'')
       +'<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;margin:8px 0">'
       +'<span>Gabarito: <strong style="color:var(--ok)">'+gabTxt(q,g)+'</strong></span>'
       +'<span>Sua resposta: <strong style="color:'+c[1]+'">'+(r?gabTxt(q,r):'em branco')+'</strong></span>'

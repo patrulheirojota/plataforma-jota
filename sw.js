@@ -1,10 +1,11 @@
-const CACHE = 'patrulheiros-v3'
+const CACHE = 'j365-v4'
 const ESSENCIAIS = [
   '/cronograma.html',
   '/questoes.html',
   '/edital.html',
   '/index.html',
   '/style.css',
+  '/marca-j365.css',
   '/config.js',
   '/manifest.json'
 ]
@@ -52,8 +53,8 @@ self.addEventListener('fetch', function(e){
 // ---------- notificacoes no celular ----------
 self.addEventListener('push', function(e){
   let d = {}
-  try { d = e.data ? e.data.json() : {} } catch(x) { d = { titulo: 'Patrulheiros de Elite', corpo: e.data ? e.data.text() : '' } }
-  e.waitUntil(self.registration.showNotification(d.titulo || 'Patrulheiros de Elite', {
+  try { d = e.data ? e.data.json() : {} } catch(x) { d = { titulo: 'Método J365', corpo: e.data ? e.data.text() : '' } }
+  e.waitUntil(self.registration.showNotification(d.titulo || 'Método J365', {
     body: d.corpo || '',
     icon: '/icone-192.png',
     badge: '/icone-192.png',

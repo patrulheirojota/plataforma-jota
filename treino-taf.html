@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treino TAF — Método J365</title>
+<script>document.documentElement.setAttribute("data-tema",localStorage.getItem("tema")||"escuro")</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<style>
+  body{padding-bottom:30px}
+  .topo{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:40;background:var(--bg2);border-bottom:1px solid var(--bd);padding:11px 14px;margin:-16px -12px 16px}
+  .topo button.v{width:42px;height:42px;border-radius:11px;flex-shrink:0;margin:0;padding:0;background:var(--card);border:1px solid var(--bd2);color:var(--tx);font-size:19px;display:flex;align-items:center;justify-content:center;min-height:42px}
+  .topo .t1{font-size:16px;font-weight:800;line-height:1.2}
+  .topo .t2{color:var(--tx3);font-size:11.5px}
+  .selo{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:1.2px;color:#0e1110;background:var(--ouro);border-radius:20px;padding:3px 9px;vertical-align:middle}
+  .hero{background:linear-gradient(135deg,var(--card) 0%,var(--card2) 100%);border:1px solid var(--ouro);border-radius:16px;padding:20px 18px;margin-bottom:14px}
+  .hero h2{margin:8px 0 6px;font-size:21px;line-height:1.25}
+  .hero p{color:var(--tx2);font-size:14px;line-height:1.6;margin:0}
+  .passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+  .passo{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
+  .passo .n{width:28px;height:28px;border-radius:50%;background:var(--hov);color:var(--ouro);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;margin-bottom:8px}
+  .passo b{display:block;font-size:14px;margin-bottom:4px}
+  .passo span{color:var(--tx3);font-size:12.5px;line-height:1.5}
+  .demo-tag{font-size:11px;font-weight:700;color:var(--tx3);letter-spacing:1px;text-transform:uppercase}
+  .dias{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:10px 0 12px}
+  .dia{padding:8px 12px;border-radius:9px;border:1px solid var(--bd2);background:var(--card2);color:var(--tx2);font-size:13px;cursor:pointer;white-space:nowrap}
+  .dia.on{border-color:var(--ouro);color:var(--ouro);font-weight:700}
+  .ex{background:var(--card2);border-radius:12px;padding:12px;margin-bottom:8px;border-left:5px solid var(--c,#58a6ff)}
+  .ex.feito{border-left-color:var(--ok)}
+  .ex .tt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .ex .nm{font-weight:800;font-size:14.5px}
+  .ex .pr{color:var(--tx3);font-size:12px;white-space:nowrap}
+  .ex .ob{color:var(--tx3);font-size:12.5px;margin-top:3px;line-height:1.45}
+  .ops{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;align-items:center}
+  .op{width:auto;margin:0;min-height:0;padding:7px 10px;border-radius:20px;border:1px solid var(--bd2);background:transparent;color:var(--tx2);font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .op.on.c100{background:var(--ok);border-color:var(--ok);color:#06210f}
+  .op.on.cpar{background:#e8b04b;border-color:#e8b04b;color:#2a1c00}
+  .op.on.cnao{background:#f07171;border-color:#f07171;color:#2a0606}
+  .carga{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .carga input{width:78px;min-height:0;padding:7px 9px;border-radius:9px;border:1px solid var(--bd2);background:var(--card);color:var(--tx);font-size:13px;margin:0}
+  .carga small{color:var(--tx3);font-size:11.5px}
+  .resumo{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--tx2)}
+  .resumo b{color:var(--tx)}
+  .mentor{background:linear-gradient(90deg,#3a2c08,#1d1a10);border:1px solid var(--ouro);border-radius:12px;padding:10px 14px;margin-bottom:14px;color:#f3e2a8;font-size:13px;line-height:1.5}
+  @media(max-width:520px){.carga{margin-left:0;width:100%}.carga input{flex:1}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
+</head>
+<body>
+<div class="container">
+  <div class="topo">
+    <button class="v" onclick="voltar()" aria-label="Voltar">&#8249;</button>
+    <div><div class="t1">Treino TAF <span class="selo">EM BREVE</span></div><div class="t2">Sua planilha de treino para o teste fisico</div></div>
+  </div>
+  <div id="mentor" class="mentor" style="display:none"></div>
+
+  <div class="hero">
+    <span class="selo">EM BREVE</span>
+    <h2>🏋️ Preparacao para o TAF dentro da plataforma</h2>
+    <p>Em breve voce vai poder acompanhar aqui a sua <b>planilha de treino para o Teste de Aptidao Fisica</b>, montada para o edital do seu concurso: barra, flexao, abdominal, corrida e natacao. Cada dia de treino com os exercicios, as series e o que voce precisa registrar.</p>
+    <p style="margin-top:8px">Sera um <b>adicional da mentoria</b>, com acompanhamento de profissional de Educacao Fisica.</p>
+  </div>
+
+  <div class="passos">
+    <div class="passo"><div class="n">1</div><b>Planilha do seu edital</b><span>Os treinos partem dos indices do seu concurso (sexo, idade e provas cobradas).</span></div>
+    <div class="passo"><div class="n">2</div><b>Treino do dia</b><span>Voce abre o dia, faz os exercicios e marca o cumprimento de cada um.</span></div>
+    <div class="passo"><div class="n">3</div><b>Carga e repeticoes</b><span>Registra a carga ou as repeticoes que conseguiu, para ver a evolucao.</span></div>
+    <div class="passo"><div class="n">4</div><b>Ajustes</b><span>O acompanhamento ajusta a planilha conforme os seus registros e reavaliacoes.</span></div>
+  </div>
+
+  <div class="card">
+    <div class="demo-tag">👀 Demonstracao — ainda nao salva nada</div>
+    <h3 style="margin:6px 0 0">Como vai ficar o seu treino</h3>
+    <div class="dias" id="dias"></div>
+    <div id="lista"></div>
+    <div class="resumo" id="resumo"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="comum.js"></script>
+<script>
+// exemplo de planilha (so para mostrar como vai funcionar)
+const DEMO=[
+  {nome:'Dia 1 · Forca superior',ex:[
+    {n:'Barra fixa (pegada pronada)',p:'4 x maximo',o:'Descanso de 2 min. Desca ate estender os bracos.',u:'reps'},
+    {n:'Flexao de braco',p:'4 x 15',o:'Corpo alinhado, peito proximo ao chao.',u:'reps'},
+    {n:'Remada curvada',p:'3 x 12',o:'Controle a descida.',u:'kg'},
+    {n:'Prancha',p:'3 x 45 s',o:'Abdome contraido, sem elevar o quadril.',u:'s'}]},
+  {nome:'Dia 2 · Corrida',ex:[
+    {n:'Aquecimento (trote leve)',p:'10 min',o:'Ritmo confortavel, da para conversar.',u:'min'},
+    {n:'Tiros de 400 m',p:'6 x 400 m',o:'Pausa de 1 min e 30 s entre os tiros.',u:'s'},
+    {n:'Desaquecimento',p:'5 min',o:'Caminhada e alongamento.',u:'min'}]},
+  {nome:'Dia 3 · Abdominal e core',ex:[
+    {n:'Abdominal remador',p:'4 x 30',o:'Ritmo constante, como no teste.',u:'reps'},
+    {n:'Elevacao de pernas',p:'3 x 15',o:'Sem balancar o tronco.',u:'reps'},
+    {n:'Prancha lateral',p:'3 x 30 s cada lado',o:'',u:'s'}]}
+]
+const UN={reps:'repeticoes',kg:'kg',s:'segundos',min:'minutos'}
+let _dia=0,_reg={},_mentor=false,_alvo=null
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function voltar(){location.href=_mentor?'cronograma.html?aluno='+_alvo:'cronograma.html'}
+function chave(i){return _dia+'-'+i}
+function marcar(i,v){const k=chave(i);_reg[k]=Object.assign({},_reg[k],{c:(_reg[k]||{}).c===v?null:v});render()}
+function carga(i,v){const k=chave(i);_reg[k]=Object.assign({},_reg[k],{v:v});resumo()}
+function render(){
+  document.getElementById('dias').innerHTML=DEMO.map(function(d,i){return '<div class="dia'+(i===_dia?' on':'')+'" onclick="_dia='+i+';render()">'+esc(d.nome)+'</div>'}).join('')
+  document.getElementById('lista').innerHTML=DEMO[_dia].ex.map(function(e,i){
+    const r=_reg[chave(i)]||{}
+    const b=function(v,t,cl){return '<button class="op '+cl+(r.c===v?' on':'')+'" onclick="marcar('+i+',\''+v+'\')">'+t+'</button>'}
+    return '<div class="ex'+(r.c==='100'?' feito':'')+'"><div class="tt"><div class="nm">'+esc(e.n)+'</div><div class="pr">'+esc(e.p)+'</div></div>'
+      +(e.o?'<div class="ob">'+esc(e.o)+'</div>':'')
+      +'<div class="ops">'+b('100','✅ 100%','c100')+b('par','◐ Menos de 100%','cpar')+b('nao','✕ Nao fiz','cnao')
+      +'<label class="carga"><small>'+UN[e.u]+'</small><input type="number" min="0" inputmode="decimal" placeholder="—" value="'+esc(r.v||'')+'" oninput="carga('+i+',this.value)"></label></div></div>'
+  }).join('')
+  resumo()
+}
+function resumo(){
+  const ex=DEMO[_dia].ex, n=ex.length
+  let c100=0,par=0,nao=0
+  ex.forEach(function(e,i){const r=_reg[chave(i)]||{};if(r.c==='100')c100++;else if(r.c==='par')par++;else if(r.c==='nao')nao++})
+  const pct=n?Math.round((c100+par*0.5)/n*100):0
+  document.getElementById('resumo').innerHTML='<span>Cumprimento do dia: <b>'+pct+'%</b></span><span>✅ '+c100+'</span><span>◐ '+par+'</span><span>✕ '+nao+'</span><span style="color:var(--tx3)">de '+n+' exercicios</span>'
+}
+async function init(){
+  try{
+    const { data:{user} }=await _supabase.auth.getUser()
+    if(!user){location.href='index.html';return}
+    const qa=new URLSearchParams(location.search).get('aluno')
+    _alvo=user.id
+    if(qa&&qa!==user.id){
+      _mentor=true;_alvo=qa
+      const m=document.getElementById('mentor');m.style.display='block'
+      m.innerHTML='👁️ <b>Visao do mentor</b> — e assim que o aluno ve a pagina do Treino TAF (ainda em breve).'
+    }
+  }catch(e){}
+  render()
+}
+init()
+</script>
+</body>
+</html>

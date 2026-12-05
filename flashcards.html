@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Flashcards — Patrulheiros de Elite</title>
+<title>Flashcards — Método J365</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root{--ouro:#C9A83C;--bg:#0a1420;--bg2:#0c1826;--card:#101d2c;--card2:#0d1a28;--btn:#132030;--bd:#1b2c40;--bd2:#24384f;--tx:#e8edf4;--tx2:#8fa5bd;--tx3:#63809e;--tx4:#4d6684;--hov:#16283c}
-  [data-tema="claro"]{--bg:#eef1f6;--bg2:#fff;--card:#fff;--card2:#f7f9fc;--btn:#fff;--bd:#dde4ed;--bd2:#c6d2e0;--tx:#0f1b2a;--tx2:#4a5f78;--tx3:#66809b;--tx4:#8fa2b8;--hov:#eaf0f8}
+  :root{--ouro:#C9A83C;--bg:#0e1110;--bg2:#121614;--card:#161b18;--card2:#131714;--btn:#1b211d;--bd:#252d27;--bd2:#323c34;--tx:#e6e7e3;--tx2:#b4b9b1;--tx3:#8b9189;--tx4:#656b63;--hov:#1f2721}
+  [data-tema="claro"]{--bg:#e6e7e3;--bg2:#fff;--card:#fff;--card2:#f4f5f2;--btn:#fff;--bd:#d6d9d2;--bd2:#bfc4bb;--tx:#151a16;--tx2:#4e5a4b;--tx3:#6b7468;--tx4:#959b92;--hov:#eceee9}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
   .shell{display:flex;min-height:100vh}
@@ -28,14 +28,14 @@
   .h2s{color:var(--tx3);font-size:13px;margin-top:2px}
   .btn{padding:9px 15px;border-radius:9px;border:1px solid var(--bd2);background:var(--btn);color:var(--tx2);font-size:13px;cursor:pointer;font-weight:600;white-space:nowrap;font-family:inherit}
   .btn:hover{border-color:var(--ouro);color:var(--tx)}
-  .btn-ouro{background:var(--ouro);border-color:var(--ouro);color:#0a1420;font-weight:800}
-  .btn-ouro:hover{color:#0a1420}
+  .btn-ouro{background:var(--ouro);border-color:var(--ouro);color:#0e1110;font-weight:800}
+  .btn-ouro:hover{color:#0e1110}
   .btn:disabled{opacity:.45;cursor:not-allowed}
   .painel{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:14px}
   .vazio{text-align:center;padding:46px 20px;color:var(--tx3)}
   .chips{display:flex;gap:6px;flex-wrap:wrap}
   .chip{padding:7px 13px;border-radius:20px;border:1px solid var(--bd2);background:var(--bg);color:var(--tx3);font-size:12px;cursor:pointer;font-weight:600}
-  .chip.on{background:var(--ouro);color:#0a1420;border-color:var(--ouro)}
+  .chip.on{background:var(--ouro);color:#0e1110;border-color:var(--ouro)}
   .dchip{padding:6px 12px;border-radius:8px;border:1px solid var(--bd2);background:var(--bg);color:var(--tx3);font-size:12px;cursor:pointer}
   .dchip.on{background:var(--hov);border-color:var(--ouro);color:var(--ouro);font-weight:600}
   .lbl{color:var(--tx3);font-size:11px;font-weight:700;display:block;margin-bottom:7px;letter-spacing:.3px}
@@ -91,7 +91,7 @@
   .resp-ce.no{background:rgba(240,113,113,.12);color:#f07171;border:1px solid #f07171}
   .meu{background:var(--card);border:1px solid var(--bd);border-left:3px solid #7d5fa8;border-radius:11px;padding:12px 14px;margin-bottom:8px}
   .guia li{margin:0 0 7px 18px;line-height:1.55;font-size:13px;color:var(--tx2)}
-  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#13233a;border:1px solid var(--ouro);color:var(--tx);padding:11px 18px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:400;max-width:92vw;text-align:center}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#232b22;border:1px solid var(--ouro);color:var(--tx);padding:11px 18px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:400;max-width:92vw;text-align:center}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
   .inp{width:100%;padding:10px;border-radius:9px;border:1px solid var(--bd2);background:var(--bg);color:var(--tx);font-size:13.5px;font-family:inherit}
   @media(max-width:860px){
@@ -105,13 +105,16 @@
   }
 </style>
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#0a1420">
+<meta name="theme-color" content="#0e1110">
 <link rel="apple-touch-icon" href="/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
 </head>
 <body>
 <div class="shell">
   <aside class="side">
-    <div class="logo"><div class="logo-i">🛡️</div><div class="logo-t">Patrulheiros<span>de Elite</span></div></div>
+    <div class="logo"><div class="logo-i"><span class="logo-j">J<b>365</b></span></div><div class="logo-t">Método J365<span>Patrulheiro Jota</span></div></div>
     <div class="nav-i" onclick="ir('cronograma.html')"><span class="nav-ic">📅</span>Meu Cronograma</div>
     <div class="nav-i" onclick="ir('questoes.html')"><span class="nav-ic">❓</span>Questoes</div>
     <div class="nav-i" onclick="ir('questoes.html#simulados')"><span class="nav-ic">🎯</span>Simulados</div>
@@ -247,7 +250,7 @@ const FC={
     if(document.getElementById('fcm'))return
     const css=document.createElement('style')
     css.textContent=''
-      +'.fcm-ov{position:fixed;inset:0;background:rgba(5,10,18,.72);z-index:300;display:none;align-items:flex-start;justify-content:center;padding:18px 10px;overflow-y:auto}'
+      +'.fcm-ov{position:fixed;inset:0;background:rgba(6,8,7,.72);z-index:300;display:none;align-items:flex-start;justify-content:center;padding:18px 10px;overflow-y:auto}'
       +'.fcm-ov.on{display:flex}'
       +'.fcm{background:var(--bg2);border:1px solid var(--bd2);border-radius:16px;width:100%;max-width:560px;padding:18px;color:var(--tx)}'
       +'.fcm *{box-sizing:border-box}'
@@ -259,7 +262,7 @@ const FC={
       +'.fcm-tp button{padding:10px 6px;border-radius:10px;border:1px solid var(--bd2);background:var(--card2);color:var(--tx3);font-size:12.5px;font-weight:700;line-height:1.3}'
       +'.fcm-tp button.on{background:var(--hov);border-color:var(--ouro);color:var(--ouro)}'
       +'.fcm-b{padding:10px 16px;border-radius:10px;border:1px solid var(--bd2);background:var(--btn,var(--card2));color:var(--tx2);font-size:13px;font-weight:600}'
-      +'.fcm-b.ouro{background:var(--ouro);border-color:var(--ouro);color:#0a1420;font-weight:800}'
+      +'.fcm-b.ouro{background:var(--ouro);border-color:var(--ouro);color:#0e1110;font-weight:800}'
       +'.fcm-ce{display:grid;grid-template-columns:1fr 1fr;gap:8px}'
       +'.fcm-ce button{padding:11px;border-radius:10px;border:1px solid var(--bd2);background:var(--card2);color:var(--tx3);font-weight:800}'
       +'.fcm-ce button.c{background:rgba(109,219,160,.15);border-color:#6ddba0;color:#6ddba0}'
@@ -459,8 +462,8 @@ async function carregarMarca(){
     if(!m)return
     if(m.dias_bloqueio)_limiteBloq=m.dias_bloqueio
     if(m.cor_primaria&&String(m.cor_primaria).charAt(0)==='#')document.documentElement.style.setProperty('--ouro',m.cor_primaria)
-    const nome=m.nome_marca||'Patrulheiros de Elite',p=nome.split(' ')
-    const lt=document.querySelector('.logo-t'); if(lt)lt.innerHTML=esc(p[0])+'<span>'+esc(p.length>1?p.slice(1).join(' '):(m.slogan||''))+'</span>'
+    const nome=m.nome_marca||'Método J365',p=nome.split(' ')
+    const lt=document.querySelector('.logo-t'); if(lt)lt.innerHTML=esc(nome)+'<span>'+esc(m.slogan||'Patrulheiro Jota')+'</span>'
     if(m.logo_url){const li=document.querySelector('.logo-i');if(li){li.innerHTML='<img src="'+esc(m.logo_url)+'" style="width:100%;height:100%;object-fit:cover">';li.style.background='transparent'}}
   }catch(e){}
 }

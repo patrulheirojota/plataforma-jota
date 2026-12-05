@@ -20,18 +20,18 @@
   function css () {
     if (document.getElementById('pomo-css')) return
     var st = document.createElement('style'); st.id = 'pomo-css'
-    st.textContent = '.pomo-ov{position:fixed;inset:0;background:rgba(5,10,18,.86);z-index:650;display:flex;align-items:flex-start;justify-content:center;padding:18px 12px;overflow-y:auto}'
-      + '.pomo-c{background:var(--bg2,#0c1826);border:1px solid var(--ouro,#C9A83C);border-radius:18px;padding:18px;width:100%;max-width:460px;margin:auto 0;color:var(--tx,#e8edf4);font-family:inherit}'
-      + '.pomo-pill{position:fixed;left:14px;bottom:18px;z-index:640;background:var(--bg2,#0c1826);border:1.5px solid var(--ouro,#C9A83C);border-radius:30px;padding:9px 15px;color:var(--tx,#e8edf4);font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.4);font-variant-numeric:tabular-nums;font-family:inherit}'
+    st.textContent = '.pomo-ov{position:fixed;inset:0;background:rgba(6,8,7,.86);z-index:650;display:flex;align-items:flex-start;justify-content:center;padding:18px 12px;overflow-y:auto}'
+      + '.pomo-c{background:var(--bg2,#121614);border:1px solid var(--ouro,#C9A83C);border-radius:18px;padding:18px;width:100%;max-width:460px;margin:auto 0;color:var(--tx,#e6e7e3);font-family:inherit}'
+      + '.pomo-pill{position:fixed;left:14px;bottom:18px;z-index:640;background:var(--bg2,#121614);border:1.5px solid var(--ouro,#C9A83C);border-radius:30px;padding:9px 15px;color:var(--tx,#e6e7e3);font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.4);font-variant-numeric:tabular-nums;font-family:inherit}'
       + '.pomo-pill.pausa{border-color:#6ddba0}'
-      + '.pomo-b{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;border-radius:12px;border:1px solid var(--bd2,#24384f);background:var(--card,#101d2c);color:var(--tx,#e8edf4);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;width:100%}'
-      + '.pomo-b.ouro{background:var(--ouro,#C9A83C);border-color:var(--ouro,#C9A83C);color:#0a1420;font-weight:800}'
+      + '.pomo-b{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;border-radius:12px;border:1px solid var(--bd2,#323c34);background:var(--card,#161b18);color:var(--tx,#e6e7e3);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;width:100%}'
+      + '.pomo-b.ouro{background:var(--ouro,#C9A83C);border-color:var(--ouro,#C9A83C);color:#0e1110;font-weight:800}'
       + '.pomo-b:disabled{opacity:.45;cursor:default}'
-      + '.pomo-ck{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--bd,#1b2c40);font-size:13.5px;line-height:1.45;cursor:pointer}'
+      + '.pomo-ck{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--bd,#252d27);font-size:13.5px;line-height:1.45;cursor:pointer}'
       + '.pomo-ck input{width:20px;height:20px;flex-shrink:0;margin-top:1px}'
       + '.pomo-pre{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}'
-      + '.pomo-pre button{padding:10px 6px;border-radius:10px;border:1px solid var(--bd2,#24384f);background:var(--card2,#0d1a28);color:var(--tx2,#8fa5bd);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}'
-      + '.pomo-pre button.on{border-color:var(--ouro,#C9A83C);color:var(--ouro,#C9A83C);background:var(--hov,#16283c)}'
+      + '.pomo-pre button{padding:10px 6px;border-radius:10px;border:1px solid var(--bd2,#323c34);background:var(--card2,#131714);color:var(--tx2,#b4b9b1);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}'
+      + '.pomo-pre button.on{border-color:var(--ouro,#C9A83C);color:var(--ouro,#C9A83C);background:var(--hov,#1f2721)}'
     document.head.appendChild(st)
   }
   function caixa (h) {
@@ -55,16 +55,16 @@
     var notif = ('Notification' in window) ? Notification.permission : 'indisponivel'
     caixa('<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:18px;font-weight:800">🍅 Pomodoro · modo foco</div><button class="pomo-b" style="width:auto;padding:6px 11px" onclick="pomoFecharCaixa()">✕</button></div>'
       + (_opts.titulo ? '<div style="color:var(--ouro,#C9A83C);font-size:13px;font-weight:700;margin-top:4px">' + esc(_opts.titulo) + '</div>' : '')
-      + '<div style="color:var(--tx3,#63809e);font-size:12.5px;margin-top:6px;line-height:1.5">Blocos de foco total com pausas curtas. Escolha o ritmo:</div>'
+      + '<div style="color:var(--tx3,#8b9189);font-size:12.5px;margin-top:6px;line-height:1.5">Blocos de foco total com pausas curtas. Escolha o ritmo:</div>'
       + '<div class="pomo-pre" id="pomo-pre">'
       + [[25, 5, '25 + 5'], [50, 10, '50 + 10'], [90, 15, '90 + 15']].map(function (p) { return '<button class="' + (cfg.foco === p[0] ? 'on' : '') + '" onclick="pomoPreset(' + p[0] + ',' + p[1] + ')">' + p[2] + ' min</button>' }).join('') + '</div>'
       + '<div style="font-weight:800;font-size:14px;margin:6px 0 4px">Antes de comecar</div>'
       + '<label class="pomo-ck"><input type="checkbox" id="pk-np" onchange="pomoChecar()"><span><strong>Ativei o "Nao perturbe"</strong> (Android: puxe a barra de cima · iPhone: Central de Controle → Foco). Notificacao e o que mais rouba o foco e gera procrastinacao.</span></label>'
       + '<label class="pomo-ck"><input type="checkbox" id="pk-cel" onchange="pomoChecar()"><span>Fechei WhatsApp, redes sociais e abas que nao sao de estudo.</span></label>'
       + '<label class="pomo-ck"><input type="checkbox" id="pk-mat"><span>Agua, caneta e material ao lado (para nao levantar no meio).</span></label>'
-      + (notif === 'default' ? '<div style="background:var(--card2,#0d1a28);border:1px solid var(--bd2,#24384f);border-radius:10px;padding:10px;margin-top:8px;font-size:12.5px;color:var(--tx2,#8fa5bd);line-height:1.5">Quer ser avisado quando o tempo acabar mesmo com a tela bloqueada? A plataforma so envia esse aviso.<button class="pomo-b" style="margin-top:8px;padding:9px" onclick="pomoPermitirAviso(this)">🔔 Permitir aviso de fim do Pomodoro</button></div>' : '')
+      + (notif === 'default' ? '<div style="background:var(--card2,#131714);border:1px solid var(--bd2,#323c34);border-radius:10px;padding:10px;margin-top:8px;font-size:12.5px;color:var(--tx2,#b4b9b1);line-height:1.5">Quer ser avisado quando o tempo acabar mesmo com a tela bloqueada? A plataforma so envia esse aviso.<button class="pomo-b" style="margin-top:8px;padding:9px" onclick="pomoPermitirAviso(this)">🔔 Permitir aviso de fim do Pomodoro</button></div>' : '')
       + '<button class="pomo-b ouro" id="pk-ir" style="margin-top:14px;padding:15px;font-size:15px" disabled onclick="pomoComecar()">Comecar foco de <span id="pk-min">' + cfg.foco + '</span> min</button>'
-      + '<div style="color:var(--tx4,#4d6684);font-size:11.5px;text-align:center;margin-top:8px">Hoje: ' + diaStats().n + ' pomodoro(s) · ' + diaStats().min + ' min de foco</div>')
+      + '<div style="color:var(--tx4,#656b63);font-size:11.5px;text-align:center;margin-top:8px">Hoje: ' + diaStats().n + ' pomodoro(s) · ' + diaStats().min + ' min de foco</div>')
   }
   window.pomoPreset = function (f, p) {
     cfg = { foco: f, pausa: p }; try { localStorage.setItem('pomo_cfg', JSON.stringify(cfg)) } catch (e) {}
@@ -129,9 +129,9 @@
     var foco = est.fase === 'foco', r = restante()
     caixa('<div style="text-align:center">'
       + '<div style="font-size:12px;font-weight:800;letter-spacing:1px;color:' + (foco ? 'var(--ouro,#C9A83C)' : '#6ddba0') + '">' + (foco ? 'FOCO · BLOCO ' + est.ciclo : 'PAUSA') + '</div>'
-      + (est.titulo ? '<div style="font-size:13px;color:var(--tx2,#8fa5bd);margin-top:4px">' + esc(est.titulo) + '</div>' : '')
+      + (est.titulo ? '<div style="font-size:13px;color:var(--tx2,#b4b9b1);margin-top:4px">' + esc(est.titulo) + '</div>' : '')
       + '<div id="pomo-big" style="font-size:58px;font-weight:900;font-variant-numeric:tabular-nums;margin:8px 0">' + mmss(r) + '</div>'
-      + '<div style="font-size:12.5px;color:var(--tx3,#63809e)">' + est.feitos + ' bloco(s) concluido(s) · ' + est.focoMin + ' min de foco'
+      + '<div style="font-size:12.5px;color:var(--tx3,#8b9189)">' + est.feitos + ' bloco(s) concluido(s) · ' + est.focoMin + ' min de foco'
       + (est.saidas ? ' · <span style="color:#e8b04b">saiu da tela ' + est.saidas + 'x</span>' : '') + '</div></div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">'
       + (est.pausadoRest != null ? '<button class="pomo-b ouro" onclick="pomoRetomar()">▶ Continuar</button>' : '<button class="pomo-b" onclick="pomoPausar()">⏸ Pausar</button>')

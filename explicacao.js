@@ -42,7 +42,7 @@
       // audio gravado na plataforma: a pasta e privada, entao gera um link temporario (1 hora)
       var cam = caminhoPrivado(x.u)
       if (cam && typeof _supabase !== 'undefined' && _supabase.storage && typeof _supabase.storage.from('explicacoes').createSignedUrl === 'function') {
-        box.innerHTML = '<div style="font-size:12.5px;color:var(--tx3,#63809e);padding:6px 0">Carregando o audio...</div>'; box.style.display = 'block'
+        box.innerHTML = '<div style="font-size:12.5px;color:var(--tx3,#8b9189);padding:6px 0">Carregando o audio...</div>'; box.style.display = 'block'
         _supabase.storage.from('explicacoes').createSignedUrl(cam, 3600).then(function (r) {
           var su = r && r.data && (r.data.signedUrl || r.data.signedURL)
           box.innerHTML = su ? '<audio controls autoplay src="' + esc(su) + '" style="width:100%"></audio>'
@@ -76,12 +76,12 @@
     var o = document.getElementById('grv-ov')
     if (!o) {
       o = document.createElement('div'); o.id = 'grv-ov'
-      o.style.cssText = 'position:fixed;inset:0;background:rgba(5,10,18,.86);z-index:700;display:flex;align-items:center;justify-content:center;padding:16px'
+      o.style.cssText = 'position:fixed;inset:0;background:rgba(6,8,7,.86);z-index:700;display:flex;align-items:center;justify-content:center;padding:16px'
       document.body.appendChild(o)
     }
     o.style.display = 'flex'; return o
   }
-  function tela (h) { ov().innerHTML = '<div style="background:var(--bg2,#0c1826);border:1px solid var(--ouro,#C9A83C);border-radius:16px;padding:18px;width:100%;max-width:440px;color:var(--tx,#e8edf4);font-family:inherit">' + h + '</div>' }
+  function tela (h) { ov().innerHTML = '<div style="background:var(--bg2,#121614);border:1px solid var(--ouro,#C9A83C);border-radius:16px;padding:18px;width:100%;max-width:440px;color:var(--tx,#e6e7e3);font-family:inherit">' + h + '</div>' }
   window.fecharGravador = function () {
     try { if (rec && rec.state !== 'inactive') rec.stop() } catch (e) {}
     try { if (stream) stream.getTracks().forEach(function (t) { t.stop() }) } catch (e) {}
@@ -92,10 +92,10 @@
     alvo = idInput; blobAtual = null
     if (!navigator.mediaDevices || !window.MediaRecorder) { alert('Este navegador nao grava audio. Use o Chrome no computador ou no Android.'); return }
     tela('<div style="font-weight:800;font-size:16px">🎙️ Gravar explicacao</div>'
-      + '<div style="color:var(--tx3,#63809e);font-size:12.5px;margin-top:4px;line-height:1.5">Explique a questao como em sala. Ate 10 minutos. O audio fica guardado na plataforma (sem custo).</div>'
+      + '<div style="color:var(--tx3,#8b9189);font-size:12.5px;margin-top:4px;line-height:1.5">Explique a questao como em sala. Ate 10 minutos. O audio fica guardado na plataforma (sem custo).</div>'
       + '<div id="grv-tempo" style="font-size:40px;font-weight:900;text-align:center;margin:16px 0;font-variant-numeric:tabular-nums">00:00</div>'
       + '<div id="grv-acoes" style="display:grid;gap:8px"><button onclick="gravarIniciar()" style="padding:14px;border-radius:12px;border:0;background:#f07171;color:#fff;font-weight:800;font-size:15px;cursor:pointer">● Comecar a gravar</button></div>'
-      + '<button onclick="fecharGravador()" style="margin-top:10px;width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd2,#24384f);background:transparent;color:var(--tx2,#8fa5bd);cursor:pointer">Cancelar</button>'
+      + '<button onclick="fecharGravador()" style="margin-top:10px;width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd2,#323c34);background:transparent;color:var(--tx2,#b4b9b1);cursor:pointer">Cancelar</button>'
       + '<div id="grv-msg" style="font-size:12.5px;margin-top:8px;text-align:center"></div>')
   }
   window.gravarIniciar = async function () {
@@ -109,11 +109,11 @@
       try { stream.getTracks().forEach(function (t) { t.stop() }) } catch (e) {}
       var url = URL.createObjectURL(blobAtual)
       document.getElementById('grv-acoes').innerHTML = '<audio controls src="' + url + '" style="width:100%"></audio>'
-        + '<button onclick="gravarEnviar()" style="padding:13px;border-radius:12px;border:0;background:var(--ouro,#C9A83C);color:#0a1420;font-weight:800;cursor:pointer">Usar esta gravacao</button>'
-        + '<button onclick="abrirGravadorExplicacao(\'' + alvo + '\')" style="padding:11px;border-radius:12px;border:1px solid var(--bd2,#24384f);background:transparent;color:var(--tx,#e8edf4);cursor:pointer">Gravar de novo</button>'
+        + '<button onclick="gravarEnviar()" style="padding:13px;border-radius:12px;border:0;background:var(--ouro,#C9A83C);color:#0e1110;font-weight:800;cursor:pointer">Usar esta gravacao</button>'
+        + '<button onclick="abrirGravadorExplicacao(\'' + alvo + '\')" style="padding:11px;border-radius:12px;border:1px solid var(--bd2,#323c34);background:transparent;color:var(--tx,#e6e7e3);cursor:pointer">Gravar de novo</button>'
     }
     rec.start(1000); inicio = Date.now()
-    document.getElementById('grv-acoes').innerHTML = '<button onclick="gravarParar()" style="padding:14px;border-radius:12px;border:0;background:var(--card,#101d2c);color:#f07171;font-weight:800;font-size:15px;cursor:pointer;border:1px solid #f07171">■ Parar</button>'
+    document.getElementById('grv-acoes').innerHTML = '<button onclick="gravarParar()" style="padding:14px;border-radius:12px;border:0;background:var(--card,#161b18);color:#f07171;font-weight:800;font-size:15px;cursor:pointer;border:1px solid #f07171">■ Parar</button>'
     relogio = setInterval(function () {
       var s = Math.floor((Date.now() - inicio) / 1000), e = document.getElementById('grv-tempo')
       if (e) e.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0')
@@ -123,7 +123,7 @@
   window.gravarParar = function () { clearInterval(relogio); try { if (rec && rec.state !== 'inactive') rec.stop() } catch (e) {} }
   window.gravarEnviar = async function () {
     if (!blobAtual) return
-    var m = document.getElementById('grv-msg'); m.style.color = 'var(--tx3,#63809e)'; m.textContent = 'Enviando...'
+    var m = document.getElementById('grv-msg'); m.style.color = 'var(--tx3,#8b9189)'; m.textContent = 'Enviando...'
     var ext = /mp4/.test(blobAtual.type) ? 'm4a' : /ogg/.test(blobAtual.type) ? 'ogg' : 'webm'
     var nome = 'audio/' + new Date().toISOString().slice(0, 10) + '-' + Math.random().toString(36).slice(2, 10) + '.' + ext
     try {

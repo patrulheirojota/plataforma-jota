@@ -1,13 +1,13 @@
 {
-  "name": "Patrulheiros de Elite",
-  "short_name": "Patrulheiros",
+  "name": "Método J365",
+  "short_name": "J365",
   "description": "Plataforma de estudos para concursos policiais — Mentoria do Patrulheiro Jota",
   "start_url": "/cronograma.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0a1420",
-  "theme_color": "#0a1420",
+  "background_color": "#0e1110",
+  "theme_color": "#0e1110",
   "lang": "pt-BR",
   "categories": ["education", "productivity"],
   "icons": [

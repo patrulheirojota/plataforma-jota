@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gerador de Cronograma — Patrulheiros de Elite</title>
+<title>Gerador de Cronograma — Método J365</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="style.css">
 <style>
@@ -13,7 +13,7 @@
   .dia-chip { padding:8px 12px;border-radius:8px;border:1px solid var(--bd2);background:var(--card2);color:var(--tx3);font-size:13px;cursor:pointer;user-select:none }
   .dia-chip.on { background:var(--ouro);color:var(--card2);border-color:var(--ouro);font-weight:bold }
   .modo-chip { display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:8px;border:1px solid var(--bd2);background:var(--card2);color:#666;font-size:13px;cursor:pointer;user-select:none;opacity:.5 }
-  .modo-chip.on { opacity:1;color:#fff;border-color:#4a6a8a;background:var(--card) }
+  .modo-chip.on { opacity:1;color:#fff;border-color:#657064;background:var(--card) }
   .modo-dot { width:9px;height:9px;border-radius:50%;flex-shrink:0 }
   .tema-row { display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd2);flex-wrap:wrap }
   .tema-row:last-child { border-bottom:none }
@@ -65,6 +65,9 @@
   .voltar-mob .t2{color:var(--tx3);font-size:11.5px}
 }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
 </head>
 <body>
 <div class="container">
@@ -551,8 +554,8 @@ async function carregarTemas(){
       + '<div style="flex:1;min-width:200px;color:var(--tx2);font-size:13px;line-height:1.5"><strong style="color:var(--info)">So quer trocar os dias ou a carga horaria?</strong><br>'
       + 'Nao precisa gerar de novo. Ajuste no plano atual: o que ja foi estudado fica igual e so o que vem pela frente se reorganiza.</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
-      + '<button onclick="location.href=\'cronograma.html?aluno='+aluno_id+'&dias=1\'" style="width:auto;margin:0;padding:10px 16px;background:var(--info);color:#0a1420;border:none;font-weight:700">📅 Ajustar dias sem reiniciar</button>'
-      + '<button onclick="location.href=\'cronograma.html?aluno='+aluno_id+'&carga=1\'" style="width:auto;margin:0;padding:10px 16px;background:var(--info);color:#0a1420;border:none;font-weight:700">⏱️ Ajustar carga sem reiniciar</button></div></div>'
+      + '<button onclick="location.href=\'cronograma.html?aluno='+aluno_id+'&dias=1\'" style="width:auto;margin:0;padding:10px 16px;background:var(--info);color:#0e1110;border:none;font-weight:700">📅 Ajustar dias sem reiniciar</button>'
+      + '<button onclick="location.href=\'cronograma.html?aluno='+aluno_id+'&carga=1\'" style="width:auto;margin:0;padding:10px 16px;background:var(--info);color:#0e1110;border:none;font-weight:700">⏱️ Ajustar carga sem reiniciar</button></div></div>'
   } else { msgEx.style.display='none' }
 
   // status individual dos temas definido em Controle de Temas

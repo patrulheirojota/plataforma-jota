@@ -12,11 +12,11 @@
     trabalho:    { n: 'Trabalho',              c: '#e3c84a', estudo: false },
     deslocamento:{ n: 'Deslocamento',          c: '#b08a5a', estudo: false },
     refeicao:    { n: 'Refeicao',              c: '#9aa3a0', estudo: false },
-    treino:      { n: 'Treino',                c: '#8fa8c8', estudo: false },
+    treino:      { n: 'Treino',                c: '#a7b1a6', estudo: false },
     estudo:      { n: 'Estudo',                c: '#3d8fd6', estudo: true },
     questoes:    { n: 'Questoes',              c: '#2f6fb0', estudo: true },
     revisao:     { n: 'Revisao',               c: '#6a7fd6', estudo: true },
-    descanso:    { n: 'Descanso',              c: '#5f6b74', estudo: false },
+    descanso:    { n: 'Descanso',              c: '#686c67', estudo: false },
     livre:       { n: 'Livre',                 c: '#c1281f', estudo: false },
     outro:       { n: 'Outro',                 c: '#8b9189', estudo: false }
   }

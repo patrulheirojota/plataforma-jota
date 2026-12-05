@@ -31,7 +31,7 @@
   .alt-r{display:flex;gap:9px;align-items:center;margin-bottom:8px}
   .alt-r input[type=radio]{width:22px;height:22px;margin:0;accent-color:#6ddba0;flex-shrink:0;cursor:pointer}
   .alt-r .lt{width:30px;height:30px;border-radius:50%;background:var(--card2);border:1px solid var(--bd2);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--tx2);flex-shrink:0}
-  .alt-r.ok .lt{background:#6ddba0;border-color:#6ddba0;color:#0a1420}
+  .alt-r.ok .lt{background:#6ddba0;border-color:#6ddba0;color:#0e1110}
   .alt-r textarea{flex:1;margin:0;min-height:42px;padding:9px 11px;resize:vertical;font-size:13.5px}
   .alt-r.ok textarea{border-color:#6ddba0}
   .ce-b{display:flex;gap:8px}
@@ -59,6 +59,9 @@
   .voltar-mob .t2{color:var(--tx3);font-size:11.5px}
 }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
 </head>
 <body>
 <div class="container">
@@ -145,7 +148,7 @@
       </div>
 
       <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-        <button onclick="manSalvar()" id="man-btn" style="flex:2;min-width:180px;background:var(--ouro);color:#0a1420;border:none;font-weight:800">Salvar questao</button>
+        <button onclick="manSalvar()" id="man-btn" style="flex:2;min-width:180px;background:var(--ouro);color:#0e1110;border:none;font-weight:800">Salvar questao</button>
         <button onclick="manLimpar(true)" id="man-btn2" style="flex:1;min-width:120px;background:var(--card2);color:var(--tx3);border:1px solid var(--bd2)">Limpar</button>
       </div>
       <div id="msg-man" style="display:none;margin-top:10px;font-size:13px"></div>
@@ -418,7 +421,7 @@ Para MULTIPLA ESCOLHA, use o botao Baixar planilha modelo: ela tem a coluna alte
       <label class="ml">Descricao curta (opcional)</label>
       <input type="text" id="mp-desc" placeholder="Ex: Das capitanias as Diretas Ja, com pegadinhas de prova" style="margin:0">
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-        <button onclick="mpSalvar()" id="mp-btn" style="flex:2;min-width:180px;background:var(--ouro);color:#0a1420;border:none;font-weight:800">Publicar mapa</button>
+        <button onclick="mpSalvar()" id="mp-btn" style="flex:2;min-width:180px;background:var(--ouro);color:#0e1110;border:none;font-weight:800">Publicar mapa</button>
         <button onclick="mpPrevia()" style="flex:1;min-width:120px;background:var(--card2);color:var(--info);border:1px solid var(--info)">Ver previa</button>
         <button onclick="mpLimpar()" id="mp-cancel" style="flex:1;min-width:120px;background:var(--card2);color:var(--tx3);border:1px solid var(--bd2)">Limpar</button>
       </div>
@@ -1284,7 +1287,7 @@ async function carregarReportes(){
       }).join('')+'</div>'
       +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'
       +(q?'<button class="btn-acao btn-editar" onclick="manEditar(\''+qid+'\')">✏️ Corrigir questao</button>':'')
-      +(_repFiltro==='aberto'?'<button class="btn-acao" style="background:var(--ok);color:#0a1420;border:1px solid var(--ok)" onclick="resolverReporte(\''+qid+'\',\'resolvido\')">✓ Ja corrigi</button>'
+      +(_repFiltro==='aberto'?'<button class="btn-acao" style="background:var(--ok);color:#0e1110;border:1px solid var(--ok)" onclick="resolverReporte(\''+qid+'\',\'resolvido\')">✓ Ja corrigi</button>'
         +'<button class="btn-acao btn-editar" onclick="resolverReporte(\''+qid+'\',\'descartado\')">Descartar (questao esta certa)</button>':'')
       +(q&&q.ativo!==false?'<button class="btn-acao btn-excluir" onclick="desativarQuestaoRep(\''+qid+'\')">Desativar questao</button>':'')
       +'</div></div>'

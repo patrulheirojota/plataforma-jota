@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Personalizar Marca — Patrulheiros de Elite</title>
+<title>Personalizar Marca — Método J365</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="style.css">
 <style>
@@ -16,12 +16,12 @@
   .cor:hover{transform:scale(1.08)}
   .cor.on{border-color:#fff;box-shadow:0 0 0 2px var(--card2),0 0 0 4px currentColor}
   .demo{border-radius:14px;overflow:hidden;border:1px solid var(--bd2)}
-  .demo-side{background:#0c1826;padding:14px;width:190px;flex-shrink:0}
+  .demo-side{background:#121614;padding:14px;width:190px;flex-shrink:0}
   .demo-logo{display:flex;align-items:center;gap:9px;margin-bottom:16px}
   .demo-li{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden;flex-shrink:0}
   .demo-li img{width:100%;height:100%;object-fit:cover}
-  .demo-nav{padding:8px 10px;border-radius:8px;font-size:12px;color:#8fa5bd;margin-bottom:3px}
-  .demo-nav.on{background:#16283c;font-weight:600}
+  .demo-nav{padding:8px 10px;border-radius:8px;font-size:12px;color:#b4b9b1;margin-bottom:3px}
+  .demo-nav.on{background:#1f2721;font-weight:600}
 </style>
 <script>document.documentElement.setAttribute("data-tema",localStorage.getItem("tema")||"escuro")</script>
 <style>
@@ -42,6 +42,9 @@
   .voltar-mob .t2{color:var(--tx3);font-size:11.5px}
 }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
 </head>
 <body>
 <div class="container">
@@ -71,7 +74,7 @@
       <div style="text-align:center">
         <div style="color:var(--tx3);font-size:12px;margin-bottom:8px">Logo atual</div>
         <img id="prev" class="prev-logo" style="display:none">
-        <div id="prev-vazio" style="width:110px;height:110px;border-radius:12px;background:var(--card2);border:1px dashed var(--bd2);display:flex;align-items:center;justify-content:center;font-size:28px">🛡️</div>
+        <div id="prev-vazio" style="width:110px;height:110px;border-radius:12px;background:var(--card2);border:1px dashed var(--bd2);display:flex;align-items:center;justify-content:center;font-size:28px"><span class="logo-j" style="font-size:34px">J<b>365</b></span></div>
         <button class="btn-acao btn-excluir" style="margin-top:10px" onclick="removerLogo()">Remover</button>
       </div>
     </div>
@@ -81,9 +84,9 @@
   <div class="card">
     <h3>Identidade</h3>
     <label style="color:var(--tx3);font-size:12px;display:block;margin-bottom:4px">Nome da marca</label>
-    <input type="text" id="nome-marca" placeholder="Patrulheiros de Elite" oninput="atualizarDemo()">
+    <input type="text" id="nome-marca" placeholder="Método J365" oninput="atualizarDemo()">
     <label style="color:var(--tx3);font-size:12px;display:block;margin-top:10px;margin-bottom:4px">Slogan (linha de baixo)</label>
-    <input type="text" id="slogan" placeholder="Mentoria Policial" oninput="atualizarDemo()">
+    <input type="text" id="slogan" placeholder="Patrulheiro Jota" oninput="atualizarDemo()">
 
     <label style="color:var(--tx3);font-size:12px;display:block;margin-top:14px;margin-bottom:4px">Cor principal</label>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
@@ -109,9 +112,9 @@
     <div class="demo" style="display:flex;background:var(--bg)">
       <div class="demo-side">
         <div class="demo-logo">
-          <div class="demo-li" id="d-li">🛡️</div>
+          <div class="demo-li" id="d-li"><span class="logo-j">J<b>365</b></span></div>
           <div style="line-height:1.2">
-            <div id="d-nome" style="font-size:12px;font-weight:800;color:#e8edf4">Patrulheiros</div>
+            <div id="d-nome" style="font-size:12px;font-weight:800;color:#e6e7e3">Método J365</div>
             <div id="d-slogan" style="font-size:10px;font-weight:600">de Elite</div>
           </div>
         </div>
@@ -120,12 +123,12 @@
         <div class="demo-nav">🔥 Sequencia</div>
       </div>
       <div style="flex:1;padding:18px;min-width:0">
-        <div style="font-size:18px;font-weight:800;color:#e8edf4">Ola, <span id="d-ola">Aluno</span></div>
+        <div style="font-size:18px;font-weight:800;color:#e6e7e3">Ola, <span id="d-ola">Aluno</span></div>
         <div style="border:1px solid;border-radius:11px;padding:14px;margin-top:14px;display:flex;align-items:center;gap:12px" id="d-hero">
           <div id="d-trofeu" style="width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px">🏆</div>
           <div style="flex:1;min-width:0">
             <div id="d-lbl" style="font-size:9px;letter-spacing:1px;text-transform:uppercase;font-weight:700">Dia da prova</div>
-            <div style="color:#e8edf4;font-size:14px;font-weight:700">GCM Aracaju</div>
+            <div style="color:#e6e7e3;font-size:14px;font-weight:700">GCM Aracaju</div>
           </div>
           <div id="d-num" style="font-size:26px;font-weight:800">47</div>
         </div>
@@ -175,13 +178,12 @@ function usarCor(c){
 function atualizarDemo(){
   let cor=document.getElementById('cor-hex').value||'#C9A83C'
   if(cor.charAt(0)!=='#')cor='#C9A83C'
-  const nome=document.getElementById('nome-marca').value||'Patrulheiros de Elite'
-  const slogan=document.getElementById('slogan').value||'Mentoria Policial'
+  const nome=document.getElementById('nome-marca').value||'Método J365'
+  const slogan=document.getElementById('slogan').value||'Patrulheiro Jota'
   const url=document.getElementById('logo-url').value
 
-  const partes=nome.split(' ')
-  document.getElementById('d-nome').textContent=partes[0]
-  document.getElementById('d-slogan').textContent=partes.length>1?partes.slice(1).join(' '):slogan
+  document.getElementById('d-nome').textContent=nome
+  document.getElementById('d-slogan').textContent=slogan
   document.getElementById('d-slogan').style.color=cor
   document.getElementById('d-nav').style.color=cor
   document.getElementById('d-ola').style.color=cor
@@ -196,11 +198,11 @@ function atualizarDemo(){
   const pv=document.getElementById('prev')
   const pz=document.getElementById('prev-vazio')
   if(url){
-    li.innerHTML='<img src="'+url+'" onerror="this.parentElement.innerHTML=\'🛡️\'">'
+    li.innerHTML='<img src="'+url+'" onerror="this.parentElement.innerHTML=\'<span class=logo-j>J<b>365</b></span>\'">'
     li.style.background='transparent'
     pv.src=url;pv.style.display='inline-block';pz.style.display='none'
   }else{
-    li.innerHTML='🛡️';li.style.background=cor
+    li.innerHTML='<span class="logo-j">J<b>365</b></span>';li.style.background=''
     pv.style.display='none';pz.style.display='flex'
   }
   document.querySelectorAll('.cor').forEach(function(e){
@@ -243,7 +245,7 @@ async function salvar(){
   m.style.display='block';m.style.color='var(--tx3)';m.textContent='Salvando...'
   const r=await _supabase.from('config_marca').upsert({
     id:1,
-    nome_marca:document.getElementById('nome-marca').value||'Patrulheiros de Elite',
+    nome_marca:document.getElementById('nome-marca').value||'Método J365',
     slogan:document.getElementById('slogan').value||'',
     logo_url:document.getElementById('logo-url').value||null,
     cor_primaria:(document.getElementById('cor-hex').value||'').charAt(0)==='#'?document.getElementById('cor-hex').value:'#C9A83C',

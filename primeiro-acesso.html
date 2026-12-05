@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Primeiro acesso — Patrulheiros de Elite</title>
+<title>Primeiro acesso — Método J365</title>
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#0a1420">
+<meta name="theme-color" content="#0e1110">
 <link rel="apple-touch-icon" href="/icone-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>document.documentElement.setAttribute("data-tema",localStorage.getItem("tema")||"escuro")</script>
 <style>
-  :root{--ouro:#C9A83C;--bg:#0a1420;--bg2:#0c1826;--card:#101d2c;--card2:#0d1a28;--btn:#132030;--bd:#1b2c40;--bd2:#24384f;--tx:#e8edf4;--tx2:#8fa5bd;--tx3:#63809e;--tx4:#4d6684;--hov:#16283c;--ok:#6ddba0;--erro:#f07171;--alerta:#e8b04b;--info:#5bb3f0}
-  [data-tema="claro"]{--bg:#eef1f6;--bg2:#fff;--card:#fff;--card2:#f7f9fc;--btn:#fff;--bd:#dde4ed;--bd2:#c6d2e0;--tx:#0f1b2a;--tx2:#4a5f78;--tx3:#66809b;--tx4:#8fa2b8;--hov:#eaf0f8;--ok:#1f9d61;--erro:#d24646;--alerta:#b9800f}
+  :root{--ouro:#C9A83C;--bg:#0e1110;--bg2:#121614;--card:#161b18;--card2:#131714;--btn:#1b211d;--bd:#252d27;--bd2:#323c34;--tx:#e6e7e3;--tx2:#b4b9b1;--tx3:#8b9189;--tx4:#656b63;--hov:#1f2721;--ok:#6ddba0;--erro:#f07171;--alerta:#e8b04b;--info:#5bb3f0}
+  [data-tema="claro"]{--bg:#e6e7e3;--bg2:#fff;--card:#fff;--card2:#f4f5f2;--btn:#fff;--bd:#d6d9d2;--bd2:#bfc4bb;--tx:#151a16;--tx2:#4e5a4b;--tx3:#6b7468;--tx4:#959b92;--hov:#eceee9;--ok:#1f9d61;--erro:#d24646;--alerta:#b9800f}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
   .wrap{max-width:480px;margin:0 auto;padding:26px 16px 60px}
@@ -25,7 +25,7 @@
   input,select,textarea{width:100%;padding:12px 13px;border-radius:11px;border:1px solid var(--bd2);background:var(--card2);color:var(--tx);font-size:15px;font-family:inherit}
   textarea{min-height:70px;resize:vertical}
   .btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:14px;border-radius:12px;border:1px solid var(--bd2);background:var(--btn);color:var(--tx);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none;margin-top:10px}
-  .btn-ouro{background:var(--ouro);border-color:var(--ouro);color:#0a1420;font-weight:800}
+  .btn-ouro{background:var(--ouro);border-color:var(--ouro);color:#0e1110;font-weight:800}
   .btn:disabled{opacity:.5;cursor:default}
   .msg{font-size:13px;margin-top:10px;text-align:center;line-height:1.5}
   .ck{display:flex;gap:9px;align-items:flex-start;color:var(--tx2);font-size:13px;line-height:1.5;margin-top:14px;cursor:pointer}
@@ -37,10 +37,13 @@
   .ic{font-size:46px;text-align:center;margin-bottom:6px}
   .link{color:var(--ouro);font-size:13px;text-align:center;display:block;margin-top:12px;cursor:pointer;text-decoration:underline}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
 </head>
 <body>
 <div class="wrap">
-  <div class="logo"><div class="logo-i">🛡️</div><div class="logo-t">Patrulheiros<span>de Elite</span></div></div>
+  <div class="logo"><div class="logo-i"><span class="logo-j">J<b>365</b></span></div><div class="logo-t">Método J365<span>Patrulheiro Jota</span></div></div>
   <div class="card" id="box"><div class="sub">Carregando...</div></div>
 </div>
 <script src="config.js"></script>
@@ -144,7 +147,7 @@ function mostrar(d){
   const st=d.status
   if(st==='ativo'){
     try{localStorage.removeItem('pa_dados')}catch(e){}
-    return tela('<div class="ic">✅</div><div class="h1">Acesso liberado!</div><div class="sub">Bem-vindo(a) aos Patrulheiros de Elite. Seu acesso vai ate <strong>'+dataBR(d.expira)+'</strong>.</div>'
+    return tela('<div class="ic">✅</div><div class="h1">Acesso liberado!</div><div class="sub">Bem-vindo(a) ao Método J365. Seu acesso vai ate <strong>'+dataBR(d.expira)+'</strong>.</div>'
       +'<a class="btn btn-ouro" href="cronograma.html">Entrar na plataforma</a>'
       +'<div class="sub" style="margin-top:14px;font-size:12.5px">Dica: instale a plataforma na tela inicial do celular para abrir com um toque.</div>')
   }
