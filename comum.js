@@ -6,7 +6,7 @@
    A cada atualizacao, troque a VERSAO abaixo.
    ===================================================================== */
 (function () {
-  var VERSAO = '2026.12.05-a'
+  var VERSAO = '2026.12.03-a'
   window.VERSAO_PLATAFORMA = VERSAO
 
   var pagina = (location.pathname.split('/').pop() || 'index.html').toLowerCase()
@@ -21,8 +21,8 @@
     if (document.getElementById('versao-rodape')) return
     var d = document.createElement('div')
     d.id = 'versao-rodape'
-    d.style.cssText = 'text-align:center;font-size:10.5px;color:var(--tx4,#656b63);padding:18px 10px 84px;letter-spacing:.3px'
-    d.textContent = 'Método J365 · versao ' + VERSAO + (typeof AMBIENTE !== 'undefined' && AMBIENTE !== 'producao' ? ' · ' + AMBIENTE : '')
+    d.style.cssText = 'text-align:center;font-size:10.5px;color:var(--tx4,#4d6684);padding:18px 10px 84px;letter-spacing:.3px'
+    d.textContent = 'Patrulheiros de Elite · versao ' + VERSAO + (typeof AMBIENTE !== 'undefined' && AMBIENTE !== 'producao' ? ' · ' + AMBIENTE : '')
     document.body.appendChild(d)
   }
 
@@ -99,30 +99,30 @@
     if (modal) { setTimeout(aviso, 6000); return }
     var passos
     if (evento) {
-      passos = '<div style="font-size:13px;color:var(--tx2,#b4b9b1);line-height:1.55;margin-top:4px">Acesse seu cronograma com um toque, em tela cheia, como um aplicativo.</div>'
+      passos = '<div style="font-size:13px;color:var(--tx2,#8fa5bd);line-height:1.55;margin-top:4px">Acesse seu cronograma com um toque, em tela cheia, como um aplicativo.</div>'
     } else if (ios) {
-      passos = '<div style="font-size:13px;color:var(--tx2,#b4b9b1);line-height:1.6;margin-top:4px">No Safari: toque em <strong style="color:var(--tx,#e6e7e3)">Compartilhar</strong> '
-        + '<span style="display:inline-block;border:1px solid var(--bd2,#323c34);border-radius:6px;padding:0 5px">⬆︎</span> e depois em '
-        + '<strong style="color:var(--tx,#e6e7e3)">Adicionar à Tela de Início</strong>.</div>'
+      passos = '<div style="font-size:13px;color:var(--tx2,#8fa5bd);line-height:1.6;margin-top:4px">No Safari: toque em <strong style="color:var(--tx,#e8edf4)">Compartilhar</strong> '
+        + '<span style="display:inline-block;border:1px solid var(--bd2,#24384f);border-radius:6px;padding:0 5px">⬆︎</span> e depois em '
+        + '<strong style="color:var(--tx,#e8edf4)">Adicionar à Tela de Início</strong>.</div>'
     } else {
-      passos = '<div style="font-size:13px;color:var(--tx2,#b4b9b1);line-height:1.6;margin-top:4px">No menu do navegador <strong style="color:var(--tx,#e6e7e3)">⋮</strong>, toque em '
-        + '<strong style="color:var(--tx,#e6e7e3)">Instalar app</strong> ou <strong style="color:var(--tx,#e6e7e3)">Adicionar à tela inicial</strong>.</div>'
+      passos = '<div style="font-size:13px;color:var(--tx2,#8fa5bd);line-height:1.6;margin-top:4px">No menu do navegador <strong style="color:var(--tx,#e8edf4)">⋮</strong>, toque em '
+        + '<strong style="color:var(--tx,#e8edf4)">Instalar app</strong> ou <strong style="color:var(--tx,#e8edf4)">Adicionar à tela inicial</strong>.</div>'
     }
     var b = document.createElement('div')
     b.id = 'app-inst'
     b.setAttribute('role', 'dialog')
     b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:14px;z-index:600;max-width:440px;margin:0 auto;'
-      + 'background:var(--bg2,#121614);border:1px solid var(--ouro,#C9A83C);border-radius:16px;padding:16px;'
-      + 'box-shadow:0 14px 40px rgba(0,0,0,.45);font-family:inherit;color:var(--tx,#e6e7e3);animation:appInst .3s ease'
+      + 'background:var(--bg2,#0c1826);border:1px solid var(--ouro,#C9A83C);border-radius:16px;padding:16px;'
+      + 'box-shadow:0 14px 40px rgba(0,0,0,.45);font-family:inherit;color:var(--tx,#e8edf4);animation:appInst .3s ease'
     b.innerHTML = '<style>@keyframes appInst{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}</style>'
       + '<div style="display:flex;gap:12px;align-items:flex-start">'
-      + '<img src="/icone-192.png" alt="" onerror="this.style.visibility=\'hidden\'" style="width:48px;height:48px;border-radius:12px;flex-shrink:0;background:var(--card,#161b18)">'
+      + '<img src="/icone-192.png" alt="" onerror="this.style.visibility=\'hidden\'" style="width:48px;height:48px;border-radius:12px;flex-shrink:0;background:var(--card,#101d2c)">'
       + '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px">Instale o app Patrulheiros</div>' + passos + '</div>'
-      + '<button onclick="fecharAvisoApp(\'depois\')" aria-label="Fechar" style="background:none;border:0;color:var(--tx3,#8b9189);font-size:18px;cursor:pointer;padding:0 2px">✕</button></div>'
+      + '<button onclick="fecharAvisoApp(\'depois\')" aria-label="Fechar" style="background:none;border:0;color:var(--tx3,#63809e);font-size:18px;cursor:pointer;padding:0 2px">✕</button></div>'
       + '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'
-      + (evento ? '<button onclick="instalarApp()" style="flex:1;min-width:130px;padding:11px;border-radius:10px;border:0;background:var(--ouro,#C9A83C);color:#0e1110;font-weight:800;font-size:14px;cursor:pointer">Instalar agora</button>' : '')
-      + '<button onclick="fecharAvisoApp(\'depois\')" style="flex:1;min-width:110px;padding:11px;border-radius:10px;border:1px solid var(--bd2,#323c34);background:transparent;color:var(--tx2,#b4b9b1);font-weight:700;font-size:13px;cursor:pointer">' + (evento ? 'Agora nao' : 'Entendi') + '</button>'
-      + '<button onclick="fecharAvisoApp(\'nunca\')" style="padding:11px 8px;border:0;background:transparent;color:var(--tx4,#656b63);font-size:12px;cursor:pointer;text-decoration:underline">Nao mostrar mais</button>'
+      + (evento ? '<button onclick="instalarApp()" style="flex:1;min-width:130px;padding:11px;border-radius:10px;border:0;background:var(--ouro,#C9A83C);color:#0a1420;font-weight:800;font-size:14px;cursor:pointer">Instalar agora</button>' : '')
+      + '<button onclick="fecharAvisoApp(\'depois\')" style="flex:1;min-width:110px;padding:11px;border-radius:10px;border:1px solid var(--bd2,#24384f);background:transparent;color:var(--tx2,#8fa5bd);font-weight:700;font-size:13px;cursor:pointer">' + (evento ? 'Agora nao' : 'Entendi') + '</button>'
+      + '<button onclick="fecharAvisoApp(\'nunca\')" style="padding:11px 8px;border:0;background:transparent;color:var(--tx4,#4d6684);font-size:12px;cursor:pointer;text-decoration:underline">Nao mostrar mais</button>'
       + '</div>'
     document.body.appendChild(b)
   }
@@ -134,7 +134,7 @@
     var d = document.createElement('div')
     d.id = 'faixa-teste'
     d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;text-align:center;font:700 11.5px/1.2 Arial,sans-serif;padding:4px 8px;pointer-events:none;'
-      + (real ? 'background:#d24646;color:#fff' : 'background:#e8b04b;color:#0e1110')
+      + (real ? 'background:#d24646;color:#fff' : 'background:#e8b04b;color:#0a1420')
     d.textContent = real ? '⚠️ SITE DE TESTE USANDO O BANCO REAL: o que voce mudar aqui muda para os alunos' : '🧪 AMBIENTE DE TESTE · banco de teste (pode mexer a vontade)'
     document.body.appendChild(d)
   }
@@ -147,7 +147,7 @@
     var it = document.createElement('div')
     it.className = 'nav-i' + (pagina === 'treino-taf.html' ? ' on' : '')
     it.id = 'nav-taf'
-    it.innerHTML = '<span class="nav-ic">🏋️</span>Treino TAF <span style="margin-left:6px;font-size:9.5px;font-weight:800;letter-spacing:.8px;color:#0e1110;background:var(--ouro,#C9A83C);border-radius:20px;padding:2px 7px">EM BREVE</span>'
+    it.innerHTML = '<span class="nav-ic">🏋️</span>Treino TAF <span style="margin-left:6px;font-size:9.5px;font-weight:800;letter-spacing:.8px;color:#0a1420;background:var(--ouro,#C9A83C);border-radius:20px;padding:2px 7px">EM BREVE</span>'
     it.onclick = function () {
       var a = new URLSearchParams(location.search).get('aluno')
       location.href = 'treino-taf.html' + (a ? '?aluno=' + encodeURIComponent(a) : '')
@@ -178,7 +178,7 @@
     for (var i = 0; i < cs.length; i++) {
       var on = cs[i].getAttribute('data-fb') === t
       cs[i].style.background = on ? 'var(--ouro,#C9A83C)' : 'transparent'
-      cs[i].style.color = on ? '#0e1110' : 'var(--tx2,#b4b9b1)'
+      cs[i].style.color = on ? '#0a1420' : 'var(--tx2,#8fa5bd)'
     }
   }
   function fecharFeedback () { var o = document.getElementById('fb-ov'); if (o) o.remove() }
@@ -189,17 +189,17 @@
     o.id = 'fb-ov'
     o.style.cssText = 'position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:14px'
     o.onclick = function (e) { if (e.target === o) fecharFeedback() }
-    var bt = 'padding:8px 11px;border-radius:20px;border:1px solid var(--bd2,#323c34);font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit'
-    o.innerHTML = '<div style="width:100%;max-width:460px;max-height:92vh;overflow:auto;background:var(--bg2,#121614);border:1px solid var(--bd2,#323c34);border-radius:16px;padding:18px;color:var(--tx,#e6e7e3);font-family:inherit">'
+    var bt = 'padding:8px 11px;border-radius:20px;border:1px solid var(--bd2,#24384f);font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit'
+    o.innerHTML = '<div style="width:100%;max-width:460px;max-height:92vh;overflow:auto;background:var(--bg2,#0c1826);border:1px solid var(--bd2,#24384f);border-radius:16px;padding:18px;color:var(--tx,#e8edf4);font-family:inherit">'
       + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="font-weight:800;font-size:16px">🐞 Bugs e sugestões</div>'
-      + '<button id="fb-x" aria-label="Fechar" style="background:none;border:0;color:var(--tx3,#8b9189);font-size:18px;cursor:pointer">✕</button></div>'
-      + '<div style="font-size:13px;color:var(--tx2,#b4b9b1);line-height:1.55;margin:6px 0 12px">Achou algo estranho ou tem uma ideia? Conte aqui. O mentor recebe na hora, junto com a página e o aparelho que você está usando.</div>'
+      + '<button id="fb-x" aria-label="Fechar" style="background:none;border:0;color:var(--tx3,#63809e);font-size:18px;cursor:pointer">✕</button></div>'
+      + '<div style="font-size:13px;color:var(--tx2,#8fa5bd);line-height:1.55;margin:6px 0 12px">Achou algo estranho ou tem uma ideia? Conte aqui. O mentor recebe na hora, junto com a página e o aparelho que você está usando.</div>'
       + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">'
       + tipos.map(function (t) { return '<button type="button" data-fb="' + t[0] + '" style="' + bt + '">' + t[1] + '</button>' }).join('')
       + '</div>'
-      + '<textarea id="fb-txt" rows="5" maxlength="3000" placeholder="Ex.: na aba Questões, ao clicar em Responder, a tela travou." style="width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid var(--bd2,#323c34);background:var(--card,#161b18);color:var(--tx,#e6e7e3);font:inherit;font-size:14px;resize:vertical"></textarea>'
-      + '<div id="fb-msg" style="font-size:12.5px;min-height:18px;margin:8px 0;color:var(--tx3,#8b9189)"></div>'
-      + '<button id="fb-env" style="width:100%;padding:12px;border-radius:10px;border:0;background:var(--ouro,#C9A83C);color:#0e1110;font-weight:800;font-size:14px;cursor:pointer">Enviar para o mentor</button>'
+      + '<textarea id="fb-txt" rows="5" maxlength="3000" placeholder="Ex.: na aba Questões, ao clicar em Responder, a tela travou." style="width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid var(--bd2,#24384f);background:var(--card,#101d2c);color:var(--tx,#e8edf4);font:inherit;font-size:14px;resize:vertical"></textarea>'
+      + '<div id="fb-msg" style="font-size:12.5px;min-height:18px;margin:8px 0;color:var(--tx3,#63809e)"></div>'
+      + '<button id="fb-env" style="width:100%;padding:12px;border-radius:10px;border:0;background:var(--ouro,#C9A83C);color:#0a1420;font-weight:800;font-size:14px;cursor:pointer">Enviar para o mentor</button>'
       + '</div>'
     document.body.appendChild(o)
     var cs = o.querySelectorAll('[data-fb]')
@@ -229,8 +229,8 @@
       }
       var box = document.querySelector('#fb-ov > div')
       if (box) box.innerHTML = '<div style="text-align:center;padding:14px 4px"><div style="font-size:40px">✅</div><div style="font-weight:800;font-size:16px;margin:8px 0">Recebido! Obrigado.</div>'
-        + '<div style="font-size:13px;color:var(--tx2,#b4b9b1);line-height:1.55">Cada relato ajuda a deixar a plataforma melhor para toda a turma.</div>'
-        + '<button onclick="document.getElementById(\'fb-ov\').remove()" style="margin-top:14px;padding:11px 22px;border-radius:10px;border:0;background:var(--ouro,#C9A83C);color:#0e1110;font-weight:800;cursor:pointer">Fechar</button></div>'
+        + '<div style="font-size:13px;color:var(--tx2,#8fa5bd);line-height:1.55">Cada relato ajuda a deixar a plataforma melhor para toda a turma.</div>'
+        + '<button onclick="document.getElementById(\'fb-ov\').remove()" style="margin-top:14px;padding:11px 22px;border-radius:10px;border:0;background:var(--ouro,#C9A83C);color:#0a1420;font-weight:800;cursor:pointer">Fechar</button></div>'
     }, function () { btn.disabled = false; btn.textContent = 'Enviar para o mentor'; msg.textContent = 'Falha de conexao. Tente de novo.' })
   }
   window.abrirFeedback = abrirFeedback
