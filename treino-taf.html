@@ -102,7 +102,8 @@ const DEMO=[
 const UN={reps:'repeticoes',kg:'kg',s:'segundos',min:'minutos'}
 let _dia=0,_reg={},_mentor=false,_alvo=null
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function voltar(){location.href=_mentor?'cronograma.html?aluno='+_alvo:'cronograma.html'}
+let _painel=/[?&]admin=/.test(location.search)
+function voltar(){location.href=_painel?'admin.html':_mentor?'cronograma.html?aluno='+_alvo:'cronograma.html'}
 function chave(i){return _dia+'-'+i}
 function marcar(i,v){const k=chave(i);_reg[k]=Object.assign({},_reg[k],{c:(_reg[k]||{}).c===v?null:v});render()}
 function carga(i,v){const k=chave(i);_reg[k]=Object.assign({},_reg[k],{v:v});resumo()}
@@ -131,7 +132,12 @@ async function init(){
     if(!user){location.href='index.html';return}
     const qa=new URLSearchParams(location.search).get('aluno')
     _alvo=user.id
-    if(qa&&qa!==user.id){
+    if(_painel){
+      _mentor=true
+      const m=document.getElementById('mentor');m.style.display='block'
+      m.innerHTML='🏋️ <b>Painel do mentor</b> — por enquanto esta e a pagina de apresentacao que os alunos veem. A montagem de treinos pelo painel e a proxima etapa.'
+    }else if(qa&&qa!==user.id){
+
       _mentor=true;_alvo=qa
       const m=document.getElementById('mentor');m.style.display='block'
       m.innerHTML='👁️ <b>Visao do mentor</b> — e assim que o aluno ve a pagina do Treino TAF (ainda em breve).'

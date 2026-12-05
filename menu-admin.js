@@ -31,6 +31,7 @@
     ['⚖️','Lei seca','leis-admin.html'],
     ['🗂️','Flashcards','flashcards-admin.html'],
     ['📖','Editais','edital-admin.html'],
+    ['🏋️','Treino TAF','treino-taf.html?admin=1'],
     ['Acompanhamento'],
     ['🏆','Ranking','ranking.html?admin=1'],
     ['📊','Visao Geral','overview.html'],
