@@ -140,6 +140,12 @@
   .lanc{margin-top:12px;padding:10px 12px;border:1px dashed var(--ouro);border-radius:10px;font-size:13px}
   .lanc-f{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
   .lanc-f select,.lanc-f input{width:auto;flex:1;min-width:130px;margin:0;padding:8px 10px;font-size:13px}
+  .ofs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px}
+  .of{display:flex;flex-direction:column;gap:3px;background:var(--card2);border:1px solid var(--ouro);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--tx)}
+  .of b{font-size:15px}
+  .of .of-p{font-size:18px;font-weight:800;color:var(--ouro)}
+  .of small{color:var(--tx3);font-size:12px}
+  .of .of-b{margin-top:6px;align-self:flex-start;background:var(--ouro);color:#0e1110;font-weight:800;font-size:13px;padding:7px 14px;clip-path:var(--chanfro,none)}
   .mentor{background:linear-gradient(90deg,#3a2c08,#1d1a10);border:1px solid var(--ouro);border-radius:12px;padding:10px 14px;margin-bottom:14px;color:#f3e2a8;font-size:13px;line-height:1.5}
   @media(max-width:520px){.carga{margin-left:0;width:100%}.carga input{flex:1}}
 </style>
@@ -409,7 +415,19 @@ async function carregarArea(){
   }else if(!_mentor){
     let wa=''
     try{const m=await _supabase.from('config_marca').select('whatsapp').eq('id',1).maybeSingle();wa=String((m.data&&m.data.whatsapp)||'').replace(/\D/g,'')}catch(e){}
-    if(wa)area.innerHTML='<div class="card cta"><div><b>Quer o Treino TAF?</b><div style="color:var(--tx3);font-size:13px;margin-top:3px">Fale com o mentor e garanta o acompanhamento fisico junto com a mentoria.</div></div><a class="bt-cta" target="_blank" rel="noopener" href="https://wa.me/'+(wa.length<=11?'55':'')+wa+'?text='+encodeURIComponent('Ola! Sou aluno da mentoria e quero o Treino TAF.')+'">💬 Quero o Treino TAF</a></div>'
+    let of=[]
+    try{const r=await _supabase.from('taf_ofertas').select('*').eq('ativo',true).order('ordem');if(!r.error)of=r.data||[]}catch(e){}
+    let em=''
+    try{const u=await _supabase.auth.getUser();em=(u.data&&u.data.user&&u.data.user.email)||''}catch(e){}
+    if(of.length){
+      const st=document.getElementById('selo-topo');st.textContent='NOVO'
+      const he=document.getElementById('hero')
+      if(he)he.innerHTML='<span class="selo">NOVO</span><h2>🏋️ Preparacao para o TAF dentro da plataforma</h2><p>A sua <b>planilha de treino para o Teste de Aptidao Fisica</b>, montada para o edital do seu concurso: musculacao, corrida, barra, abdominal e natacao. Cada dia de treino com os exercicios, as series e o que voce precisa registrar, e a sua evolucao rumo aos indices.</p><p style="margin-top:8px">E um <b>adicional da mentoria</b>, com acompanhamento de profissional de Educacao Fisica. Veja abaixo como funciona.</p>'
+    }
+    if(of.length){area.innerHTML='<div class="card cta" style="display:block"><b style="font-size:16px">🏋️ Quer o Treino TAF?</b><div style="color:var(--tx2);font-size:13px;margin:4px 0 10px">Treino completo para o seu edital, com acompanhamento de profissional de Educacao Fisica. Liberado aqui na plataforma assim que o pagamento for aprovado.</div><div class="ofs">'
+      +of.map(function(o){return '<a class="of" target="_blank" rel="noopener" href="'+esc(o.url)+'"><b>'+esc(o.rotulo)+'</b><span class="of-p">'+esc(o.preco||'')+'</span>'+(o.detalhe?'<small>'+esc(o.detalhe)+'</small>':'')+'<span class="of-b">Assinar</span></a>'}).join('')+'</div>'
+      +(em?'<div style="color:#e8b04b;font-size:12.5px;margin-top:10px">⚠ Na compra, use o mesmo e-mail do seu login: <b>'+esc(em)+'</b>. E assim que a plataforma reconhece o pagamento.</div>':'')+'</div>'}
+    else if(wa)area.innerHTML='<div class="card cta"><div><b>Quer o Treino TAF?</b><div style="color:var(--tx3);font-size:13px;margin-top:3px">Fale com o mentor e garanta o acompanhamento fisico junto com a mentoria.</div></div><a class="bt-cta" target="_blank" rel="noopener" href="https://wa.me/'+(wa.length<=11?'55':'')+wa+'?text='+encodeURIComponent('Ola! Sou aluno da mentoria e quero o Treino TAF.')+'">💬 Quero o Treino TAF</a></div>'
   }else{
     area.innerHTML='<div class="card"><b>TAF nao liberado para este aluno.</b> <span style="color:var(--tx3);font-size:13px">Libere em Painel do Mentor › Treino TAF › Alunos.</span></div>'
   }

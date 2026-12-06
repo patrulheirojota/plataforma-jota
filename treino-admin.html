@@ -86,6 +86,7 @@
       <div id="alunos"><p style="color:var(--tx3);font-size:13px">Carregando...</p></div>
     </div>
     <div id="painel-an" class="card"></div>
+    <div id="kiwify-taf" class="card"></div>
   </div>
 
   <!-- IMPORTAR -->
@@ -202,6 +203,7 @@ async function carregarAlunosTaf(){
   const rr=await _supabase.from('treino_registros').select('aluno_id,data,feita,semana').gte('data',d.toISOString().slice(0,10))
   _ultReg={};(rr.data||[]).forEach(function(x){if(!x.feita)return;const u=_ultReg[x.aluno_id]=_ultReg[x.aluno_id]||{data:'',n:0,dias:{}};if(x.data>u.data)u.data=x.data;u.n++;u.dias[x.data]=1})
   listarAlunos()
+  carregarVendasTaf()
 }
 function tafAtivo(id){const t=_acesso[id];return !!(t&&t.ativo&&(!t.ate||t.ate>=hoje()))}
 function listarAlunos(){
@@ -220,7 +222,7 @@ function listarAlunos(){
     const st=!n||n.status==='rascunho'?(at?'<span class="tag">anamnese pendente</span>':''):n.status==='enviada'?'<span class="tag alerta">anamnese enviada · analisar</span>':'<span class="tag ok">anamnese analisada</span>'
     const al=n&&n.status!=='rascunho'?F.alertas(n.respostas).length:0
     return '<div class="lin"><div style="flex:1;min-width:200px"><div class="nm">'+esc(a.nome||a.email||'Aluno')+'</div>'
-      +'<div class="sub">'+esc(nomeConc(a.concurso_id)||'sem concurso')+(t?' · TAF '+(at?'liberado'+(t.ate?' ate '+dataBR(t.ate):''):'bloqueado'):'')+'</div>'
+      +'<div class="sub">'+esc(nomeConc(a.concurso_id)||'sem concurso')+(t?' · TAF '+(at?'liberado'+(t.ate?' ate '+dataBR(t.ate):' sem prazo'):'bloqueado')+(t.origem==='kiwify'?' · pela Kiwify'+(t.assinatura_status&&t.assinatura_status!=='ativa'?' ('+esc(t.assinatura_status)+')':''):''):'')+'</div>'
       +'<div style="margin-top:4px">'+(at?'<span class="tag ouro">TAF ativo</span>':'')+st+(al?'<span class="tag erro">⚠ '+al+' ponto(s) de atencao</span>':'')+'</div></div>'
       +infoTreino(a.id)
       +(n&&n.status!=='rascunho'?'<button class="bt" onclick="verAnamnese(\''+a.id+'\')">Ver anamnese</button>':'')
@@ -308,15 +310,71 @@ function verAnamnese(id){
   })
   h+='<label class="ml" style="margin-top:16px">Sua analise (o aluno nao ve)</label><textarea id="obs-m" style="width:100%;min-height:90px;padding:10px;border-radius:8px;border:1px solid var(--bd2);background:var(--card2);color:var(--tx)">'+esc(n.obs_mentor||'')+'</textarea>'
   h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="bt" onclick="analisar(\''+id+'\',true)">✅ Marcar como analisada</button>'+(n.status==='analisada'?'<button class="bt btn-acao btn-editar" onclick="analisar(\''+id+'\',false)">Voltar para "enviada"</button>':'')+'</div>'
-  document.getElementById('lista-an').style.display='none'
+  document.getElementById('lista-an').style.display='none';document.getElementById('kiwify-taf').style.display='none'
   const p=document.getElementById('painel-an');p.innerHTML=h;p.style.display='block';window.scrollTo(0,0)
 }
 function copiarAnamnese(id,bt){const a=_alunos.find(function(x){return x.id===id})||{};copiar(F.anamneseTexto((_anam[id]||{}).respostas,{nome:a.nome}),bt)}
-function fecharAnamnese(){document.getElementById('painel-an').style.display='none';document.getElementById('lista-an').style.display='block';listarAlunos()}
+function fecharAnamnese(){document.getElementById('painel-an').style.display='none';document.getElementById('kiwify-taf').style.display='block';document.getElementById('lista-an').style.display='block';listarAlunos()}
 async function analisar(id,feita){
   const r=await _supabase.from('taf_anamnese').update({status:feita?'analisada':'enviada',obs_mentor:document.getElementById('obs-m').value}).eq('aluno_id',id)
   if(r.error){alert('Erro: '+r.error.message);return}
   await carregarAlunosTaf();fecharAnamnese()
+}
+
+/* ---------------------------- VENDAS DO TAF (KIWIFY) ---------------------------- */
+let _tafProd=[],_tafOf=[],_tafComp=[]
+async function carregarVendasTaf(){
+  const box=document.getElementById('kiwify-taf');if(!box)return
+  const rp=await _supabase.from('taf_produtos').select('*')
+  if(semTabela(rp.error)){box.innerHTML='<h3 style="margin-top:0">💳 Vendas do TAF (Kiwify)</h3><div class="caixa alerta">Rode o arquivo <b>atualizacao-treino-taf-kiwify.sql</b> no Supabase para liberar o TAF automaticamente pelas vendas da Kiwify.</div>';return}
+  _tafProd=rp.data||[]
+  try{await _supabase.rpc('taf_reaplicar')}catch(e){}
+  const ro=await _supabase.from('taf_ofertas').select('*').order('ordem');_tafOf=ro.data||[]
+  const ids=_tafProd.map(function(p){return p.produto_id})
+  const rc=ids.length?await _supabase.from('compras').select('*').in('produto_id',ids).order('aprovada_em',{ascending:false}).limit(60):{data:[]}
+  _tafComp=rc.data||[]
+  const nomeAl=function(id){const a=_alunos.find(function(x){return x.id===id});return a?(a.nome||a.email):''}
+  const pend=_tafComp.filter(function(c){return c.status==='aprovada'&&!c.aluno_id})
+  let h='<h3 style="margin-top:0">💳 Vendas do TAF (Kiwify)</h3><p style="color:var(--tx3);font-size:12.5px;margin:0 0 10px">Cada cobranca paga do produto abaixo libera o Treino TAF do aluno ate a proxima cobranca + '+(_tafProd[0]?_tafProd[0].carencia_dias:5)+' dias. Cancelou: usa ate o fim do periodo pago. Reembolso: tira so os dias daquela cobranca. A mentoria nao e afetada.</p>'
+  h+='<div style="font-size:12.5px;margin-bottom:10px">Produto(s) ligado(s): '+(_tafProd.length?_tafProd.map(function(p){return '<span class="tag '+(p.ativo?'ok':'')+'">'+esc(p.produto_nome||'Produto')+' · '+esc(p.produto_id.slice(0,8))+'…</span>'}).join(''):'<span class="tag erro">nenhum</span>')+'</div>'
+  if(pend.length)h+='<div class="caixa alerta"><b>'+pend.length+' compra(s) esperando</b> — o e-mail da compra nao foi encontrado entre os alunos com login confirmado. Se ele ja e aluno e comprou com outro e-mail, corrija o e-mail no cadastro dele; se ainda nao e aluno, cadastre-o em Alunos. Depois toque em "Tentar de novo" (o painel tambem tenta sozinho toda vez que abre).<ul>'+pend.map(function(c){return '<li>'+esc(c.email)+' · '+dataBR(c.aprovada_em)+(c.valor?' · R$ '+esc(c.valor):'')+'</li>'}).join('')+'</ul><button class="bt btn-acao btn-editar" style="margin-top:6px" onclick="reaplicarTaf(this)">🔄 Tentar de novo</button></div>'
+  h+='<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;font-size:13px">Ligar outro produto da Kiwify ao TAF</summary><div style="color:var(--tx3);font-size:12px;margin:6px 0">Use se criar outro produto de TAF. O id esta no endereco da pagina do produto na Kiwify (dashboard.kiwify.com.br/products/edit/<b>ID</b>) ou em Vendas e acesso, quando uma venda aparecer como "produto sem configuracao". Produtos com "Consultoria TAF" no nome sao reconhecidos sozinhos.</div><div style="display:flex;gap:6px;flex-wrap:wrap"><input type="text" id="tp-id" placeholder="id do produto" style="flex:1;min-width:220px;margin:0"><input type="text" id="tp-n" placeholder="nome" style="max-width:200px;margin:0"><button class="bt btn-acao btn-editar" onclick="ligarProduto()">Ligar</button></div></details>'
+  h+='<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;font-size:13px">Ultimas vendas do TAF ('+_tafComp.length+')</summary>'
+    +(_tafComp.length?'<div style="overflow-x:auto"><table class="t"><tr><th>Data</th><th>E-mail</th><th>Valor</th><th>Situacao</th><th>Liberado ate</th></tr>'+_tafComp.slice(0,30).map(function(c){return '<tr><td>'+dataBR(c.aprovada_em)+'</td><td>'+esc(c.email)+(c.aluno_id?'<div style="color:var(--tx3);font-size:11px">'+esc(nomeAl(c.aluno_id))+'</div>':'')+'</td><td>'+(c.valor!=null?'R$ '+esc(c.valor):'')+'</td><td>'+esc(c.status)+(c.status==='aprovada'&&!c.aluno_id?' · aguardando cadastro':'')+'</td><td>'+(c.expira_aplicada?dataBR(c.expira_aplicada):'')+'</td></tr>'}).join('')+'</table></div>':'<div style="color:var(--tx3);font-size:12.5px;padding:6px 0">Nenhuma venda do TAF ainda.</div>')+'</details>'
+  h+='<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:13px">Planos que o aluno ve no botao "Quero o Treino TAF" ('+_tafOf.filter(function(o){return o.ativo}).length+')</summary>'
+    +_tafOf.map(function(o){return '<div class="lin" style="margin-top:6px"><input type="text" id="of-r-'+o.id+'" value="'+esc(o.rotulo)+'" style="max-width:130px;margin:0" placeholder="Nome"><input type="text" id="of-p-'+o.id+'" value="'+esc(o.preco||'')+'" style="max-width:190px;margin:0" placeholder="Preco"><input type="text" id="of-d-'+o.id+'" value="'+esc(o.detalhe||'')+'" style="flex:1;min-width:160px;margin:0" placeholder="Detalhe"><input type="url" id="of-u-'+o.id+'" value="'+esc(o.url)+'" style="flex:1;min-width:200px;margin:0" placeholder="Link do checkout"><label style="font-size:12px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="of-a-'+o.id+'"'+(o.ativo?' checked':'')+' style="width:16px;height:16px;margin:0">ativo</label><button class="bt btn-acao btn-editar" onclick="salvarOferta('+o.id+',this)">Salvar</button></div>'}).join('')
+    +'<button class="bt btn-acao btn-editar" style="margin-top:8px" onclick="novaOferta()">+ Novo plano</button></details>'
+  box.innerHTML=h
+}
+async function ligarProduto(){
+  const id=document.getElementById('tp-id').value.trim(),n=document.getElementById('tp-n').value.trim()
+  if(!id){alert('Informe o id do produto.');return}
+  const r=await _supabase.from('taf_produtos').upsert({produto_id:id,produto_nome:n||'Produto TAF',ativo:true},{onConflict:'produto_id'})
+  if(r.error){alert('Erro: '+r.error.message);return}
+  await carregarAlunosTaf()
+}
+async function reaplicarTaf(bt){
+  bt.disabled=true;bt.innerHTML='Tentando...'
+  const r=await _supabase.rpc('taf_reaplicar')
+  if(r.error){alert('Erro: '+r.error.message);bt.disabled=false;bt.innerHTML='🔄 Tentar de novo';return}
+  alert(r.data?r.data+' compra(s) liberada(s).':'Nenhuma compra pode ser liberada ainda: o comprador precisa criar o login com o mesmo e-mail da compra.')
+  await carregarAlunosTaf()
+}
+async function salvarOferta(id,bt){
+  const g=function(k){return document.getElementById('of-'+k+'-'+id)}
+  const url=g('u').value.trim()
+  if(!/^https:\/\//i.test(url)){alert('O link do checkout deve comecar com https://');return}
+  const r=await _supabase.from('taf_ofertas').update({rotulo:g('r').value.trim()||'Plano',preco:g('p').value.trim(),detalhe:g('d').value.trim(),url:url,ativo:g('a').checked}).eq('id',id)
+  if(r.error){alert('Erro: '+r.error.message);return}
+  bt.innerHTML='✅';setTimeout(function(){bt.innerHTML='Salvar'},1500)
+}
+async function novaOferta(){
+  const url=prompt('Link do checkout da Kiwify (https://pay.kiwify.com.br/...)')
+  if(!url)return
+  if(!/^https:\/\//i.test(url.trim())){alert('O link deve comecar com https://');return}
+  const r=await _supabase.from('taf_ofertas').insert({rotulo:'Novo plano',preco:'',detalhe:'',url:url.trim(),ordem:_tafOf.length+1,ativo:true})
+  if(r.error){alert('Erro: '+r.error.message);return}
+  carregarVendasTaf()
 }
 
 /* ---------------------------- IMPORTAR ---------------------------- */
@@ -431,7 +489,10 @@ function desenharLote(){
   const res=document.getElementById('res')
   const ok=_lote.filter(function(x){return !x.erros.length}).length
   const nomes={biblioteca:'📚 Biblioteca',indices:'🎯 Indices',programa:'📋 Programa'}
-  let h='<h3 style="margin:14px 0 4px">'+_lote.length+' arquivo(s) — na ordem em que serao salvos</h3><div style="color:var(--tx3);font-size:12.5px;margin-bottom:8px">A biblioteca vai primeiro, depois os indices e por ultimo os programas.</div>'
+  const temBib=_lote.some(function(x){return x.tipo==='biblioteca'})
+  const faltaBib=!temBib&&_lote.some(function(x){return x.erros.some(function(e){return /nao estao na biblioteca/.test(e)})})
+  let h0=faltaBib?'<div class="caixa alerta" style="margin-top:14px"><b>⚠ Faltou o arquivo da biblioteca.</b> Os programas usam exercicios que ainda nao estao na plataforma (hoje a biblioteca tem '+_bibLista.length+'). Toque em <b>Escolher arquivos</b> de novo e selecione <b>junto</b> o arquivo <b>j365-biblioteca-v1.json</b> (ele foi enviado na conversa da Central de Treinos). Se preferir, importe so a biblioteca primeiro e depois os programas.</div>':''
+  let h=h0+'<h3 style="margin:14px 0 4px">'+_lote.length+' arquivo(s) — na ordem em que serao salvos</h3><div style="color:var(--tx3);font-size:12.5px;margin-bottom:8px">A biblioteca vai primeiro, depois os indices e por ultimo os programas.</div>'
   _lote.forEach(function(x,i){
     h+='<div class="lin" style="display:block;border-color:'+(x.erros.length?'var(--erro)':'var(--bd)')+'"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="tag '+(x.erros.length?'erro':'ok')+'">'+(x.erros.length?'✕ com erro':x.salvo?'✅ salvo':'✓ conferido')+'</span><b>'+(nomes[x.tipo]||'Arquivo')+'</b><span style="color:var(--tx3);font-size:12px">'+esc(x.nome)+'</span></div>'
       +'<div class="sub" style="margin-top:4px">'+resumoTxt(x)+'</div>'

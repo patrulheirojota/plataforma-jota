@@ -6,7 +6,7 @@
    A cada atualizacao, troque a VERSAO abaixo.
    ===================================================================== */
 (function () {
-  var VERSAO = '2026.12.06-c'
+  var VERSAO = '2026.12.06-d'
   window.VERSAO_PLATAFORMA = VERSAO
 
   var pagina = (location.pathname.split('/').pop() || 'index.html').toLowerCase()
@@ -188,7 +188,13 @@
         return _supabase.from('taf_acesso').select('ativo,ate').eq('aluno_id', uid).maybeSingle().then(function (x) {
           var t = x && !x.error && x.data
           var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
-          if (!(t && t.ativo && (!t.ate || t.ate >= d.toISOString().slice(0, 10)))) return
+          if (!(t && t.ativo && (!t.ate || t.ate >= d.toISOString().slice(0, 10)))) {
+            // ainda sem o TAF: se ja esta a venda, o selo vira "NOVO"
+            return _supabase.from('taf_ofertas').select('id').eq('ativo', true).limit(1).then(function (o) {
+              if (!o || o.error || !(o.data || []).length) return
+              var s0 = it.querySelector('span > span'); if (s0) s0.textContent = 'NOVO'
+            })
+          }
           var s = it.querySelector('span[style*="EM BREVE"], span > span')
           if (s) { s.textContent = 'LIBERADO'; s.style.background = 'var(--ok,#4dc98a)' }
         })
