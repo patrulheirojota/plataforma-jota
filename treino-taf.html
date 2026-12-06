@@ -64,6 +64,40 @@
   .gsvg{width:100%;height:auto;display:block}
   .gsvg text{font-size:10px;fill:var(--tx3);font-family:inherit}
   @media(max-width:520px){.serie .alvo{display:none}.serie .sn{min-width:52px}}
+  .cta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-color:var(--ouro)}
+  .cta>div{flex:1;min-width:200px}
+  .bt-cta{display:inline-block;background:var(--ouro);color:#0e1110;font-weight:800;padding:11px 18px;text-decoration:none;clip-path:var(--chanfro)}
+  .ok-box{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-color:var(--ok)}
+  .bt-sec{width:auto;margin:0;padding:10px 15px;font-size:13px;background:transparent;color:var(--ouro);border:1px solid var(--ouro);border-radius:9px;font-weight:700}
+  .bt-pri{width:auto;margin:0;padding:12px 20px;font-size:14px}
+  .ind-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+  .ind{background:var(--card2);border:1px solid var(--bd);border-left:3px solid var(--ouro);border-radius:10px;padding:10px 12px}
+  .ind-n{font-weight:700;font-size:13px}
+  .ind-v{font-size:22px;font-weight:800;color:var(--ouro);margin-top:2px}
+  .ind-v small{font-size:12px;color:var(--tx3);font-weight:600}
+  .ind-r{font-size:11.5px;color:var(--tx3);margin-top:3px;line-height:1.4}
+  .an-topo{position:sticky;top:0;z-index:5;background:var(--card);padding:6px 0 10px;border-bottom:1px solid var(--bd);margin-bottom:6px}
+  .an-bar{height:7px;background:var(--card2);border-radius:5px;margin:5px 0 6px;overflow:hidden}
+  .an-bar i{display:block;height:100%;background:var(--ouro);transition:width .3s}
+  .an-sec{padding-top:14px}
+  .an-sec h3{display:flex;align-items:center;gap:9px;margin:4px 0 4px;font-size:16px}
+  .an-n{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:var(--verde,#3D4A3A);color:var(--ouro);font-weight:800;font-size:13px;clip-path:var(--chanfro)}
+  .an-d{color:var(--tx3);font-size:12.5px;margin:0 0 8px;line-height:1.5}
+  .an-c{padding:9px 0;border-bottom:1px solid var(--bd)}
+  .an-l{display:block;font-size:13.5px;font-weight:600;margin-bottom:7px;line-height:1.45;font-family:var(--f-texto,inherit);letter-spacing:0;text-transform:none}
+  .an-c input,.an-c textarea{width:100%;margin:0;padding:10px 12px;border-radius:9px;border:1px solid var(--bd2);background:var(--card2);color:var(--tx);font-size:14px;font-family:inherit}
+  .an-c input[type=date]{max-width:220px}
+  .an-c input[type=number]{max-width:180px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{width:auto;margin:0;min-height:0;padding:8px 13px;font-size:13px;border-radius:20px;background:var(--card2);color:var(--tx2);border:1px solid var(--bd2);font-weight:600;cursor:pointer;clip-path:none}
+  .chip.on{background:var(--ouro);color:#0e1110;border-color:var(--ouro)}
+  .chip.on.sim{background:var(--erro);border-color:var(--erro);color:#fff}
+  .chip:disabled{cursor:default}
+  .an-ck{display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-size:13.5px;line-height:1.45;cursor:pointer;border-bottom:1px solid var(--bd)}
+  .an-ck input{width:20px;height:20px;margin:1px 0 0;flex-shrink:0}
+  .falta{background:rgba(240,113,113,.08);border-left:3px solid var(--erro);padding-left:8px}
+  .an-bts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+  .an-msg{margin-top:12px;font-size:13px;font-weight:600}
   .mentor{background:linear-gradient(90deg,#3a2c08,#1d1a10);border:1px solid var(--ouro);border-radius:12px;padding:10px 14px;margin-bottom:14px;color:#f3e2a8;font-size:13px;line-height:1.5}
   @media(max-width:520px){.carga{margin-left:0;width:100%}.carga input{flex:1}}
 </style>
@@ -75,16 +109,19 @@
 <div class="container">
   <div class="topo">
     <button class="v" onclick="voltar()" aria-label="Voltar">&#8249;</button>
-    <div><div class="t1">Treino TAF <span class="selo">EM BREVE</span></div><div class="t2">Sua planilha de treino para o teste fisico</div></div>
+    <div><div class="t1">Treino TAF <span class="selo" id="selo-topo">EM BREVE</span></div><div class="t2">Sua planilha de treino para o teste fisico</div></div>
   </div>
   <div id="mentor" class="mentor" style="display:none"></div>
+  <div id="area-taf"></div>
 
-  <div class="hero">
+  <div class="hero" id="hero">
     <span class="selo">EM BREVE</span>
     <h2>🏋️ Preparacao para o TAF dentro da plataforma</h2>
     <p>Em breve voce vai poder acompanhar aqui a sua <b>planilha de treino para o Teste de Aptidao Fisica</b>, montada para o edital do seu concurso: barra, flexao, abdominal, corrida e natacao. Cada dia de treino com os exercicios, as series e o que voce precisa registrar.</p>
     <p style="margin-top:8px">Sera um <b>adicional da mentoria</b>, com acompanhamento de profissional de Educacao Fisica.</p>
   </div>
+
+  <div id="area-indices"></div>
 
   <div class="passos">
     <div class="passo"><div class="n">1</div><b>Treino completo para o seu edital</b><span>Musculacao, corrida, barra e simulados de TAF, montados a partir dos indices do seu concurso.</span></div>
@@ -109,6 +146,7 @@
 </div>
 
 <script src="config.js"></script>
+<script src="treino-formato.js"></script>
 <script src="comum.js"></script>
 <script>
 // exemplo de planilha (so para mostrar como vai funcionar)
@@ -179,6 +217,144 @@ function graficos(){
   document.getElementById('graficos').innerHTML='<div class="gbox"><b>Evolucao de carga (kg na melhor serie)</b><div class="leg"><i style="background:var(--ouro)"></i>Supino reto <i style="background:#8fb08a"></i>Remada curvada</div>'+g+'</div>'
     +'<div class="gbox"><b>Adesao ao treino (% das series feitas)</b><div class="leg">Semana 4 abaixo da meta de 80%</div>'+b+'</div>'
 }
+// ---------------- acesso ao TAF, anamnese e indices do edital ----------------
+const F=window.TreinoFormato
+let _resp={},_anamRow=null,_temTaf=false,_conc=null,_verForm=false
+function ehNenhum(v){return /^(Nenhuma|Nada|Nada no momento)$/.test(v)}
+async function carregarArea(){
+  const area=document.getElementById('area-taf')
+  let ac=null
+  try{
+    const r=await _supabase.from('taf_acesso').select('ativo,ate').eq('aluno_id',_alvo).maybeSingle()
+    if(!r.error)ac=r.data
+  }catch(e){}
+  const hj=new Date();hj.setMinutes(hj.getMinutes()-hj.getTimezoneOffset())
+  _temTaf=!!(ac&&ac.ativo&&(!ac.ate||ac.ate>=hj.toISOString().slice(0,10)))
+  try{const a=await _supabase.from('alunos').select('concurso_id').eq('id',_alvo).maybeSingle();_conc=a.data&&a.data.concurso_id}catch(e){}
+  if(_temTaf){
+    document.getElementById('selo-topo').textContent='LIBERADO'
+    document.getElementById('selo-topo').style.background='var(--ok)'
+    document.getElementById('hero').style.display='none'
+    const r=await _supabase.from('taf_anamnese').select('*').eq('aluno_id',_alvo).maybeSingle()
+    _anamRow=r.error?null:r.data
+    _resp=Object.assign({},(_anamRow&&_anamRow.respostas)||{})
+    if(!_resp.concurso&&_conc){try{const c=await _supabase.from('concursos').select('nome').eq('id',_conc).maybeSingle();if(c.data)_resp.concurso=c.data.nome}catch(e){}}
+    _verForm=!_anamRow||_anamRow.status==='rascunho'
+    desenharArea()
+  }else if(!_mentor){
+    let wa=''
+    try{const m=await _supabase.from('config_marca').select('whatsapp').eq('id',1).maybeSingle();wa=String((m.data&&m.data.whatsapp)||'').replace(/\D/g,'')}catch(e){}
+    if(wa)area.innerHTML='<div class="card cta"><div><b>Quer o Treino TAF?</b><div style="color:var(--tx3);font-size:13px;margin-top:3px">Fale com o mentor e garanta o acompanhamento fisico junto com a mentoria.</div></div><a class="bt-cta" target="_blank" rel="noopener" href="https://wa.me/'+(wa.length<=11?'55':'')+wa+'?text='+encodeURIComponent('Ola! Sou aluno da mentoria e quero o Treino TAF.')+'">💬 Quero o Treino TAF</a></div>'
+  }else{
+    area.innerHTML='<div class="card"><b>TAF nao liberado para este aluno.</b> <span style="color:var(--tx3);font-size:13px">Libere em Painel do Mentor › Treino TAF › Alunos.</span></div>'
+  }
+  carregarIndices()
+}
+async function carregarIndices(){
+  const box=document.getElementById('area-indices')
+  if(!_conc){box.innerHTML='';return}
+  let l=[]
+  try{const r=await _supabase.from('taf_indices').select('*').eq('concurso_id',_conc).eq('ativo',true).order('ordem');if(!r.error)l=r.data||[]}catch(e){}
+  if(!l.length){box.innerHTML='';return}
+  const sx=_resp.sexo==='Masculino'?'M':_resp.sexo==='Feminino'?'F':''
+  if(sx)l=l.filter(function(t){return t.sexo==='todos'||t.sexo===sx})
+  const un={reps:'repeticoes',s:'segundos',m:'metros',min:'minutos'}
+  const x=l[0]
+  box.innerHTML='<div class="card"><div class="demo-tag" style="color:var(--ouro)">🎯 Indices do seu edital</div><h3 style="margin:6px 0 2px">'+esc(x.concurso)+(x.cargo?' — '+esc(x.cargo):'')+'</h3><div style="color:var(--tx3);font-size:12px;margin-bottom:8px">'+esc([x.edital,x.fonte].filter(Boolean).join(' · '))+'</div>'
+    +'<div class="ind-g">'+l.map(function(t){return '<div class="ind"><div class="ind-n">'+esc(t.nome||t.teste)+(sx?'':' <span style="color:var(--tx3);font-weight:400">('+esc(t.sexo==='todos'?'todos':t.sexo==='M'?'masc.':'fem.')+')</span>')+'</div><div class="ind-v">'+(t.minimo!=null?esc(String(t.minimo).replace('.',','))+' <small>'+esc(un[t.unidade]||t.unidade||'')+'</small>':'por faixas de pontos')+'</div>'+(t.regras?'<div class="ind-r">'+esc(t.regras)+'</div>':'')+'</div>'}).join('')+'</div>'
+    +(_temTaf?'':'<div style="color:var(--tx3);font-size:12.5px;margin-top:10px">Com o Treino TAF, o seu treino e montado para bater esses indices, com folga.</div>')+'</div>'
+}
+function desenharArea(){
+  const area=document.getElementById('area-taf'),st=_anamRow&&_anamRow.status
+  let h=''
+  if(st==='enviada'||st==='analisada'){
+    h+='<div class="card ok-box"><div style="font-size:26px">✅</div><div style="flex:1"><b>'+(st==='analisada'?'Anamnese analisada':'Anamnese recebida')+(_anamRow.enviada_em?' em '+String(_anamRow.enviada_em).slice(0,10).split('-').reverse().join('/'):'')+'</b>'
+      +'<div style="color:var(--tx2);font-size:13px;margin-top:3px">'+(st==='analisada'?'O mentor ja analisou as suas respostas e esta finalizando o seu treino. Ele aparece aqui assim que estiver pronto.':'Agora o mentor analisa as suas respostas e monta o seu treino. Ele aparece aqui assim que estiver pronto.')+'</div></div>'
+      +'<button class="bt-sec" onclick="_verForm=!_verForm;desenharArea()">'+(_verForm?'Fechar respostas':(_mentor?'Ver respostas':'Revisar minhas respostas'))+'</button></div>'
+  }else if(_mentor){
+    h+='<div class="card"><b>📝 O aluno ainda nao enviou a anamnese.</b></div>'
+    _verForm=!!_anamRow
+  }else{
+    h+='<div class="card hero" style="margin-bottom:12px"><span class="selo" style="background:var(--ok)">LIBERADO</span><h2>🏋️ Bem-vindo ao Treino TAF</h2><p>O primeiro passo e a sua <b>anamnese fisica</b>: suas condicoes de saude, historico, marcas atuais e rotina. Com ela o seu treino e montado para voce, com seguranca. Leva uns 15 minutos (mais o tempo dos testes de base).</p></div>'
+  }
+  if(_verForm)h+=formulario()
+  area.innerHTML=h
+  progresso()
+}
+function campoHTML(c){
+  const v=_resp[c.k],ro=_mentor?' disabled':''
+  const id='an-'+c.k
+  const ob=c.obrig?' <span style="color:var(--erro)">*</span>':''
+  if(c.tipo==='check')return '<label class="an-ck" id="cx-'+c.k+'"><input type="checkbox"'+(v===true?' checked':'')+ro+' onchange="_resp[\''+c.k+'\']=this.checked;progresso()"><span>'+esc(c.l)+ob+'</span></label>'
+  let ent=''
+  if(c.tipo==='txt'||c.tipo==='num'||c.tipo==='data')ent='<input id="'+id+'" type="'+(c.tipo==='num'?'number':c.tipo==='data'?'date':'text')+'"'+(c.tipo==='num'?' inputmode="decimal" min="0"':'')+' placeholder="'+esc(c.ph||'')+'" value="'+esc(v==null?'':v)+'"'+ro+' oninput="_resp[\''+c.k+'\']=this.value;progresso()">'
+  if(c.tipo==='area')ent='<textarea id="'+id+'" rows="3"'+ro+' oninput="_resp[\''+c.k+'\']=this.value">'+esc(v||'')+'</textarea>'
+  if(c.tipo==='um'||c.tipo==='sn'){const op=c.tipo==='sn'?['Nao','Sim']:c.op;ent='<div class="chips">'+op.map(function(o){return '<button type="button" class="chip'+(v===o?' on':'')+(c.tipo==='sn'&&o==='Sim'&&v==='Sim'?' sim':'')+'"'+ro+' onclick="escolher(\''+c.k+'\',\''+o+'\',this)">'+esc(o)+'</button>'}).join('')+'</div>'}
+  if(c.tipo==='varios'){const a=Array.isArray(v)?v:[];ent='<div class="chips">'+c.op.map(function(o){return '<button type="button" class="chip'+(a.indexOf(o)>=0?' on':'')+'"'+ro+' onclick="alternar(\''+c.k+'\',\''+o+'\',this)">'+esc(o)+'</button>'}).join('')+'</div>'}
+  return '<div class="an-c" id="cx-'+c.k+'"><label class="an-l">'+esc(c.l)+ob+'</label>'+ent+'</div>'
+}
+function formulario(){
+  let h='<div class="card an-form">'
+  if(!_mentor)h+='<div class="an-topo"><div id="an-prog" class="an-prog"></div><div style="color:var(--tx3);font-size:12px">Suas respostas ficam salvas so para voce e o mentor. Campos com <span style="color:var(--erro)">*</span> sao obrigatorios.</div></div>'
+  F.ANAMNESE.forEach(function(s,i){
+    h+='<div class="an-sec"><h3><span class="an-n">'+(i+1)+'</span>'+esc(s.t)+'</h3>'+(s.d?'<p class="an-d">'+esc(s.d)+'</p>':'')+s.campos.map(campoHTML).join('')+'</div>'
+  })
+  if(!_mentor){
+    const enviada=_anamRow&&_anamRow.status!=='rascunho'
+    h+='<div id="an-msg" style="display:none" class="an-msg"></div><div class="an-bts">'+(enviada?'':'<button class="bt-sec" onclick="salvarAnamnese(false)">💾 Salvar e continuar depois</button>')+'<button class="bt-pri" onclick="salvarAnamnese(true)">'+(enviada?'💾 Salvar alteracoes':'📨 Enviar anamnese')+'</button></div>'
+  }
+  return h+'</div>'
+}
+function escolher(k,o,b){if(_mentor)return;_resp[k]=_resp[k]===o?'':o;b.parentNode.querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',x===b&&_resp[k]===o);x.classList.toggle('sim',x===b&&o==='Sim'&&_resp[k]==='Sim')});limparErro(k);progresso()}
+function alternar(k,o,b){
+  if(_mentor)return
+  let a=Array.isArray(_resp[k])?_resp[k].slice():[]
+  if(a.indexOf(o)>=0)a=a.filter(function(x){return x!==o})
+  else{if(ehNenhum(o))a=[o];else a=a.filter(function(x){return !ehNenhum(x)}).concat([o])}
+  _resp[k]=a
+  b.parentNode.querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',a.indexOf(x.textContent)>=0)})
+  limparErro(k);progresso()
+}
+function limparErro(k){const c=document.getElementById('cx-'+k);if(c)c.classList.remove('falta')}
+function progresso(){
+  const p=document.getElementById('an-prog');if(!p)return
+  let tot=0;F.ANAMNESE.forEach(function(s){s.campos.forEach(function(c){if(c.obrig)tot++})})
+  const f=F.faltando(_resp).length,feitas=tot-f,pct=Math.round(feitas/tot*100)
+  p.innerHTML='<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700"><span>'+feitas+' de '+tot+' obrigatorias</span><span>'+pct+'%</span></div><div class="an-bar"><i style="width:'+pct+'%"></i></div>'
+}
+async function salvarAnamnese(enviar){
+  const msg=document.getElementById('an-msg')
+  const mostra=function(t,cor){msg.style.display='block';msg.style.color=cor||'var(--tx2)';msg.innerHTML=t}
+  if(enviar){
+    const f=F.faltando(_resp)
+    document.querySelectorAll('.an-c.falta,.an-ck.falta').forEach(function(x){x.classList.remove('falta')})
+    if(f.length){
+      f.forEach(function(x){const c=document.getElementById('cx-'+x.k);if(c)c.classList.add('falta')})
+      const c=document.getElementById('cx-'+f[0].k);if(c)c.scrollIntoView({behavior:'smooth',block:'center'})
+      mostra('Faltam '+f.length+' resposta(s) obrigatoria(s), marcadas em vermelho. A primeira: <b>'+esc(f[0].l)+'</b>','var(--erro)')
+      return
+    }
+  }
+  const jaEnviada=_anamRow&&_anamRow.status!=='rascunho'
+  const status=enviar||jaEnviada?(jaEnviada?_anamRow.status:'enviada'):'rascunho'
+  const dados={aluno_id:_alvo,respostas:_resp,status:status}
+  if(status==='enviada'&&!(_anamRow&&_anamRow.enviada_em))dados.enviada_em=new Date().toISOString()
+  mostra('Salvando...')
+  const r=await _supabase.from('taf_anamnese').upsert(dados,{onConflict:'aluno_id'})
+  if(r.error){mostra('Nao consegui salvar: '+esc(r.error.message)+'. Tente de novo.','var(--erro)');return}
+  // marcas do teste de base viram a 1a avaliacao (ponto de partida dos graficos)
+  if(enviar&&!jaEnviada){
+    try{
+      const ja=await _supabase.from('taf_avaliacoes').select('id').eq('aluno_id',_alvo).eq('origem','anamnese')
+      const m=F.marcasIniciais(_resp)
+      if(!ja.error&&!(ja.data||[]).length&&m.length)await _supabase.from('taf_avaliacoes').insert(m.map(function(x){return {aluno_id:_alvo,teste:x.teste,resultado:x.resultado,unidade:x.unidade,origem:'anamnese',obs:x.obs}}))
+    }catch(e){}
+  }
+  const r2=await _supabase.from('taf_anamnese').select('*').eq('aluno_id',_alvo).maybeSingle()
+  _anamRow=r2.data||Object.assign({},dados)
+  if(enviar||jaEnviada){_verForm=false;desenharArea();window.scrollTo({top:0,behavior:'smooth'});carregarIndices()}
+  else mostra('✅ Rascunho salvo. Voce pode continuar depois.','var(--ok)')
+}
 async function init(){
   try{
     const { data:{user} }=await _supabase.auth.getUser()
@@ -188,15 +364,16 @@ async function init(){
     if(_painel){
       _mentor=true
       const m=document.getElementById('mentor');m.style.display='block'
-      m.innerHTML='🏋️ <b>Painel do mentor</b> — por enquanto esta e a pagina de apresentacao que os alunos veem. A montagem de treinos pelo painel e a proxima etapa.'
+      m.innerHTML='🏋️ <b>Painel do mentor</b> — esta e a pagina que os alunos sem o TAF veem. Para liberar alunos, ver anamneses e importar treinos, abra <a href="treino-admin.html" style="color:var(--ouro);font-weight:700">Treino TAF do painel</a>.'
     }else if(qa&&qa!==user.id){
 
       _mentor=true;_alvo=qa
       const m=document.getElementById('mentor');m.style.display='block'
-      m.innerHTML='👁️ <b>Visao do mentor</b> — e assim que o aluno ve a pagina do Treino TAF (ainda em breve).'
+      m.innerHTML='👁️ <b>Visao do mentor</b> — e assim que o aluno ve a pagina do Treino TAF.'
     }
   }catch(e){}
   render();graficos()
+  if(!_painel)carregarArea()
 }
 init()
 </script>

@@ -6,12 +6,12 @@
    A cada atualizacao, troque a VERSAO abaixo.
    ===================================================================== */
 (function () {
-  var VERSAO = '2026.12.05-c'
+  var VERSAO = '2026.12.06-a'
   window.VERSAO_PLATAFORMA = VERSAO
 
   var pagina = (location.pathname.split('/').pop() || 'index.html').toLowerCase()
   var PAGINAS_MENTOR = ['admin.html', 'overview.html', 'gerador.html', 'ajustar.html', 'temas.html', 'importador.html',
-    'questoes-admin.html', 'flashcards-admin.html', 'simulados-admin.html', 'leis-admin.html', 'vendas-admin.html', 'notificacoes-admin.html', 'edital-admin.html', 'relatorio.html', 'marca.html', 'migrar-concurso.html', 'banco-cobertura.html', 'rotina-admin.html']
+    'questoes-admin.html', 'flashcards-admin.html', 'simulados-admin.html', 'leis-admin.html', 'vendas-admin.html', 'notificacoes-admin.html', 'edital-admin.html', 'relatorio.html', 'marca.html', 'migrar-concurso.html', 'banco-cobertura.html', 'rotina-admin.html', 'treino-admin.html']
   function ehPaginaMentor () {
     return PAGINAS_MENTOR.indexOf(pagina) >= 0 || /[?&](aluno|admin)=/.test(location.search)
   }
@@ -179,6 +179,21 @@
     else { pai.insertBefore(cab, modelo); pai.insertBefore(it, modelo) }
     // menu em abas horizontais (celular): o titulo da secao nao cabe na barra
     try { if (getComputedStyle(pai).flexDirection === 'row') cab.style.display = 'none' } catch (e) {}
+    // aluno com o TAF liberado: o selo troca de "EM BREVE" para "LIBERADO"
+    try {
+      if (typeof _supabase === 'undefined' || !_supabase.auth) return
+      _supabase.auth.getSession().then(function (r) {
+        var uid = aluno || (r && r.data && r.data.session && r.data.session.user && r.data.session.user.id)
+        if (!uid) return
+        return _supabase.from('taf_acesso').select('ativo,ate').eq('aluno_id', uid).maybeSingle().then(function (x) {
+          var t = x && !x.error && x.data
+          var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
+          if (!(t && t.ativo && (!t.ate || t.ate >= d.toISOString().slice(0, 10)))) return
+          var s = it.querySelector('span[style*="EM BREVE"], span > span')
+          if (s) { s.textContent = 'LIBERADO'; s.style.background = 'var(--ok,#4dc98a)' }
+        })
+      }).then(null, function () {})
+    } catch (e) {}
   }
 
   /* ---------------- bugs e sugestoes (turma de teste) ---------------- */

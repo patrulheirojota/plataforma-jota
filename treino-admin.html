@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treino TAF — Mentor</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.setAttribute("data-tema",localStorage.getItem("tema")||"escuro")</script>
+<style>
+  .abas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .aba{width:auto;margin:0;padding:9px 15px;font-size:13px;border-radius:9px;background:var(--card2);color:var(--tx2);border:1px solid var(--bd);font-weight:700;cursor:pointer}
+  .aba.on{background:var(--ouro);color:#0e1110;border-color:var(--ouro)}
+  .ml{color:var(--tx3);font-size:12px;display:block;margin:10px 0 4px}
+  textarea.big{width:100%;min-height:240px;padding:12px;border-radius:8px;border:1px solid var(--bd2);background:var(--card2);color:var(--tx);font-size:12.5px;line-height:1.5;font-family:ui-monospace,Consolas,monospace}
+  .lin{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:12px 13px;margin-bottom:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .lin .nm{font-weight:800}
+  .lin .sub{color:var(--tx3);font-size:12px;margin-top:3px}
+  .tag{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:10px;font-weight:700;border:1px solid var(--bd2);color:var(--tx3);margin:2px 4px 2px 0}
+  .tag.ok{color:var(--ok);border-color:var(--ok)}
+  .tag.ouro{color:var(--ouro);border-color:var(--ouro)}
+  .tag.erro{color:var(--erro);border-color:var(--erro)}
+  .tag.alerta{color:#e8b04b;border-color:#e8b04b}
+  .caixa{border-radius:10px;padding:11px 13px;margin:10px 0;font-size:13px;line-height:1.55}
+  .caixa.erro{background:rgba(240,113,113,.1);border:1px solid rgba(240,113,113,.5)}
+  .caixa.alerta{background:rgba(232,176,75,.1);border:1px solid rgba(232,176,75,.5)}
+  .caixa.ok{background:rgba(77,201,138,.1);border:1px solid rgba(77,201,138,.5)}
+  .caixa ul{margin:6px 0 0 18px;padding:0}
+  .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+  .num{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px;text-align:center}
+  .num b{display:block;font-size:22px;color:var(--ouro)}
+  .num span{font-size:11.5px;color:var(--tx3)}
+  table.t{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+  table.t th,table.t td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--bd)}
+  table.t th{color:var(--tx3);font-size:10.5px;text-transform:uppercase}
+  .sec-an{margin-top:14px}
+  .sec-an h4{margin:0 0 6px;font-size:13px;color:var(--ouro);text-transform:uppercase;letter-spacing:.08em}
+  .par{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px}
+  .par .p{flex:1;color:var(--tx3)}
+  .par .r{flex:1;font-weight:600;white-space:pre-wrap}
+  .arv details{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:8px 11px;margin:6px 0}
+  .arv summary{cursor:pointer;font-weight:700;font-size:13px}
+  .arv .it{font-size:12.5px;padding:3px 0 3px 10px;color:var(--tx2)}
+  .bt{width:auto;margin:0;padding:9px 14px;font-size:13px}
+  .filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .filtros input,.filtros select{width:auto;flex:1;min-width:160px;margin:0}
+  .vid{display:flex;gap:6px;align-items:center;flex:1;min-width:220px}
+  .vid input{margin:0;font-size:12px;padding:7px 9px}
+  #painel-an{display:none}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <div><h2>Treino TAF</h2><div style="color:var(--tx3);font-size:13px">Acesso dos alunos, anamnese fisica, importacao de treinos, biblioteca e indices dos editais</div></div>
+    <button onclick="location.href='admin.html'" style="width:auto;padding:8px 14px">Painel Admin</button>
+  </header>
+
+  <div id="aviso-sql" class="caixa erro" style="display:none"></div>
+
+  <div class="abas" id="abas">
+    <button class="aba on" data-v="alunos" onclick="aba('alunos')">👥 Alunos</button>
+    <button class="aba" data-v="importar" onclick="aba('importar')">📥 Importar</button>
+    <button class="aba" data-v="programas" onclick="aba('programas')">📋 Programas</button>
+    <button class="aba" data-v="biblioteca" onclick="aba('biblioteca')">🏋️ Biblioteca</button>
+    <button class="aba" data-v="indices" onclick="aba('indices')">🎯 Indices</button>
+  </div>
+
+  <!-- ALUNOS -->
+  <div id="v-alunos">
+    <div id="lista-an" class="card">
+      <h3 style="margin-top:0">Alunos e acesso ao TAF</h3>
+      <p style="color:var(--tx3);font-size:12.5px;margin:0 0 10px">Libere o TAF para quem comprou o adicional. O aluno liberado ve o formulario de anamnese fisica na pagina Treino TAF; quando ele enviar, a anamnese aparece aqui.</p>
+      <div class="filtros">
+        <input type="text" id="busca" placeholder="Buscar aluno..." oninput="listarAlunos()">
+        <select id="filtro" onchange="listarAlunos()">
+          <option value="taf">Com TAF liberado</option>
+          <option value="enviada">Anamnese para analisar</option>
+          <option value="todos">Todos os alunos</option>
+        </select>
+      </div>
+      <div class="grade" id="nums-al"></div>
+      <div id="alunos"><p style="color:var(--tx3);font-size:13px">Carregando...</p></div>
+    </div>
+    <div id="painel-an" class="card"></div>
+  </div>
+
+  <!-- IMPORTAR -->
+  <div id="v-importar" style="display:none">
+    <div class="card">
+      <h3 style="margin-top:0">Colar arquivo da Central de Treinos</h3>
+      <p style="color:var(--tx3);font-size:12.5px;margin:0 0 6px">Cole aqui o JSON gerado no chat da Central de Treinos (biblioteca, indices ou programa) e toque em <b>Conferir</b>. Nada e salvo antes de voce confirmar.</p>
+      <textarea class="big" id="json" placeholder='{ "formato": "j365-treino", "versao": 1, "tipo": "programa", ... }'></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="bt" onclick="conferir()">🔎 Conferir</button>
+        <button class="bt btn-acao btn-editar" onclick="document.getElementById('json').value='';document.getElementById('res').innerHTML=''">Limpar</button>
+      </div>
+      <div id="res"></div>
+    </div>
+  </div>
+
+  <!-- PROGRAMAS -->
+  <div id="v-programas" style="display:none">
+    <div class="card">
+      <h3 style="margin-top:0">Programas importados</h3>
+      <div id="programas"><p style="color:var(--tx3);font-size:13px">Carregando...</p></div>
+    </div>
+    <div class="card" id="prog-det" style="display:none"></div>
+  </div>
+
+  <!-- BIBLIOTECA -->
+  <div id="v-biblioteca" style="display:none">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+        <h3 style="margin:0">Biblioteca de exercicios</h3>
+        <button class="bt" onclick="copiarCodigos(this)">📋 Copiar lista de codigos</button>
+      </div>
+      <p style="color:var(--tx3);font-size:12.5px;margin:6px 0 10px">A lista de codigos vai na secao 5 do prompt da Central de Treinos, para os programas usarem os mesmos exercicios. Cole o link do video de cada exercicio quando tiver.</p>
+      <div class="filtros">
+        <input type="text" id="busca-ex" placeholder="Buscar exercicio..." oninput="listarBiblioteca()">
+        <select id="cat-ex" onchange="listarBiblioteca()"><option value="">Todas as categorias</option></select>
+      </div>
+      <div id="biblioteca"><p style="color:var(--tx3);font-size:13px">Carregando...</p></div>
+    </div>
+  </div>
+
+  <!-- INDICES -->
+  <div id="v-indices" style="display:none">
+    <div class="card">
+      <h3 style="margin-top:0">Indices do TAF por concurso</h3>
+      <p style="color:var(--tx3);font-size:12.5px;margin:0 0 10px">Importados dos editais pela Central de Treinos. Os alunos de cada concurso veem os indices do seu edital na pagina Treino TAF.</p>
+      <div id="indices"><p style="color:var(--tx3);font-size:13px">Carregando...</p></div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="treino-formato.js"></script>
+<script>
+const F=window.TreinoFormato
+let _alunos=[],_concursos=[],_acesso={},_anam={},_bib={},_bibLista=[],_progs=[],_indices=[],_arquivo=null,_vista='alunos'
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function semTabela(e){return e&&/relation|does not exist|schema cache/i.test(e.message||'')}
+function avisoSql(){const a=document.getElementById('aviso-sql');a.style.display='block';a.innerHTML='Rode o arquivo <b>atualizacao-treino-taf.sql</b> no Supabase (SQL Editor) para ativar o modulo de treino.'}
+function hoje(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function dataBR(s){if(!s)return '';const p=String(s).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function nomeConc(id){const c=_concursos.find(function(x){return String(x.id)===String(id)});return c?c.nome:''}
+function acharConcurso(sigla){
+  if(!sigla)return null
+  const s=String(sigla).toUpperCase().replace(/[^A-Z0-9]/g,'')
+  const c=_concursos.find(function(x){return String(x.nome||'').toUpperCase().replace(/[^A-Z0-9]/g,'')===s})
+    ||_concursos.find(function(x){return String(x.nome||'').toUpperCase().replace(/[^A-Z0-9]/g,'').indexOf(s)===0})
+  return c?c.id:null
+}
+async function copiar(txt,bt){
+  try{await navigator.clipboard.writeText(txt)}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e2){};t.remove()}
+  if(bt){const o=bt.innerHTML;bt.innerHTML='✅ Copiado';setTimeout(function(){bt.innerHTML=o},1800)}
+}
+
+function aba(v){
+  _vista=v
+  document.querySelectorAll('.aba').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)})
+  ;['alunos','importar','programas','biblioteca','indices'].forEach(function(x){document.getElementById('v-'+x).style.display=x===v?'block':'none'})
+  if(v==='programas')listarProgramas()
+  if(v==='biblioteca')carregarBiblioteca().then(listarBiblioteca)
+  if(v==='indices')listarIndices()
+  history.replaceState(null,'',location.pathname+(v==='alunos'?'':'#'+v))
+}
+
+async function init(){
+  const { data:{user} }=await _supabase.auth.getUser()
+  if(!user){location.href='index.html';return}
+  const c=await _supabase.from('concursos').select('id,nome').order('nome')
+  _concursos=c.data||[]
+  const a=await _supabase.from('alunos').select('id,nome,email,concurso_id,data_expiracao').order('nome')
+  _alunos=a.data||[]
+  await carregarAlunosTaf()
+  const v=(location.hash||'').replace('#','')
+  if(['importar','programas','biblioteca','indices'].indexOf(v)>=0)aba(v)
+}
+
+/* ---------------------------- ALUNOS ---------------------------- */
+async function carregarAlunosTaf(){
+  const ra=await _supabase.from('taf_acesso').select('*')
+  if(semTabela(ra.error)){avisoSql();document.getElementById('alunos').innerHTML='';return}
+  _acesso={};(ra.data||[]).forEach(function(x){_acesso[x.aluno_id]=x})
+  const rn=await _supabase.from('taf_anamnese').select('aluno_id,status,enviada_em,atualizada_em,respostas,obs_mentor')
+  _anam={};(rn.data||[]).forEach(function(x){_anam[x.aluno_id]=x})
+  listarAlunos()
+}
+function tafAtivo(id){const t=_acesso[id];return !!(t&&t.ativo&&(!t.ate||t.ate>=hoje()))}
+function listarAlunos(){
+  const q=(document.getElementById('busca').value||'').toLowerCase().trim()
+  const f=document.getElementById('filtro').value
+  const com=_alunos.filter(function(a){return tafAtivo(a.id)})
+  const pend=_alunos.filter(function(a){const n=_anam[a.id];return n&&n.status==='enviada'})
+  const ok=_alunos.filter(function(a){const n=_anam[a.id];return n&&n.status==='analisada'})
+  document.getElementById('nums-al').innerHTML='<div class="num"><b>'+com.length+'</b><span>com TAF liberado</span></div><div class="num"><b>'+pend.length+'</b><span>anamnese para analisar</span></div><div class="num"><b>'+ok.length+'</b><span>anamnese analisada</span></div><div class="num"><b>'+com.filter(function(a){return !_anam[a.id]||_anam[a.id].status==='rascunho'}).length+'</b><span>ainda sem anamnese</span></div>'
+  let l=f==='taf'?com:f==='enviada'?pend:_alunos
+  if(q)l=l.filter(function(a){return (a.nome||'').toLowerCase().indexOf(q)>=0||(a.email||'').toLowerCase().indexOf(q)>=0})
+  const box=document.getElementById('alunos')
+  if(!l.length){box.innerHTML='<div class="vazio"><div class="vazio-ic">🏋️</div>'+(f==='taf'?'Nenhum aluno com TAF liberado ainda. Escolha "Todos os alunos" para liberar.':f==='enviada'?'Nenhuma anamnese esperando analise.':'Nenhum aluno encontrado.')+'</div>';return}
+  box.innerHTML=l.slice(0,300).map(function(a){
+    const t=_acesso[a.id],at=tafAtivo(a.id),n=_anam[a.id]
+    const st=!n||n.status==='rascunho'?(at?'<span class="tag">anamnese pendente</span>':''):n.status==='enviada'?'<span class="tag alerta">anamnese enviada · analisar</span>':'<span class="tag ok">anamnese analisada</span>'
+    const al=n&&n.status!=='rascunho'?F.alertas(n.respostas).length:0
+    return '<div class="lin"><div style="flex:1;min-width:200px"><div class="nm">'+esc(a.nome||a.email||'Aluno')+'</div>'
+      +'<div class="sub">'+esc(nomeConc(a.concurso_id)||'sem concurso')+(t?' · TAF '+(at?'liberado'+(t.ate?' ate '+dataBR(t.ate):''):'bloqueado'):'')+'</div>'
+      +'<div style="margin-top:4px">'+(at?'<span class="tag ouro">TAF ativo</span>':'')+st+(al?'<span class="tag erro">⚠ '+al+' ponto(s) de atencao</span>':'')+'</div></div>'
+      +(n&&n.status!=='rascunho'?'<button class="bt" onclick="verAnamnese(\''+a.id+'\')">Ver anamnese</button>':'')
+      +(at?'<button class="bt btn-acao btn-excluir" onclick="acessoTaf(\''+a.id+'\',false)">Bloquear TAF</button>':'<button class="bt btn-acao btn-editar" onclick="acessoTaf(\''+a.id+'\',true)">Liberar TAF</button>')
+      +'</div>'
+  }).join('')
+}
+async function acessoTaf(id,liberar){
+  const a=_alunos.find(function(x){return x.id===id})
+  let ate=null
+  if(liberar){
+    const r=prompt('Liberar o Treino TAF para '+(a&&a.nome||'o aluno')+'.\nAte quando? Deixe em branco para sem prazo, ou digite a data (dd/mm/aaaa).',a&&a.data_expiracao?dataBR(a.data_expiracao):'')
+    if(r===null)return
+    const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(r.trim())
+    if(r.trim()&&!m){alert('Data invalida. Use dd/mm/aaaa.');return}
+    if(m)ate=m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2)
+  }else if(!confirm('Bloquear o Treino TAF de '+(a&&a.nome||'o aluno')+'? Os registros e a anamnese continuam guardados.'))return
+  const dados=liberar?{aluno_id:id,ativo:true,ate:ate,origem:'mentor',liberado_em:new Date().toISOString()}:{aluno_id:id,ativo:false}
+  const r=await _supabase.from('taf_acesso').upsert(dados,{onConflict:'aluno_id'})
+  if(r.error){alert('Erro: '+r.error.message);return}
+  await carregarAlunosTaf()
+}
+function verAnamnese(id){
+  const a=_alunos.find(function(x){return x.id===id})||{},n=_anam[id]
+  if(!n)return
+  const r=n.respostas||{},al=F.alertas(r),idade=F.idade(r.nasc)
+  let h='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="bt btn-acao btn-editar" onclick="fecharAnamnese()">‹ Voltar</button><h3 style="margin:0;flex:1">Anamnese — '+esc(a.nome||'Aluno')+'</h3></div>'
+  h+='<div class="sub" style="color:var(--tx3);font-size:12.5px;margin:6px 0">'+(idade!=null?idade+' anos · ':'')+esc(r.sexo||'')+' · enviada em '+dataBR(n.enviada_em)+(n.atualizada_em&&n.enviada_em&&String(n.atualizada_em).slice(0,10)!==String(n.enviada_em).slice(0,10)?' · atualizada em '+dataBR(n.atualizada_em):'')+'</div>'
+  h+=al.length?'<div class="caixa erro"><b>⚠ Pontos de atencao</b><ul>'+al.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>':'<div class="caixa ok">Nenhum ponto de atencao no PAR-Q, lesoes ou condicoes de saude.</div>'
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt" onclick="copiarAnamnese(\''+id+'\',this)">📋 Copiar para a Central de Treinos</button></div>'
+  F.ANAMNESE.forEach(function(s){
+    let linhas=''
+    s.campos.forEach(function(c){
+      let v=r[c.k]
+      if(v==null||v===''||(Array.isArray(v)&&!v.length))return
+      if(Array.isArray(v))v=v.join(', ')
+      if(c.tipo==='check')v=v===true?'✅ Sim':''
+      if(c.tipo==='data')v=dataBR(v)
+      if(c.k==='m_video'&&/^https?:\/\//i.test(v)){linhas+='<div class="par"><div class="p">'+esc(c.l)+'</div><div class="r"><a href="'+esc(v)+'" target="_blank" rel="noopener" style="color:var(--ouro)">Abrir video</a></div></div>';return}
+      const alerta=(c.tipo==='sn'&&v==='Sim')
+      linhas+='<div class="par"><div class="p">'+esc(c.l)+'</div><div class="r"'+(alerta?' style="color:var(--erro)"':'')+'>'+esc(v)+(c.un?' '+esc(c.un):'')+'</div></div>'
+    })
+    if(linhas)h+='<div class="sec-an"><h4>'+esc(s.t)+'</h4>'+linhas+'</div>'
+  })
+  h+='<label class="ml" style="margin-top:16px">Sua analise (o aluno nao ve)</label><textarea id="obs-m" style="width:100%;min-height:90px;padding:10px;border-radius:8px;border:1px solid var(--bd2);background:var(--card2);color:var(--tx)">'+esc(n.obs_mentor||'')+'</textarea>'
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="bt" onclick="analisar(\''+id+'\',true)">✅ Marcar como analisada</button>'+(n.status==='analisada'?'<button class="bt btn-acao btn-editar" onclick="analisar(\''+id+'\',false)">Voltar para "enviada"</button>':'')+'</div>'
+  document.getElementById('lista-an').style.display='none'
+  const p=document.getElementById('painel-an');p.innerHTML=h;p.style.display='block';window.scrollTo(0,0)
+}
+function copiarAnamnese(id,bt){const a=_alunos.find(function(x){return x.id===id})||{};copiar(F.anamneseTexto((_anam[id]||{}).respostas,{nome:a.nome}),bt)}
+function fecharAnamnese(){document.getElementById('painel-an').style.display='none';document.getElementById('lista-an').style.display='block';listarAlunos()}
+async function analisar(id,feita){
+  const r=await _supabase.from('taf_anamnese').update({status:feita?'analisada':'enviada',obs_mentor:document.getElementById('obs-m').value}).eq('aluno_id',id)
+  if(r.error){alert('Erro: '+r.error.message);return}
+  await carregarAlunosTaf();fecharAnamnese()
+}
+
+/* ---------------------------- IMPORTAR ---------------------------- */
+async function carregarBiblioteca(){
+  const r=await _supabase.from('treino_exercicios').select('*').order('nome')
+  if(semTabela(r.error)){avisoSql();return}
+  _bibLista=r.data||[];_bib={};_bibLista.forEach(function(x){_bib[x.codigo]=x})
+}
+async function conferir(){
+  const res=document.getElementById('res')
+  await carregarBiblioteca()
+  const l=F.lerTexto(document.getElementById('json').value)
+  if(l.erro){_arquivo=null;res.innerHTML='<div class="caixa erro">'+esc(l.erro)+'</div>';return}
+  const v=F.validar(l.obj,_bib)
+  _arquivo=v.erros.length?null:l.obj
+  let h=''
+  const nomes={biblioteca:'Biblioteca de exercicios',indices:'Indices do TAF',programa:'Programa de treino'}
+  if(v.tipo&&nomes[v.tipo])h+='<h3 style="margin:14px 0 6px">'+nomes[v.tipo]+'</h3>'
+  const rs=v.resumo||{}
+  if(v.tipo==='biblioteca'&&rs.exercicios!=null)h+='<div class="grade"><div class="num"><b>'+rs.exercicios+'</b><span>exercicios</span></div><div class="num"><b>'+rs.novos+'</b><span>novos</span></div><div class="num"><b>'+rs.atualizados+'</b><span>ja existem (serao atualizados)</span></div></div>'
+  if(v.tipo==='indices'&&rs.testes!=null)h+='<div class="grade"><div class="num"><b>'+esc(rs.concurso)+'</b><span>'+esc(rs.cargo||'concurso')+'</span></div><div class="num"><b>'+rs.testes+'</b><span>linhas de indice</span></div></div>'
+  if(v.tipo==='programa'&&rs.semanas!=null)h+='<div style="font-weight:800;margin-bottom:4px">'+esc(rs.titulo||'')+'</div><div class="grade"><div class="num"><b>'+rs.semanas+'</b><span>semanas</span></div><div class="num"><b>'+rs.sessoes+'</b><span>sessoes</span></div><div class="num"><b>'+rs.itens+'</b><span>exercicios prescritos</span></div><div class="num"><b>'+rs.series+'</b><span>series no total</span></div><div class="num"><b>'+rs.exercicios_novos+'</b><span>exercicios novos na biblioteca</span></div></div>'
+  if(v.erros.length)h+='<div class="caixa erro"><b>✕ '+v.erros.length+' erro(s) — corrija antes de salvar.</b> Copie a lista e cole na Central de Treinos pedindo a correcao.<ul>'+v.erros.slice(0,40).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+(v.erros.length>40?'<div>... e mais '+(v.erros.length-40)+'</div>':'')+'<button class="bt btn-acao btn-editar" style="margin-top:8px" onclick="copiar(\'Corrija estes erros e devolva o arquivo inteiro:\\n- \'+_ultErros.join(\'\\n- \'),this)">📋 Copiar erros</button></div>'
+  window._ultErros=v.erros
+  if(v.avisos.length)h+='<div class="caixa alerta"><b>Avisos ('+v.avisos.length+')</b> — nao impedem salvar, mas confira:<ul>'+v.avisos.slice(0,30).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'
+  if(!v.erros.length){
+    if(v.tipo==='indices'||v.tipo==='programa'){
+      const sug=acharConcurso(l.obj.concurso)
+      h+='<label class="ml">Vincular ao concurso da plataforma (os alunos desse concurso veem '+(v.tipo==='indices'?'estes indices':'este programa na lista de atribuicao')+')</label><select id="conc-imp" style="max-width:420px"><option value="">— Nenhum —</option>'+_concursos.map(function(c){return '<option value="'+esc(c.id)+'"'+(String(c.id)===String(sug)?' selected':'')+'>'+esc(c.nome)+'</option>'}).join('')+'</select>'
+      if(!sug&&l.obj.concurso)h+='<div style="color:#e8b04b;font-size:12px;margin-top:4px">Nao achei um concurso chamado "'+esc(l.obj.concurso)+'". Escolha na lista, se existir.</div>'
+    }
+    h+='<div class="caixa ok">Arquivo conferido e sem erros.</div><button class="bt" id="bt-salvar" onclick="salvarArquivo()">💾 Salvar na plataforma</button>'
+  }
+  res.innerHTML=h
+}
+async function salvarArquivo(){
+  if(!_arquivo)return
+  const o=_arquivo,bt=document.getElementById('bt-salvar')
+  bt.disabled=true;bt.innerHTML='Salvando...'
+  const fim=function(t,c){document.getElementById('res').innerHTML='<div class="caixa '+(c||'ok')+'">'+t+'</div>';_arquivo=null}
+  const exRow=function(x){return {codigo:x.codigo,nome:x.nome,categoria:x.categoria||null,grupo:x.grupo||null,local:Array.isArray(x.local)?x.local:[],registro:x.registro,teste_taf:x.teste_taf||null,video_url:x.video_url&&/^https?:\/\//i.test(x.video_url)?x.video_url:null,dicas:x.dicas||null,ativo:true,atualizado_em:new Date().toISOString()}}
+  try{
+    if(o.tipo==='biblioteca'){
+      // video ja cadastrado na plataforma nao e apagado por um arquivo sem video
+      const rows=o.exercicios.map(function(x){const r=exRow(x);if(!r.video_url&&_bib[x.codigo]&&_bib[x.codigo].video_url)r.video_url=_bib[x.codigo].video_url;return r})
+      const r=await _supabase.from('treino_exercicios').upsert(rows,{onConflict:'codigo'})
+      if(r.error)throw r.error
+      fim('✅ Biblioteca salva: '+rows.length+' exercicio(s).')
+      await carregarBiblioteca()
+    }
+    if(o.tipo==='indices'){
+      const conc=document.getElementById('conc-imp').value||null
+      const ant=await _supabase.from('taf_indices').select('id,concurso,cargo,concurso_id').eq('ativo',true)
+      if(ant.error)throw ant.error
+      const ids=(ant.data||[]).filter(function(x){return String(x.concurso).toUpperCase()===String(o.concurso).toUpperCase()&&String(x.cargo||'')===String(o.cargo||'')}).map(function(x){return x.id})
+      if(ids.length){const u=await _supabase.from('taf_indices').update({ativo:false}).in('id',ids);if(u.error)throw u.error}
+      const rows=o.testes.map(function(t,i){return {concurso:o.concurso,concurso_id:conc,cargo:o.cargo||null,edital:o.edital||null,banca:o.banca||null,fonte:o.fonte||null,observacoes:o.observacoes||null,
+        teste:t.teste,nome:t.nome||null,sexo:t.sexo,idade_min:t.idade_min==null?null:t.idade_min,idade_max:t.idade_max==null?null:t.idade_max,unidade:t.unidade,minimo:t.minimo==null?null:t.minimo,
+        tempo_limite_s:t.tempo_limite_s==null?null:t.tempo_limite_s,tentativas:t.tentativas==null?null:t.tentativas,carater:t.carater||null,faixas:Array.isArray(t.faixas)?t.faixas:[],regras:t.regras||null,ordem:i,ativo:true}})
+      const r=await _supabase.from('taf_indices').insert(rows)
+      if(r.error)throw r.error
+      fim('✅ Indices de '+esc(o.concurso)+' salvos ('+rows.length+' linha(s)).'+(ids.length?' A versao anterior foi arquivada (nao apagada).':''))
+    }
+    if(o.tipo==='programa'){
+      const conc=document.getElementById('conc-imp').value||null
+      const novos=(o.exercicios||[]).filter(function(x){return !_bib[x.codigo]}).map(exRow)
+      if(novos.length){const r=await _supabase.from('treino_exercicios').upsert(novos,{onConflict:'codigo'});if(r.error)throw r.error}
+      const ant=await _supabase.from('treino_programas').select('id,versao').eq('codigo',o.codigo)
+      if(ant.error)throw ant.error
+      const ver=(ant.data||[]).reduce(function(m,x){return Math.max(m,x.versao||0)},0)+1
+      if((ant.data||[]).length){const u=await _supabase.from('treino_programas').update({ativo:false}).eq('codigo',o.codigo);if(u.error)throw u.error}
+      const r=await _supabase.from('treino_programas').insert({codigo:o.codigo,versao:ver,titulo:o.titulo,concurso:o.concurso||null,concurso_id:conc,nivel:o.nivel||null,sexo:o.sexo||null,semanas_total:o.semanas_total,dias_por_semana:o.dias_por_semana,objetivo:o.objetivo||null,conteudo:o,ativo:true})
+      if(r.error)throw r.error
+      fim('✅ Programa "'+esc(o.titulo)+'" salvo (versao '+ver+').'+(novos.length?' '+novos.length+' exercicio(s) novo(s) entraram na biblioteca.':'')+(ver>1?' Alunos que ja estao na versao anterior continuam nela ate voce trocar.':''))
+      await carregarBiblioteca()
+    }
+  }catch(e){bt.disabled=false;bt.innerHTML='💾 Salvar na plataforma';alert('Erro ao salvar: '+(e.message||e)+(semTabela(e)?'\n\nRode o arquivo atualizacao-treino-taf.sql no Supabase.':''))}
+}
+
+/* ---------------------------- PROGRAMAS ---------------------------- */
+async function listarProgramas(){
+  const box=document.getElementById('programas')
+  const r=await _supabase.from('treino_programas').select('id,codigo,versao,titulo,concurso,concurso_id,nivel,sexo,semanas_total,dias_por_semana,ativo,importado_em').order('importado_em',{ascending:false})
+  if(semTabela(r.error)){avisoSql();box.innerHTML='';return}
+  _progs=r.data||[]
+  if(!_progs.length){box.innerHTML='<div class="vazio"><div class="vazio-ic">📋</div>Nenhum programa ainda. Gere na Central de Treinos e cole na aba Importar.</div>';return}
+  box.innerHTML=_progs.map(function(p){
+    return '<div class="lin" style="'+(p.ativo?'':'opacity:.55')+'"><div style="flex:1;min-width:200px"><div class="nm">'+esc(p.titulo)+'</div>'
+      +'<div class="sub">'+esc(p.codigo)+' · versao '+p.versao+' · '+(p.semanas_total||'?')+' semanas · '+(p.dias_por_semana||'?')+' dias/semana · importado em '+dataBR(p.importado_em)+'</div>'
+      +'<div style="margin-top:4px">'+(p.concurso_id?'<span class="tag ouro">'+esc(nomeConc(p.concurso_id))+'</span>':p.concurso?'<span class="tag">'+esc(p.concurso)+'</span>':'')+(p.nivel?'<span class="tag">'+esc(p.nivel)+'</span>':'')+(p.sexo?'<span class="tag">'+esc(p.sexo)+'</span>':'')+(p.ativo?'<span class="tag ok">versao atual</span>':'<span class="tag">versao antiga</span>')+'</div></div>'
+      +'<button class="bt" onclick="verPrograma(\''+p.id+'\')">Ver treino</button></div>'
+  }).join('')
+}
+async function verPrograma(id){
+  const r=await _supabase.from('treino_programas').select('*').eq('id',id).maybeSingle()
+  if(r.error||!r.data){alert('Nao consegui abrir o programa.');return}
+  const p=r.data,o=p.conteudo||{}
+  const nomeEx=function(c){return _bib[c]?_bib[c].nome:c}
+  await carregarBiblioteca()
+  const icone={academia:'🏋️',rua:'🏃',barra:'💪','simulado-taf':'🎯',natacao:'🏊',casa:'🏠','descanso-ativo':'🧘'}
+  let h='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">'+esc(p.titulo)+' <span class="tag">v'+p.versao+'</span></h3><button class="bt btn-acao btn-editar" onclick="copiar(JSON.stringify(_progAberto,null,2),this)">📋 Copiar JSON</button><button class="bt btn-acao btn-editar" onclick="document.getElementById(\'prog-det\').style.display=\'none\'">Fechar</button></div>'
+  window._progAberto=o
+  if(o.objetivo)h+='<p style="color:var(--tx2);font-size:13px;margin:8px 0">🎯 '+esc(o.objetivo)+'</p>'
+  if(o.orientacoes_gerais)h+='<p style="color:var(--tx3);font-size:12.5px;margin:4px 0 8px">'+esc(o.orientacoes_gerais)+'</p>'
+  h+='<div class="arv">'+(o.semanas||[]).map(function(s,i){
+    return '<details'+(i===0?' open':'')+'><summary>Semana '+s.semana+(s.foco?' — '+esc(s.foco):'')+(s.deload?' <span class="tag alerta">deload</span>':'')+'</summary>'
+      +(s.sessoes||[]).map(function(se){
+        return '<div style="margin:8px 0 4px;font-weight:700;font-size:13px">'+(icone[se.tipo]||'•')+' Dia '+se.dia+' · '+esc(se.titulo||se.tipo)+(se.duracao_min?' <span style="color:var(--tx3);font-weight:400">('+se.duracao_min+' min)</span>':'')+'</div>'
+          +(se.blocos||[]).map(function(b){return '<div class="it" style="color:var(--tx3);font-size:11.5px;text-transform:uppercase">'+esc(b.nome||'')+'</div>'+(b.itens||[]).map(function(it){
+            const pr=[it.series?it.series+'x':'',it.reps||'',it.carga||'',it.duracao_min?it.duracao_min+' min':'',it.distancia_m?it.distancia_m+' m':'',it.intensidade||'',it.descanso_s?'desc. '+it.descanso_s+'s':''].filter(Boolean).join(' · ')
+            return '<div class="it">'+esc(nomeEx(it.ex))+' — <span style="color:var(--tx3)">'+esc(pr)+' · anota: '+esc(it.registro)+'</span>'+(it.obs?'<div style="color:var(--tx4);font-size:11.5px">'+esc(it.obs)+'</div>':'')+'</div>'}).join('')}).join('')
+      }).join('')+'</details>'
+  }).join('')+'</div>'
+  const d=document.getElementById('prog-det');d.innerHTML=h;d.style.display='block';d.scrollIntoView({behavior:'smooth'})
+}
+
+/* ---------------------------- BIBLIOTECA ---------------------------- */
+function listarBiblioteca(){
+  const box=document.getElementById('biblioteca')
+  const cs=document.getElementById('cat-ex')
+  if(cs.options.length<2)F.CATEGORIAS.forEach(function(c){cs.innerHTML+='<option value="'+c+'">'+c+'</option>'})
+  const q=(document.getElementById('busca-ex').value||'').toLowerCase(),cat=cs.value
+  let l=_bibLista.filter(function(x){return (!cat||x.categoria===cat)&&(!q||(x.nome+' '+x.codigo).toLowerCase().indexOf(q)>=0)})
+  if(!_bibLista.length){box.innerHTML='<div class="vazio"><div class="vazio-ic">🏋️</div>Biblioteca vazia. Gere a biblioteca na Central de Treinos e cole na aba Importar (os programas tambem trazem exercicios novos).</div>';return}
+  box.innerHTML='<div style="color:var(--tx3);font-size:12px;margin-bottom:6px">'+l.length+' de '+_bibLista.length+' exercicio(s) · '+_bibLista.filter(function(x){return x.video_url}).length+' com video</div>'+l.map(function(x){
+    return '<div class="lin"><div style="flex:1;min-width:200px"><div class="nm">'+esc(x.nome)+'</div><div class="sub">'+esc(x.codigo)+' · anota: '+esc(x.registro)+(x.grupo?' · '+esc(x.grupo):'')+'</div>'
+      +'<div style="margin-top:4px">'+(x.categoria?'<span class="tag">'+esc(x.categoria)+'</span>':'')+(x.teste_taf?'<span class="tag ouro">TAF: '+esc(x.teste_taf)+'</span>':'')+(x.local||[]).map(function(l){return '<span class="tag">'+esc(l)+'</span>'}).join('')+'</div></div>'
+      +'<div class="vid"><input type="url" id="vid-'+esc(x.codigo)+'" placeholder="Link do video (YouTube, Drive...)" value="'+esc(x.video_url||'')+'"><button class="bt btn-acao btn-editar" onclick="salvarVideo(\''+esc(x.codigo)+'\',this)">Salvar</button></div></div>'
+  }).join('')
+}
+async function salvarVideo(cod,bt){
+  const v=(document.getElementById('vid-'+cod).value||'').trim()
+  if(v&&!/^https?:\/\//i.test(v)){alert('O link deve comecar com http:// ou https://');return}
+  const r=await _supabase.from('treino_exercicios').update({video_url:v||null,atualizado_em:new Date().toISOString()}).eq('codigo',cod)
+  if(r.error){alert('Erro: '+r.error.message);return}
+  if(_bib[cod])_bib[cod].video_url=v||null
+  bt.innerHTML='✅';setTimeout(function(){bt.innerHTML='Salvar'},1500)
+}
+async function copiarCodigos(bt){
+  await carregarBiblioteca()
+  if(!_bibLista.length){alert('A biblioteca ainda esta vazia.');return}
+  const t=_bibLista.filter(function(x){return x.ativo!==false}).map(function(x){return x.codigo+' | '+x.nome+' | '+(x.categoria||'')+' | registro: '+x.registro+(x.teste_taf?' | teste_taf: '+x.teste_taf:'')}).join('\n')
+  copiar(t,bt)
+}
+
+/* ---------------------------- INDICES ---------------------------- */
+async function listarIndices(){
+  const box=document.getElementById('indices')
+  const r=await _supabase.from('taf_indices').select('*').eq('ativo',true).order('ordem')
+  if(semTabela(r.error)){avisoSql();box.innerHTML='';return}
+  _indices=r.data||[]
+  if(!_indices.length){box.innerHTML='<div class="vazio"><div class="vazio-ic">🎯</div>Nenhum indice ainda. Envie o edital para a Central de Treinos, peca o arquivo de indices e cole na aba Importar.</div>';return}
+  const grupos={}
+  _indices.forEach(function(x){const k=x.concurso+'|'+(x.cargo||'');(grupos[k]=grupos[k]||[]).push(x)})
+  const un={reps:'rep.',s:'s',m:'m',min:'min'}
+  box.innerHTML=Object.keys(grupos).map(function(k){
+    const g=grupos[k],x=g[0]
+    return '<div class="lin" style="display:block"><div class="nm">'+esc(x.concurso)+(x.cargo?' — '+esc(x.cargo):'')+' '+(x.concurso_id?'<span class="tag ouro">'+esc(nomeConc(x.concurso_id))+'</span>':'<span class="tag alerta">sem vinculo com concurso da plataforma</span>')+'</div>'
+      +'<div class="sub">'+esc([x.edital,x.banca,x.fonte?'fonte: '+x.fonte:''].filter(Boolean).join(' · '))+'</div>'
+      +'<div style="overflow-x:auto"><table class="t"><tr><th>Teste</th><th>Sexo</th><th>Idade</th><th>Minimo</th><th>Carater</th></tr>'
+      +g.map(function(t){return '<tr><td>'+esc(t.nome||t.teste)+'</td><td>'+esc(t.sexo)+'</td><td>'+(t.idade_min!=null||t.idade_max!=null?(t.idade_min!=null?t.idade_min:'')+' a '+(t.idade_max!=null?t.idade_max:''):'todas')+'</td><td>'+(t.minimo!=null?esc(t.minimo)+' '+esc(un[t.unidade]||t.unidade||''):(t.faixas||[]).length?'por faixas':'—')+(t.tempo_limite_s?' <span style="color:var(--tx3)">(em '+t.tempo_limite_s+' s)</span>':'')+'</td><td>'+esc(t.carater||'')+'</td></tr>'}).join('')
+      +'</table></div>'+(x.observacoes?'<div class="sub" style="margin-top:6px">'+esc(x.observacoes)+'</div>':'')+'</div>'
+  }).join('')
+}
+
+init()
+</script>
+<script src="menu-admin.js"></script>
+</body>
+</html>
