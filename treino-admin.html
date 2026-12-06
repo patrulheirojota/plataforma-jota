@@ -141,7 +141,7 @@
 <script src="treino-formato.js"></script>
 <script>
 const F=window.TreinoFormato
-let _alunos=[],_concursos=[],_acesso={},_anam={},_bib={},_bibLista=[],_progs=[],_indices=[],_arquivo=null,_vista='alunos'
+let _alunos=[],_concursos=[],_acesso={},_anam={},_atrib={},_progsAt=[],_ultReg={},_atrAberto=null,_bib={},_bibLista=[],_progs=[],_indices=[],_arquivo=null,_vista='alunos'
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function semTabela(e){return e&&/relation|does not exist|schema cache/i.test(e.message||'')}
 function avisoSql(){const a=document.getElementById('aviso-sql');a.style.display='block';a.innerHTML='Rode o arquivo <b>atualizacao-treino-taf.sql</b> no Supabase (SQL Editor) para ativar o modulo de treino.'}
@@ -189,6 +189,13 @@ async function carregarAlunosTaf(){
   _acesso={};(ra.data||[]).forEach(function(x){_acesso[x.aluno_id]=x})
   const rn=await _supabase.from('taf_anamnese').select('aluno_id,status,enviada_em,atualizada_em,respostas,obs_mentor')
   _anam={};(rn.data||[]).forEach(function(x){_anam[x.aluno_id]=x})
+  const rt=await _supabase.from('treino_atribuicoes').select('*').eq('ativo',true)
+  _atrib={};(rt.data||[]).forEach(function(x){if(!_atrib[x.aluno_id]||String(x.criado_em)>String(_atrib[x.aluno_id].criado_em))_atrib[x.aluno_id]=x})
+  const rp=await _supabase.from('treino_programas').select('id,codigo,versao,titulo,concurso_id,semanas_total,ativo').order('titulo')
+  _progsAt=rp.data||[]
+  const d=new Date();d.setDate(d.getDate()-60)
+  const rr=await _supabase.from('treino_registros').select('aluno_id,data,feita,semana').gte('data',d.toISOString().slice(0,10))
+  _ultReg={};(rr.data||[]).forEach(function(x){if(!x.feita)return;const u=_ultReg[x.aluno_id]=_ultReg[x.aluno_id]||{data:'',n:0,dias:{}};if(x.data>u.data)u.data=x.data;u.n++;u.dias[x.data]=1})
   listarAlunos()
 }
 function tafAtivo(id){const t=_acesso[id];return !!(t&&t.ativo&&(!t.ate||t.ate>=hoje()))}
@@ -198,7 +205,7 @@ function listarAlunos(){
   const com=_alunos.filter(function(a){return tafAtivo(a.id)})
   const pend=_alunos.filter(function(a){const n=_anam[a.id];return n&&n.status==='enviada'})
   const ok=_alunos.filter(function(a){const n=_anam[a.id];return n&&n.status==='analisada'})
-  document.getElementById('nums-al').innerHTML='<div class="num"><b>'+com.length+'</b><span>com TAF liberado</span></div><div class="num"><b>'+pend.length+'</b><span>anamnese para analisar</span></div><div class="num"><b>'+ok.length+'</b><span>anamnese analisada</span></div><div class="num"><b>'+com.filter(function(a){return !_anam[a.id]||_anam[a.id].status==='rascunho'}).length+'</b><span>ainda sem anamnese</span></div>'
+  document.getElementById('nums-al').innerHTML='<div class="num"><b>'+com.length+'</b><span>com TAF liberado</span></div><div class="num"><b>'+pend.length+'</b><span>anamnese para analisar</span></div><div class="num"><b>'+ok.length+'</b><span>anamnese analisada</span></div><div class="num"><b>'+com.filter(function(a){return !_anam[a.id]||_anam[a.id].status==='rascunho'}).length+'</b><span>ainda sem anamnese</span></div>'+'<div class="num"><b>'+com.filter(function(a){return _atrib[a.id]}).length+'</b><span>com treino atribuido</span></div><div class="num"><b>'+com.filter(function(a){const t=_atrib[a.id];if(!t||t.inicio>hoje())return false;const u=_ultReg[a.id];return u&&u.data?diasEntre(u.data,hoje())>=4:diasEntre(t.inicio,hoje())>=3}).length+'</b><span>parados (sem registrar)</span></div>'
   let l=f==='taf'?com:f==='enviada'?pend:_alunos
   if(q)l=l.filter(function(a){return (a.nome||'').toLowerCase().indexOf(q)>=0||(a.email||'').toLowerCase().indexOf(q)>=0})
   const box=document.getElementById('alunos')
@@ -210,10 +217,52 @@ function listarAlunos(){
     return '<div class="lin"><div style="flex:1;min-width:200px"><div class="nm">'+esc(a.nome||a.email||'Aluno')+'</div>'
       +'<div class="sub">'+esc(nomeConc(a.concurso_id)||'sem concurso')+(t?' · TAF '+(at?'liberado'+(t.ate?' ate '+dataBR(t.ate):''):'bloqueado'):'')+'</div>'
       +'<div style="margin-top:4px">'+(at?'<span class="tag ouro">TAF ativo</span>':'')+st+(al?'<span class="tag erro">⚠ '+al+' ponto(s) de atencao</span>':'')+'</div></div>'
+      +infoTreino(a.id)
       +(n&&n.status!=='rascunho'?'<button class="bt" onclick="verAnamnese(\''+a.id+'\')">Ver anamnese</button>':'')
+      +(at?'<button class="bt btn-acao btn-editar" onclick="abrirAtribuir(\''+a.id+'\')">'+(_atrib[a.id]?'Trocar treino':'Atribuir treino')+'</button>':'')
+      +(_atrib[a.id]?'<button class="bt btn-acao btn-editar" onclick="location.href=\'treino-taf.html?aluno='+a.id+'\'">Ver treino</button>':'')
       +(at?'<button class="bt btn-acao btn-excluir" onclick="acessoTaf(\''+a.id+'\',false)">Bloquear TAF</button>':'<button class="bt btn-acao btn-editar" onclick="acessoTaf(\''+a.id+'\',true)">Liberar TAF</button>')
+      +'<div id="atr-'+a.id+'" style="width:100%;display:'+(_atrAberto===a.id?'block':'none')+'"></div>'
       +'</div>'
   }).join('')
+  if(_atrAberto)abrirAtribuir(_atrAberto,true)
+}
+function diasEntre(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5)}
+function infoTreino(id){
+  const t=_atrib[id];if(!t)return ''
+  const p=_progsAt.find(function(x){return x.id===t.programa_id})||{}
+  const sem=Math.max(1,Math.floor(diasEntre(t.inicio,hoje())/7)+1)
+  const u=_ultReg[id]
+  let s='<div style="width:100%;font-size:12px;color:var(--tx2);margin-top:-4px">🏋️ <b>'+esc(p.titulo||'Programa')+'</b>'+(p.versao>1?' (v'+p.versao+')':'')+' · '+(t.inicio>hoje()?'comeca em '+dataBR(t.inicio):'semana '+Math.min(sem,p.semanas_total||sem)+(p.semanas_total?' de '+p.semanas_total:''))
+  if(u&&u.data){const d=diasEntre(u.data,hoje());s+=' · ultimo treino registrado: '+(d===0?'hoje':d===1?'ontem':'ha '+d+' dias')+(d>=4?' <span class="tag erro">⚠ parado</span>':'')+' · '+Object.keys(u.dias).length+' dia(s) de treino em 60 dias'}
+  else if(t.inicio<=hoje()&&diasEntre(t.inicio,hoje())>=3)s+=' <span class="tag erro">⚠ ainda nao registrou nenhum treino</span>'
+  return s+'</div>'
+}
+function abrirAtribuir(id,manter){
+  if(!manter&&_atrAberto===id){_atrAberto=null;listarAlunos();return}
+  if(!manter&&_atrAberto!==id){_atrAberto=id;listarAlunos();return}
+  const box=document.getElementById('atr-'+id);if(!box)return
+  box.style.display='block'
+  const a=_alunos.find(function(x){return x.id===id})||{},t=_atrib[id]
+  const ativos=_progsAt.filter(function(p){return p.ativo})
+  const doConc=ativos.filter(function(p){return a.concurso_id&&String(p.concurso_id)===String(a.concurso_id)}),outros=ativos.filter(function(p){return doConc.indexOf(p)<0})
+  const op=function(p){return '<option value="'+esc(p.id)+'">'+esc(p.titulo)+(p.versao>1?' (v'+p.versao+')':'')+'</option>'}
+  if(!ativos.length){box.innerHTML='<div class="caixa alerta">Nenhum programa importado ainda. Gere na Central de Treinos e cole na aba Importar.</div>';return}
+  box.innerHTML='<div class="caixa" style="background:var(--card);border:1px solid var(--ouro)"><b>'+(t?'Trocar o treino':'Atribuir treino')+' de '+esc(a.nome||'')+'</b>'
+    +'<label class="ml">Programa</label><select id="atr-p-'+id+'">'+(doConc.length?'<optgroup label="Do concurso do aluno">'+doConc.map(op).join('')+'</optgroup>':'')+(outros.length?'<optgroup label="Outros">'+outros.map(op).join('')+'</optgroup>':'')+'</select>'
+    +'<label class="ml">Data de inicio (a semana 1 comeca neste dia)</label><input type="date" id="atr-d-'+id+'" value="'+hoje()+'" style="max-width:220px">'
+    +(t?'<div style="color:var(--tx3);font-size:12px;margin-top:6px">O treino atual sai da tela do aluno, mas os registros dele ficam guardados.</div>':'')
+    +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="bt" onclick="atribuir(\''+id+'\')">💾 Salvar</button><button class="bt btn-acao btn-editar" onclick="_atrAberto=null;listarAlunos()">Cancelar</button></div></div>'
+}
+async function atribuir(id){
+  const pid=document.getElementById('atr-p-'+id).value,ini=document.getElementById('atr-d-'+id).value
+  if(!pid||!ini){alert('Escolha o programa e a data de inicio.');return}
+  const ant=_atrib[id]
+  if(ant){const u=await _supabase.from('treino_atribuicoes').update({ativo:false}).eq('id',ant.id);if(u.error){alert('Erro: '+u.error.message);return}}
+  const r=await _supabase.from('treino_atribuicoes').insert({aluno_id:id,programa_id:pid,inicio:ini,ativo:true})
+  if(r.error){alert('Erro: '+r.error.message);return}
+  _atrAberto=null
+  await carregarAlunosTaf()
 }
 async function acessoTaf(id,liberar){
   const a=_alunos.find(function(x){return x.id===id})
