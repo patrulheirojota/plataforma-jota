@@ -37,17 +37,21 @@ function intercalar(temas){
 }
 
 // Quanto tempo cada sessao ocupa, conforme o nivel de encaixe.
-// nivel 0 = tudo no tempo cheio. Quanto maior o nivel, mais coisa entra com meio tempo.
+// nivel 0 = tudo no tempo cheio. Ordem de corte (a TEORIA e a ultima a encurtar):
+//   1 revisao · 2 + questoes de prioridade baixa · 3 + todas as questoes
+//   4 + teoria de prioridade baixa · 5 + teoria de prioridade media · 6 tudo
 // fator: quanto do tempo fica na sessao encurtada (0.75 = 45 de 60 min; 0.5 = 30 de 60 min). Nunca menos de 15 min.
+const NIVEL_MAX = 6
 function minutosDaSessao(tipo, prioridade, tempo, nivel, fator){
   const meio = Math.min(tempo, Math.max(15, Math.round((tempo*(fator||0.5))/5)*5))
   if (nivel <= 0) return tempo
   const p = prioridade || 'media'
-  if (nivel >= 1 && tipo === 'revisao') return meio
-  if (nivel >= 2 && p === 'baixa') return meio
-  if (nivel >= 3 && p === 'media' && tipo === 'questoes') return meio
-  if (nivel >= 4 && !(p === 'alta' && tipo === 'teoria')) return meio
-  if (nivel >= 5) return meio
+  if (tipo === 'revisao') return meio
+  if (tipo === 'questoes') return (nivel >= 3 || (nivel >= 2 && p === 'baixa')) ? meio : tempo
+  // teoria
+  if (nivel >= 6) return meio
+  if (nivel >= 5 && p !== 'alta') return meio
+  if (nivel >= 4 && p === 'baixa') return meio
   return tempo
 }
 
@@ -202,7 +206,7 @@ function montarPlano(temas, cfg){
            ateData: ateData, fator: fator, datas: datas.map(ymd) }
 }
 
-// Escolhe o plano com o MENOR encaixe possivel:
+// Escolhe o plano com o MENOR encaixe possivel (preservando a teoria: corta revisao, depois questoes, e a teoria por ultimo):
 // 1) tenta tudo no tempo cheio; 2) se faltar espaco, sobe o nivel de encaixe so ate todos os temas caberem;
 // 3) encurta so o comeco do cronograma (o minimo de dias necessario) — depois dessa data as sessoes
 //    voltam ao tempo cheio; 4) limita o numero de sessoes por dia (sessoes por dia + metade), se der.
@@ -215,15 +219,18 @@ function melhorPlano(temas, base, encaixe){
   if (!semEncaixe.naoAlocados || encaixe === false) return semEncaixe
     const nota = function(pl){
     // sessoes alem do limite do dia, minutos cortados e revisoes que ficaram de fora
+    // minutos cortados com peso: cortar TEORIA custa 4x, QUESTOES 2x, REVISAO 1x
+    // (entre dois planos que cabem, vence o que preserva a teoria)
+    const PESO = { teoria:4, questoes:2, revisao:1 }
     let corte = 0, exc = 0
-    pl.calendario.forEach(function(d){ const sd = Math.max(1, Math.round(d.orc / tempo)); exc += Math.max(0, d.sessoes.length - (sd + Math.ceil(sd/2))); d.sessoes.forEach(function(x){ corte += Math.max(0, tempo - x.min) }) })
+    pl.calendario.forEach(function(d){ const sd = Math.max(1, Math.round(d.orc / tempo)); exc += Math.max(0, d.sessoes.length - (sd + Math.ceil(sd/2))); d.sessoes.forEach(function(x){ corte += Math.max(0, tempo - x.min) * (PESO[x.tipo] || 1) }) })
     return exc * 250 + corte + pl.pendentes * 600
   }
   let melhor = semEncaixe, melhorNota = Infinity
   const fatores = [0.75, 0.5], caps = [true, false]
   for (let c=0;c<caps.length;c++){
     for (let fi=0;fi<fatores.length;fi++){
-      for (let n=1;n<=5;n++){
+      for (let n=1;n<=NIVEL_MAX;n++){
         const todo = tentar(n, fatores[fi], null, caps[c])
         if (todo.naoAlocados > 0) { if (melhorNota === Infinity && todo.naoAlocados < melhor.naoAlocados) melhor = todo; continue }
         // menor janela de encaixe (em dias de estudo) que ainda cabe tudo; depois dela, tempo cheio
@@ -236,7 +243,7 @@ function melhorPlano(temas, base, encaixe){
         }
         const nt = nota(ok)
         if (nt < melhorNota) { melhor = ok; melhorNota = nt }
-        break   // niveis maiores com o mesmo fator so encurtam mais
+        break   // niveis maiores com o mesmo fator so encurtam mais (e cortam teoria)
       }
     }
   }

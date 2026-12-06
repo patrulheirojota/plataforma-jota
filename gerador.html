@@ -166,7 +166,7 @@
         <input type="checkbox" id="g-encaixe" checked style="width:18px;height:18px;accent-color:var(--ouro)">
         Encaixe automatico quando o prazo for curto
       </label>
-      <p style="color:var(--tx4);font-size:11px;margin-top:4px">Se o tempo ate a prova nao for suficiente, o gerador NAO deixa temas de fora: ele encurta as sessoes de revisao e as dos temas de prioridade baixa (metade do tempo, minimo 15 min) ate tudo caber.</p>
+      <p style="color:var(--tx4);font-size:11px;margin-top:4px">Se o tempo ate a prova nao for suficiente, o gerador NAO deixa temas de fora: ele encurta primeiro as revisoes, depois as questoes e, so em ultimo caso, a teoria (comecando pela prioridade baixa), ate tudo caber. A teoria e sempre a mais preservada.</p>
       <p style="color:var(--tx4);font-size:11px;margin-top:4px">Use junto com "Teoria" desmarcada para replanejar so o que falta.</p>
     </div>
 
@@ -458,7 +458,7 @@ function atualizarCapacidade(){
   let cor, texto
   if (nTemas === 0) { box.innerHTML = ''; return }
   if (sobra <= 0) { cor = 'var(--ok)'; texto = 'Todos os '+nTemas+' temas cabem no periodo, com folga de '+(cabe-nTemas)+' tema(s).' }
-  else if (encaixe) { cor = 'var(--alerta)'; texto = 'No tempo cheio faltariam vagas para '+sobra+' tema(s). Com o encaixe automatico ligado, o gerador reduz o tempo das revisoes e dos temas de baixa prioridade para tentar encaixar todos. Gere a previa para ver o resultado.' }
+  else if (encaixe) { cor = 'var(--alerta)'; texto = 'No tempo cheio faltariam vagas para '+sobra+' tema(s). Com o encaixe automatico ligado, o gerador reduz primeiro o tempo das revisoes, depois o das questoes, e a teoria so em ultimo caso. Gere a previa para ver o resultado.' }
   else { cor = 'var(--erro)'; texto = 'Faltam vagas para '+sobra+' tema(s). Ligue o encaixe automatico, aumente as sessoes por dia, adicione dias da semana ou desmarque temas.' }
 
   box.innerHTML =
@@ -745,7 +745,7 @@ function renderPreview(plano){
       + '<strong>🎓 Plano sem teoria.</strong> Cada tema entra direto com resolucao de questoes'+(modosAtivos().indexOf('revisao')>=0?' e depois revisao':'')+'.</div>'
   }
   if (plano.nivel > 0 && plano.encurtadas > 0) {
-    const nomes = ['','as revisoes','as revisoes e os temas de prioridade baixa','as revisoes, a prioridade baixa e as questoes de prioridade media','quase todas as sessoes (a teoria de prioridade alta segue no tempo cheio)','todas as sessoes']
+    const nomes = ['','as revisoes (a teoria e as questoes seguem no tempo cheio)','as revisoes e as questoes de prioridade baixa (a teoria segue no tempo cheio)','as revisoes e as questoes (a teoria segue no tempo cheio)','as revisoes, as questoes e a teoria de prioridade baixa','as revisoes, as questoes e a teoria de prioridade baixa e media (a teoria de prioridade alta segue no tempo cheio)','todas as sessoes']
     const tempoG = parseInt(document.getElementById('g-tempo').value)||60
     const curto = Math.min(tempoG, Math.max(15, Math.round((tempoG*(plano.fator||0.5))/5)*5))
     let maxS = 0; plano.calendario.forEach(function(d){ maxS = Math.max(maxS, d.sessoes.length) })
