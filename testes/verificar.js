@@ -257,6 +257,33 @@ if (LP) {
     ok(r.c === 200 && chamou, 'kiwify: aceita assinatura correta')
     delete process.env.KIWIFY_TOKEN
   }
+  // 7) Treino TAF: formato dos arquivos da Central de Treinos e anamnese
+  {
+    const F = require(path.join(RAIZ, 'treino-formato.js'))
+    const bib = { formato: 'j365-treino', versao: 1, tipo: 'biblioteca', exercicios: [{ codigo: 'barra-fixa-pronada', nome: 'Barra', categoria: 'taf-barra', local: ['rua'], registro: 'reps', teste_taf: 'barra' }] }
+    ok(F.validar(bib).erros.length === 0, 'treino: biblioteca valida e aceita')
+    ok(F.validar(Object.assign({}, bib, { exercicios: [{ codigo: 'Barra Fixa', nome: 'x', registro: 'reps' }] })).erros.length > 0, 'treino: recusa codigo com maiuscula/espaco')
+    const ind = { formato: 'j365-treino', versao: 1, tipo: 'indices', concurso: 'PMAL', fonte: 'x', testes: [{ teste: 'barra', sexo: 'M', unidade: 'reps', minimo: 3 }] }
+    ok(F.validar(ind).erros.length === 0, 'treino: indices validos e aceitos')
+    ok(F.validar(Object.assign({}, ind, { testes: [{ teste: 'barra', sexo: 'X', unidade: 'reps', minimo: '3' }] })).erros.length === 2, 'treino: recusa sexo e minimo invalidos nos indices')
+    const prog = () => ({ formato: 'j365-treino', versao: 1, tipo: 'programa', codigo: 'p-teste', titulo: 'T', semanas_total: 1, dias_por_semana: 2, exercicios: [],
+      semanas: [{ semana: 1, sessoes: [{ dia: 1, titulo: 'A', tipo: 'academia', blocos: [{ nome: 'P', itens: [{ ex: 'barra-fixa-pronada', series: 3, reps: '8', registro: 'reps' }] }] }] }] })
+    ok(F.validar(prog(), { 'barra-fixa-pronada': {} }).erros.length === 0, 'treino: programa valido e aceito')
+    ok(F.validar(prog(), {}).erros.some(e => /nao estao na biblioteca/.test(e)), 'treino: acusa exercicio fora da biblioteca')
+    const p2 = prog(); p2.semanas_total = 4
+    ok(F.validar(p2, { 'barra-fixa-pronada': {} }).erros.some(e => /Escreva todas as semanas/.test(e)), 'treino: acusa semanas faltando')
+    const p3 = prog(); p3.semanas[0].sessoes[0].blocos[0].itens[0].series_detalhe = [{}, {}]
+    ok(F.validar(p3, { 'barra-fixa-pronada': {} }).erros.some(e => /series_detalhe/.test(e)), 'treino: series_detalhe precisa ter o numero de series')
+    const p4 = prog(); delete p4.semanas[0].sessoes[0].blocos[0].itens[0].series
+    ok(F.validar(p4, { 'barra-fixa-pronada': {} }).erros.some(e => /"series"/.test(e)), 'treino: exige o numero de series (registro por serie)')
+    ok(!!F.lerTexto('```json\n' + JSON.stringify(bib) + '\n```').obj, 'treino: aceita o JSON colado com ```json')
+    ok(!!F.lerTexto('{ "a": 1, }').erro, 'treino: avisa JSON quebrado')
+    const r = { sexo: 'Masculino', parq3: 'Sim', lesoes: ['Joelho'], m_barra: '5', m_corrida12: '2200' }
+    ok(F.alertas(r).length === 2, 'anamnese: aponta PAR-Q com SIM e lesao')
+    ok(F.marcasIniciais(r).length === 2, 'anamnese: marcas de base viram a 1a avaliacao')
+    ok(F.faltando({}).length > 20 && F.faltando({}).some(x => x.k === 'c_lgpd'), 'anamnese: exige as obrigatorias, inclusive o consentimento')
+    ok(/PONTOS DE ATENCAO/.test(F.anamneseTexto(r, { nome: 'Teste' })), 'anamnese: texto para a Central de Treinos traz os pontos de atencao')
+  }
   console.log('\n' + (falhas ? '❌ ' + falhas + ' problema(s) encontrado(s)' : '✅ Tudo certo') + ' · ' + oks + ' verificacoes ok')
   process.exit(falhas ? 1 : 0)
 })()
