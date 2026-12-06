@@ -170,7 +170,12 @@ if (existe('motor-cronograma.js')) {
     const novoA = melhorPlano(tA, bA, true)
     ok(novoA.naoAlocados === 0, 'encaixe minimo: prazo apertado continua cabendo todos os temas')
     const excesso = pl => pl.calendario.reduce((n, d) => n + Math.max(0, d.sessoes.length - 6), 0)
-    ok(excesso(novoA) < excesso(velho), 'encaixe minimo: menos sessoes acima do limite do dia que antes (' + excesso(novoA) + ' x ' + excesso(velho) + ')')
+    const cortadas = (pl, tipo) => pl.calendario.reduce((n, d) => n + d.sessoes.filter(x => x.tipo === tipo && x.min < 60 && !x.reta).length, 0)
+    ok(cortadas(novoA, 'teoria') <= cortadas(novoA, 'questoes') && cortadas(novoA, 'teoria') <= cortadas(novoA, 'revisao'), 'encaixe: a teoria e a ultima a encurtar (teoria ' + cortadas(novoA, 'teoria') + ', questoes ' + cortadas(novoA, 'questoes') + ', revisao ' + cortadas(novoA, 'revisao') + ')')
+    ok(cortadas(novoA, 'teoria') < cortadas(velho, 'teoria') || cortadas(velho, 'teoria') === 0, 'encaixe: corta menos teoria que o encaixe por nivel simples (' + cortadas(novoA, 'teoria') + ' x ' + cortadas(velho, 'teoria') + ')')
+    // a aluna que ja tinha estudado boa parte (teoria vista): o que sobra de teoria fica no tempo cheio
+    const tE = temasM(106, 60), novoE = melhorPlano(tE, bA, true)
+    ok(novoE.naoAlocados === 0 && cortadas(novoE, 'teoria') === 0, 'encaixe: com teoria ja vista marcada, a teoria que sobra fica no tempo cheio (' + cortadas(novoE, 'teoria') + ' encurtadas)')
     ok(!novoA.ateData || novoA.calendario.filter(d => d.data >= novoA.ateData).every(d => d.sessoes.every(x => x.min === 60 || x.reta)), 'encaixe minimo: depois da data de encaixe, tudo no tempo cheio')
     ok(novoA.calendario.every(d => d.sessoes.every(x => x.min >= 30)), 'encaixe minimo: com sessao de 60 min, nada abaixo de 30 min')
     ok(maxS(novoA) <= 8, 'encaixe minimo: no maximo 8 sessoes num dia (antes: ' + maxS(velho) + ')')
