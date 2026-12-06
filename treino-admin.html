@@ -93,6 +93,11 @@
     <div class="card">
       <h3 style="margin-top:0">Colar arquivo da Central de Treinos</h3>
       <p style="color:var(--tx3);font-size:12.5px;margin:0 0 6px">Cole aqui o JSON gerado no chat da Central de Treinos (biblioteca, indices ou programa) e toque em <b>Conferir</b>. Nada e salvo antes de voce confirmar.</p>
+      <div class="caixa" style="background:var(--card2);border:1px dashed var(--ouro);display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <div style="flex:1;min-width:220px"><b>📂 Enviar os arquivos .json</b><div style="color:var(--tx3);font-size:12.5px;margin-top:2px">Selecione todos de uma vez (biblioteca, indices e programas). A plataforma confere e salva na ordem certa.</div></div>
+        <label style="cursor:pointer;display:inline-block;text-align:center;background:var(--ouro);color:#0e1110;font-weight:800;padding:11px 18px;font-size:14px;clip-path:var(--chanfro,none)">📂 Escolher arquivos<input type="file" accept=".json,application/json,text/plain" multiple style="display:none" onchange="lerArquivos(this)"></label>
+      </div>
+      <div style="color:var(--tx3);font-size:12px;margin:10px 0 4px">Ou cole o conteudo de um arquivo:</div>
       <textarea class="big" id="json" placeholder='{ "formato": "j365-treino", "versao": 1, "tipo": "programa", ... }'></textarea>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
         <button class="bt" onclick="conferir()">🔎 Conferir</button>
@@ -334,6 +339,8 @@ async function conferir(){
   if(v.tipo==='biblioteca'&&rs.exercicios!=null)h+='<div class="grade"><div class="num"><b>'+rs.exercicios+'</b><span>exercicios</span></div><div class="num"><b>'+rs.novos+'</b><span>novos</span></div><div class="num"><b>'+rs.atualizados+'</b><span>ja existem (serao atualizados)</span></div></div>'
   if(v.tipo==='indices'&&rs.testes!=null)h+='<div class="grade"><div class="num"><b>'+esc(rs.concurso)+'</b><span>'+esc(rs.cargo||'concurso')+'</span></div><div class="num"><b>'+rs.testes+'</b><span>linhas de indice</span></div></div>'
   if(v.tipo==='programa'&&rs.semanas!=null)h+='<div style="font-weight:800;margin-bottom:4px">'+esc(rs.titulo||'')+'</div><div class="grade"><div class="num"><b>'+rs.semanas+'</b><span>semanas</span></div><div class="num"><b>'+rs.sessoes+'</b><span>sessoes</span></div><div class="num"><b>'+rs.itens+'</b><span>exercicios prescritos</span></div><div class="num"><b>'+rs.series+'</b><span>series no total</span></div><div class="num"><b>'+rs.exercicios_novos+'</b><span>exercicios novos na biblioteca</span></div></div>'
+  const falta=v.erros.find(function(e){return /nao estao na biblioteca/.test(e)})
+  if(falta&&v.tipo==='programa'){const n=(falta.split(':')[1]||'').split(',').length;if(n>=5||!_bibLista.length)h+='<div class="caixa alerta"><b>Falta importar a biblioteca.</b> Este programa usa '+n+' exercicio(s) que ainda nao estao na plataforma (a biblioteca tem '+_bibLista.length+'). Importe antes o arquivo da biblioteca (ex.: <i>j365-biblioteca-v1.json</i>) ou envie todos os arquivos juntos pelo botao <b>Escolher arquivos</b>, que a plataforma salva na ordem certa.</div>'}
   if(v.erros.length)h+='<div class="caixa erro"><b>✕ '+v.erros.length+' erro(s) — corrija antes de salvar.</b> Copie a lista e cole na Central de Treinos pedindo a correcao.<ul>'+v.erros.slice(0,40).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+(v.erros.length>40?'<div>... e mais '+(v.erros.length-40)+'</div>':'')+'<button class="bt btn-acao btn-editar" style="margin-top:8px" onclick="copiar(\'Corrija estes erros e devolva o arquivo inteiro:\\n- \'+_ultErros.join(\'\\n- \'),this)">📋 Copiar erros</button></div>'
   window._ultErros=v.erros
   if(v.avisos.length)h+='<div class="caixa alerta"><b>Avisos ('+v.avisos.length+')</b> — nao impedem salvar, mas confira:<ul>'+v.avisos.slice(0,30).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'
@@ -347,48 +354,105 @@ async function conferir(){
   }
   res.innerHTML=h
 }
+// salva um arquivo ja conferido; devolve a mensagem de sucesso (ou lanca o erro)
+async function salvarUm(o,conc){
+  const exRow=function(x){return {codigo:x.codigo,nome:x.nome,categoria:x.categoria||null,grupo:x.grupo||null,local:Array.isArray(x.local)?x.local:[],registro:x.registro,teste_taf:x.teste_taf||null,video_url:x.video_url&&/^https?:\/\//i.test(x.video_url)?x.video_url:null,dicas:x.dicas||null,ativo:true,atualizado_em:new Date().toISOString()}}
+  if(o.tipo==='biblioteca'){
+    // video ja cadastrado na plataforma nao e apagado por um arquivo sem video
+    const rows=o.exercicios.map(function(x){const r=exRow(x);if(!r.video_url&&_bib[x.codigo]&&_bib[x.codigo].video_url)r.video_url=_bib[x.codigo].video_url;return r})
+    for(let i=0;i<rows.length;i+=200){const r=await _supabase.from('treino_exercicios').upsert(rows.slice(i,i+200),{onConflict:'codigo'});if(r.error)throw r.error}
+    await carregarBiblioteca()
+    return 'Biblioteca salva: '+rows.length+' exercicio(s).'
+  }
+  if(o.tipo==='indices'){
+    const ant=await _supabase.from('taf_indices').select('id,concurso,cargo,concurso_id').eq('ativo',true)
+    if(ant.error)throw ant.error
+    const ids=(ant.data||[]).filter(function(x){return String(x.concurso).toUpperCase()===String(o.concurso).toUpperCase()&&String(x.cargo||'')===String(o.cargo||'')}).map(function(x){return x.id})
+    if(ids.length){const u=await _supabase.from('taf_indices').update({ativo:false}).in('id',ids);if(u.error)throw u.error}
+    const rows=o.testes.map(function(t,i){return {concurso:o.concurso,concurso_id:conc||null,cargo:o.cargo||null,edital:o.edital||null,banca:o.banca||null,fonte:o.fonte||null,observacoes:o.observacoes||null,
+      teste:t.teste,nome:t.nome||null,sexo:t.sexo,idade_min:t.idade_min==null?null:t.idade_min,idade_max:t.idade_max==null?null:t.idade_max,unidade:t.unidade,minimo:t.minimo==null?null:t.minimo,
+      tempo_limite_s:t.tempo_limite_s==null?null:t.tempo_limite_s,tentativas:t.tentativas==null?null:t.tentativas,carater:t.carater||null,faixas:Array.isArray(t.faixas)?t.faixas:[],regras:t.regras||null,ordem:i,ativo:true}})
+    const r=await _supabase.from('taf_indices').insert(rows)
+    if(r.error)throw r.error
+    return 'Indices de '+esc(o.concurso)+' salvos ('+rows.length+' linha(s))'+(conc?' e vinculados a '+esc(nomeConc(conc)):' — sem vinculo com concurso da plataforma')+'.'+(ids.length?' A versao anterior foi arquivada (nao apagada).':'')
+  }
+  if(o.tipo==='programa'){
+    const novos=(o.exercicios||[]).filter(function(x){return !_bib[x.codigo]}).map(exRow)
+    if(novos.length){const r=await _supabase.from('treino_exercicios').upsert(novos,{onConflict:'codigo'});if(r.error)throw r.error}
+    const ant=await _supabase.from('treino_programas').select('id,versao').eq('codigo',o.codigo)
+    if(ant.error)throw ant.error
+    const ver=(ant.data||[]).reduce(function(m,x){return Math.max(m,x.versao||0)},0)+1
+    if((ant.data||[]).length){const u=await _supabase.from('treino_programas').update({ativo:false}).eq('codigo',o.codigo);if(u.error)throw u.error}
+    const r=await _supabase.from('treino_programas').insert({codigo:o.codigo,versao:ver,titulo:o.titulo,concurso:o.concurso||null,concurso_id:conc||null,nivel:o.nivel||null,sexo:o.sexo||null,semanas_total:o.semanas_total,dias_por_semana:o.dias_por_semana,objetivo:o.objetivo||null,conteudo:o,ativo:true})
+    if(r.error)throw r.error
+    await carregarBiblioteca()
+    return 'Programa "'+esc(o.titulo)+'" salvo (versao '+ver+').'+(novos.length?' '+novos.length+' exercicio(s) novo(s) entraram na biblioteca.':'')+(ver>1?' Alunos que ja estao na versao anterior continuam nela ate voce trocar.':'')
+  }
+}
 async function salvarArquivo(){
   if(!_arquivo)return
-  const o=_arquivo,bt=document.getElementById('bt-salvar')
+  const bt=document.getElementById('bt-salvar'),sel=document.getElementById('conc-imp')
   bt.disabled=true;bt.innerHTML='Salvando...'
-  const fim=function(t,c){document.getElementById('res').innerHTML='<div class="caixa '+(c||'ok')+'">'+t+'</div>';_arquivo=null}
-  const exRow=function(x){return {codigo:x.codigo,nome:x.nome,categoria:x.categoria||null,grupo:x.grupo||null,local:Array.isArray(x.local)?x.local:[],registro:x.registro,teste_taf:x.teste_taf||null,video_url:x.video_url&&/^https?:\/\//i.test(x.video_url)?x.video_url:null,dicas:x.dicas||null,ativo:true,atualizado_em:new Date().toISOString()}}
   try{
-    if(o.tipo==='biblioteca'){
-      // video ja cadastrado na plataforma nao e apagado por um arquivo sem video
-      const rows=o.exercicios.map(function(x){const r=exRow(x);if(!r.video_url&&_bib[x.codigo]&&_bib[x.codigo].video_url)r.video_url=_bib[x.codigo].video_url;return r})
-      const r=await _supabase.from('treino_exercicios').upsert(rows,{onConflict:'codigo'})
-      if(r.error)throw r.error
-      fim('✅ Biblioteca salva: '+rows.length+' exercicio(s).')
-      await carregarBiblioteca()
-    }
-    if(o.tipo==='indices'){
-      const conc=document.getElementById('conc-imp').value||null
-      const ant=await _supabase.from('taf_indices').select('id,concurso,cargo,concurso_id').eq('ativo',true)
-      if(ant.error)throw ant.error
-      const ids=(ant.data||[]).filter(function(x){return String(x.concurso).toUpperCase()===String(o.concurso).toUpperCase()&&String(x.cargo||'')===String(o.cargo||'')}).map(function(x){return x.id})
-      if(ids.length){const u=await _supabase.from('taf_indices').update({ativo:false}).in('id',ids);if(u.error)throw u.error}
-      const rows=o.testes.map(function(t,i){return {concurso:o.concurso,concurso_id:conc,cargo:o.cargo||null,edital:o.edital||null,banca:o.banca||null,fonte:o.fonte||null,observacoes:o.observacoes||null,
-        teste:t.teste,nome:t.nome||null,sexo:t.sexo,idade_min:t.idade_min==null?null:t.idade_min,idade_max:t.idade_max==null?null:t.idade_max,unidade:t.unidade,minimo:t.minimo==null?null:t.minimo,
-        tempo_limite_s:t.tempo_limite_s==null?null:t.tempo_limite_s,tentativas:t.tentativas==null?null:t.tentativas,carater:t.carater||null,faixas:Array.isArray(t.faixas)?t.faixas:[],regras:t.regras||null,ordem:i,ativo:true}})
-      const r=await _supabase.from('taf_indices').insert(rows)
-      if(r.error)throw r.error
-      fim('✅ Indices de '+esc(o.concurso)+' salvos ('+rows.length+' linha(s)).'+(ids.length?' A versao anterior foi arquivada (nao apagada).':''))
-    }
-    if(o.tipo==='programa'){
-      const conc=document.getElementById('conc-imp').value||null
-      const novos=(o.exercicios||[]).filter(function(x){return !_bib[x.codigo]}).map(exRow)
-      if(novos.length){const r=await _supabase.from('treino_exercicios').upsert(novos,{onConflict:'codigo'});if(r.error)throw r.error}
-      const ant=await _supabase.from('treino_programas').select('id,versao').eq('codigo',o.codigo)
-      if(ant.error)throw ant.error
-      const ver=(ant.data||[]).reduce(function(m,x){return Math.max(m,x.versao||0)},0)+1
-      if((ant.data||[]).length){const u=await _supabase.from('treino_programas').update({ativo:false}).eq('codigo',o.codigo);if(u.error)throw u.error}
-      const r=await _supabase.from('treino_programas').insert({codigo:o.codigo,versao:ver,titulo:o.titulo,concurso:o.concurso||null,concurso_id:conc,nivel:o.nivel||null,sexo:o.sexo||null,semanas_total:o.semanas_total,dias_por_semana:o.dias_por_semana,objetivo:o.objetivo||null,conteudo:o,ativo:true})
-      if(r.error)throw r.error
-      fim('✅ Programa "'+esc(o.titulo)+'" salvo (versao '+ver+').'+(novos.length?' '+novos.length+' exercicio(s) novo(s) entraram na biblioteca.':'')+(ver>1?' Alunos que ja estao na versao anterior continuam nela ate voce trocar.':''))
-      await carregarBiblioteca()
-    }
+    const m=await salvarUm(_arquivo,sel?sel.value:null)
+    document.getElementById('res').innerHTML='<div class="caixa ok">✅ '+m+'</div>';_arquivo=null
   }catch(e){bt.disabled=false;bt.innerHTML='💾 Salvar na plataforma';alert('Erro ao salvar: '+(e.message||e)+(semTabela(e)?'\n\nRode o arquivo atualizacao-treino-taf.sql no Supabase.':''))}
+}
+
+// ------- varios arquivos .json de uma vez: a plataforma poe na ordem certa -------
+let _lote=[]
+const ORDEM={biblioteca:1,indices:2,programa:3}
+async function lerArquivos(inp){
+  const fs=[].slice.call(inp.files||[]);inp.value=''
+  if(!fs.length)return
+  const res=document.getElementById('res')
+  res.innerHTML='<p style="color:var(--tx3);font-size:13px">Lendo '+fs.length+' arquivo(s)...</p>'
+  await carregarBiblioteca()
+  const lidos=await Promise.all(fs.map(function(f){return f.text().then(function(t){return {nome:f.name,l:F.lerTexto(t)}})}))
+  lidos.sort(function(a,b){return ((a.l.obj&&ORDEM[a.l.obj.tipo])||9)-((b.l.obj&&ORDEM[b.l.obj.tipo])||9)||a.nome.localeCompare(b.nome)})
+  // a biblioteca do proprio lote conta como existente para os programas do lote
+  const bib=Object.assign({},_bib)
+  lidos.forEach(function(x){if(x.l.obj&&x.l.obj.tipo==='biblioteca'&&Array.isArray(x.l.obj.exercicios))x.l.obj.exercicios.forEach(function(e){if(e&&e.codigo)bib[e.codigo]=e})})
+  _lote=lidos.map(function(x){
+    if(x.l.erro)return {nome:x.nome,erros:[x.l.erro],avisos:[],obj:null}
+    const v=F.validar(x.l.obj,x.l.obj&&x.l.obj.tipo==='biblioteca'?_bib:bib)
+    return {nome:x.nome,obj:x.l.obj,tipo:v.tipo,erros:v.erros,avisos:v.avisos,resumo:v.resumo,conc:x.l.obj.concurso?acharConcurso(x.l.obj.concurso):null}
+  })
+  desenharLote()
+}
+function resumoTxt(x){
+  const r=x.resumo||{}
+  if(x.tipo==='biblioteca')return r.exercicios+' exercicios ('+r.novos+' novos, '+r.atualizados+' ja existentes)'
+  if(x.tipo==='indices')return esc(r.concurso)+(r.cargo?' — '+esc(r.cargo):'')+' · '+r.testes+' linhas de indice'
+  if(x.tipo==='programa')return esc(r.titulo||'')+' · '+r.semanas+' semanas · '+r.sessoes+' sessoes · '+r.series+' series'
+  return ''
+}
+function desenharLote(){
+  const res=document.getElementById('res')
+  const ok=_lote.filter(function(x){return !x.erros.length}).length
+  const nomes={biblioteca:'📚 Biblioteca',indices:'🎯 Indices',programa:'📋 Programa'}
+  let h='<h3 style="margin:14px 0 4px">'+_lote.length+' arquivo(s) — na ordem em que serao salvos</h3><div style="color:var(--tx3);font-size:12.5px;margin-bottom:8px">A biblioteca vai primeiro, depois os indices e por ultimo os programas.</div>'
+  _lote.forEach(function(x,i){
+    h+='<div class="lin" style="display:block;border-color:'+(x.erros.length?'var(--erro)':'var(--bd)')+'"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="tag '+(x.erros.length?'erro':'ok')+'">'+(x.erros.length?'✕ com erro':x.salvo?'✅ salvo':'✓ conferido')+'</span><b>'+(nomes[x.tipo]||'Arquivo')+'</b><span style="color:var(--tx3);font-size:12px">'+esc(x.nome)+'</span></div>'
+      +'<div class="sub" style="margin-top:4px">'+resumoTxt(x)+'</div>'
+    if(x.erros.length)h+='<div class="caixa erro" style="margin-bottom:0"><ul style="margin-top:0">'+x.erros.slice(0,12).map(function(e){return '<li>'+esc(e)+'</li>'}).join('')+'</ul>'+(x.erros.length>12?'... e mais '+(x.erros.length-12):'')+'</div>'
+    if(x.avisos.length)h+='<div style="color:#e8b04b;font-size:12px;margin-top:4px">'+x.avisos.length+' aviso(s): '+esc(x.avisos.slice(0,3).join(' · '))+(x.avisos.length>3?' ...':'')+'</div>'
+    if(!x.erros.length&&(x.tipo==='indices'||x.tipo==='programa'))h+='<label class="ml">Vincular ao concurso da plataforma</label><select style="max-width:420px" onchange="_lote['+i+'].conc=this.value||null"><option value="">— Nenhum —</option>'+_concursos.map(function(c){return '<option value="'+esc(c.id)+'"'+(String(c.id)===String(x.conc)?' selected':'')+'>'+esc(c.nome)+'</option>'}).join('')+'</select>'
+    if(x.msg)h+='<div class="caixa '+(x.falhou?'erro':'ok')+'" style="margin-bottom:0">'+x.msg+'</div>'
+    h+='</div>'
+  })
+  const pend=_lote.filter(function(x){return !x.erros.length&&!x.salvo}).length
+  if(pend)h+='<button class="bt" id="bt-lote" onclick="salvarLote()">💾 Salvar '+(pend===_lote.length?'todos os ':'')+pend+' arquivo(s) sem erro</button>'+(ok<_lote.length?' <span style="color:var(--tx3);font-size:12px">Os arquivos com erro ficam de fora; corrija na Central de Treinos e envie de novo.</span>':'')
+  res.innerHTML=h
+}
+async function salvarLote(){
+  const bt=document.getElementById('bt-lote');if(bt){bt.disabled=true;bt.innerHTML='Salvando...'}
+  for(const x of _lote){
+    if(x.erros.length||x.salvo)continue
+    try{x.msg='✅ '+await salvarUm(x.obj,x.conc);x.salvo=true}
+    catch(e){x.msg='Erro ao salvar: '+esc(e.message||e);x.falhou=true;break}
+  }
+  desenharLote()
 }
 
 /* ---------------------------- PROGRAMAS ---------------------------- */

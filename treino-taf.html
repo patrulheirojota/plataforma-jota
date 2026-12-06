@@ -118,6 +118,28 @@
   .an-mini{font-size:12.5px;color:var(--tx3);margin:-4px 0 14px;padding:0 4px}
   .an-mini a{color:var(--ouro)}
   .sel-g{width:100%;margin:6px 0 4px;padding:6px 8px;font-size:12.5px}
+  .cmp{font-size:12.5px;margin-top:6px;padding:7px 10px;border-radius:8px;background:var(--card);border:1px solid var(--bd2)}
+  .cmp.ok{border-color:var(--ok);color:var(--tx)}
+  .cmp.falta{border-color:#e8b04b}
+  .in-t{width:78px!important}
+  .ri-res{font-size:13.5px;margin:4px 0 10px}
+  .ri-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px}
+  .ri{background:var(--card2);border:1px solid var(--bd);border-left:3px solid var(--bd2);border-radius:10px;padding:10px 12px}
+  .ri.ok{border-left-color:var(--ok)}
+  .ri.falta{border-left-color:#e8b04b}
+  .ri-t{display:flex;flex-direction:column;gap:1px;font-size:13px}
+  .ri-t span{font-size:11.5px;color:var(--tx3)}
+  .ri-v{font-size:21px;font-weight:800;color:var(--ouro);margin-top:6px}
+  .ri-v small{font-size:11px;color:var(--tx3);font-weight:600}
+  .ri-bar{height:6px;background:var(--card);border-radius:4px;margin:6px 0 4px;overflow:hidden}
+  .ri-bar i{display:block;height:100%;background:var(--ouro)}
+  .ri.ok .ri-bar i{background:var(--ok)}
+  .ri-s{font-size:12.5px;font-weight:600}
+  .ri-h{font-size:11px;color:var(--tx3);margin-top:3px}
+  .mini{width:100%;height:auto;display:block;margin-top:6px}
+  .lanc{margin-top:12px;padding:10px 12px;border:1px dashed var(--ouro);border-radius:10px;font-size:13px}
+  .lanc-f{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .lanc-f select,.lanc-f input{width:auto;flex:1;min-width:130px;margin:0;padding:8px 10px;font-size:13px}
   .mentor{background:linear-gradient(90deg,#3a2c08,#1d1a10);border:1px solid var(--ouro);border-radius:12px;padding:10px 14px;margin-bottom:14px;color:#f3e2a8;font-size:13px;line-height:1.5}
   @media(max-width:520px){.carga{margin-left:0;width:100%}.carga input{flex:1}}
 </style>
@@ -242,6 +264,125 @@ function graficos(){
 const F=window.TreinoFormato
 let _resp={},_anamRow=null,_temTaf=false,_conc=null,_verForm=false
 function ehNenhum(v){return /^(Nenhuma|Nada|Nada no momento)$/.test(v)}
+// ---------------- FASE 3: simulado de TAF como reavaliacao, rumo ao indice ----------------
+let _ind=null,_aval=[]
+function sexoAluno(){
+  if(_resp&&_resp.sexo==='Masculino')return 'M'
+  if(_resp&&_resp.sexo==='Feminino')return 'F'
+  if(_prog&&(_prog.sexo==='M'||_prog.sexo==='F'))return _prog.sexo
+  return ''
+}
+async function buscarIndices(){
+  if(_ind)return _ind
+  _ind=[]
+  if(!_conc)return _ind
+  try{const r=await _supabase.from('taf_indices').select('*').eq('concurso_id',_conc).eq('ativo',true).order('ordem');if(!r.error)_ind=r.data||[]}catch(e){}
+  return _ind
+}
+// tempo em segundos: quanto MENOR, melhor (corrida, natacao, shuttle). Isometria na barra: quanto MAIOR, melhor.
+function menorMelhor(t){return t.unidade==='s'&&t.teste!=='barra'}
+function indiceDe(teste,unidade){
+  const sx=sexoAluno()
+  const l=(_ind||[]).filter(function(t){return t.teste===teste&&t.unidade===unidade&&(t.sexo==='todos'||!sx||t.sexo===sx)})
+  return l[0]||null
+}
+function fmtVal(v,un){
+  if(v==null||v==='')return ''
+  v=Number(v)
+  if(un==='s'&&v>=60){const m=Math.floor(v/60),s=Math.round(v-m*60);return m+':'+('0'+s).slice(-2)+(m>=60?'':' min')}
+  const n=String(Math.round(v*100)/100).replace('.',',')
+  return n+' '+({reps:'rep.',s:'s',m:'m',min:'min',km:'km',kg:'kg'}[un]||un||'')
+}
+function lerTempo(txt){
+  const t=String(txt||'').trim().replace(',','.')
+  if(!t)return null
+  const p=t.split(':')
+  if(p.length===2)return (Number(p[0])||0)*60+(Number(p[1])||0)
+  if(p.length===3)return (Number(p[0])||0)*3600+(Number(p[1])||0)*60+(Number(p[2])||0)
+  const n=Number(t);return isFinite(n)?n:null
+}
+function situacao(v,t){
+  if(v==null||!t||t.minimo==null)return null
+  const m=Number(t.minimo),mm=menorMelhor(t)
+  const ok=mm?v<=m:v>=m
+  const dif=Math.abs(v-m)
+  const pct=mm?(v>0?Math.min(100,m/v*100):0):(m>0?Math.min(100,v/m*100):100)
+  return {ok:ok,dif:dif,pct:Math.round(pct),txt:ok?'✅ dentro do indice'+(dif?' (sobra '+fmtVal(dif,t.unidade)+')':''):'faltam '+fmtVal(dif,t.unidade)}
+}
+// marcas do aluno em cada teste: teste de base (anamnese), avaliacoes do mentor e os simulados do programa
+function marcasDe(t){
+  const out=[]
+  ;(_aval||[]).forEach(function(a){if(a.teste===t.teste&&a.unidade===t.unidade&&a.resultado!=null)out.push({data:a.data,v:Number(a.resultado),src:a.origem==='anamnese'?'Base':a.origem==='simulado'?'Simulado':'Avaliacao'})})
+  if(_prog&&_at){
+    ;(_prog.semanas||[]).forEach(function(sem,si){(sem.sessoes||[]).forEach(function(se){
+      if(se.tipo!=='simulado-taf')return
+      itensSessao(se).forEach(function(x){
+        const ex=_bibT[x.it.ex]||{}
+        if(ex.teste_taf!==t.teste||x.it.registro!==t.unidade)return
+        let best=null,data=null
+        for(let s=1;s<=(x.it.series||1);s++){const r=_regs[rk(si+1,se.dia,x.key,s)];if(!r||!r.feita)continue;const v=x.it.registro==='reps'?r.reps:r.valor;if(v==null)continue;if(best==null||(menorMelhor(t)?v<best:v>best)){best=Number(v);data=r.data}}
+        if(best!=null)out.push({data:data,v:best,src:'Simulado S'+(si+1)})
+      })
+    })})
+  }
+  out.sort(function(a,b){return String(a.data).localeCompare(String(b.data))})
+  return out
+}
+function mini(ms,t){
+  if(ms.length<2)return ''
+  const W=220,H=56,p=6,vs=ms.map(function(m){return m.v}).concat(t.minimo!=null?[Number(t.minimo)]:[])
+  let mx=Math.max.apply(null,vs),mn=Math.min.apply(null,vs);if(mx===mn){mx+=1;mn-=1}
+  const X=function(i){return p+i*(W-2*p)/(ms.length-1)},Y=function(v){return H-p-(v-mn)/(mx-mn)*(H-2*p)}
+  let g='<svg viewBox="0 0 '+W+' '+H+'" class="mini">'
+  if(t.minimo!=null)g+='<line x1="0" x2="'+W+'" y1="'+Y(Number(t.minimo))+'" y2="'+Y(Number(t.minimo))+'" stroke="var(--ok)" stroke-dasharray="4 3"/>'
+  g+='<polyline fill="none" stroke="var(--ouro)" stroke-width="2" points="'+ms.map(function(m,i){return X(i)+','+Y(m.v)}).join(' ')+'"/>'
+  ms.forEach(function(m,i){g+='<circle cx="'+X(i)+'" cy="'+Y(m.v)+'" r="3" fill="var(--ouro)"/>'})
+  return g+'</svg>'
+}
+function renderIndices(){
+  const box=document.getElementById('area-indices')
+  let l=(_ind||[]).slice()
+  if(!l.length){box.innerHTML='';return}
+  const sx=sexoAluno()
+  if(sx)l=l.filter(function(t){return t.sexo==='todos'||t.sexo===sx})
+  const x=l[0]
+  const cab='<h3 style="margin:6px 0 2px">'+esc(x.concurso)+(x.cargo?' — '+esc(x.cargo):'')+'</h3><div style="color:var(--tx3);font-size:12px;margin-bottom:8px">'+esc([x.edital,x.fonte].filter(Boolean).join(' · '))+'</div>'
+  if(!_temTaf){
+    const un={reps:'repeticoes',s:'segundos',m:'metros',min:'minutos'}
+    box.innerHTML='<div class="card"><div class="demo-tag" style="color:var(--ouro)">🎯 Indices do seu edital</div>'+cab
+      +'<div class="ind-g">'+l.map(function(t){return '<div class="ind"><div class="ind-n">'+esc(t.nome||t.teste)+(sx?'':' <span style="color:var(--tx3);font-weight:400">('+esc(t.sexo==='todos'?'todos':t.sexo==='M'?'masc.':'fem.')+')</span>')+'</div><div class="ind-v">'+(t.minimo!=null?esc(fmtVal(t.minimo,t.unidade).replace(/ (rep\.|s|m|min)$/,''))+' <small>'+esc(t.unidade==='s'&&t.minimo>=60?'':un[t.unidade]||t.unidade||'')+'</small>':'por faixas de pontos')+'</div>'+(t.regras?'<div class="ind-r">'+esc(t.regras)+'</div>':'')+'</div>'}).join('')+'</div>'
+      +'<div style="color:var(--tx3);font-size:12.5px;margin-top:10px">Com o Treino TAF, o seu treino e montado para bater esses indices, com folga.</div></div>'
+    return
+  }
+  // aluno com TAF: rumo ao indice
+  let dentro=0,comMarca=0
+  const cards=l.map(function(t){
+    const ms=marcasDe(t),ult=ms.length?ms[ms.length-1]:null,st=ult?situacao(ult.v,t):null
+    if(ult)comMarca++
+    if(st&&st.ok)dentro++
+    return '<div class="ri'+(st?(st.ok?' ok':' falta'):'')+'"><div class="ri-t"><b>'+esc(t.nome||t.teste)+'</b><span>indice: '+(t.minimo!=null?esc(fmtVal(t.minimo,t.unidade))+(menorMelhor(t)?' (tempo maximo)':''):'por faixas')+'</span></div>'
+      +(ult?'<div class="ri-v">'+esc(fmtVal(ult.v,t.unidade))+' <small>'+esc(ult.src)+(ult.data?' · '+String(ult.data).slice(0,10).split('-').reverse().slice(0,2).join('/'):'')+'</small></div>'
+        +(st?'<div class="ri-bar"><i style="width:'+st.pct+'%"></i></div><div class="ri-s">'+st.txt+'</div>':'')
+        +mini(ms,t)+(ms.length>1?'<div class="ri-h">'+ms.map(function(m){return esc(m.src)+': '+esc(fmtVal(m.v,t.unidade))}).join(' · ')+'</div>':'')
+      :'<div class="ri-s" style="color:var(--tx3)">Sem marca ainda. Ela aparece quando voce registrar o simulado de TAF.</div>')+'</div>'
+  })
+  box.innerHTML='<div class="card"><div class="demo-tag" style="color:var(--ouro)">🎯 Rumo ao indice</div>'+cab
+    +(comMarca?'<div class="ri-res">Voce esta dentro do indice em <b>'+dentro+' de '+l.length+'</b> teste(s).'+(comMarca<l.length?' '+(l.length-comMarca)+' ainda sem marca.':'')+'</div>':'')
+    +'<div class="ri-g">'+cards.join('')+'</div>'
+    +(_mentor?'<div class="lanc"><b>➕ Lancar reavaliacao (presencial ou por video)</b><div class="lanc-f"><select id="av-t">'+l.map(function(t,i){return '<option value="'+i+'">'+esc(t.nome||t.teste)+' ('+esc(t.unidade==='s'?'tempo':t.unidade)+')</option>'}).join('')+'</select><input type="text" id="av-v" placeholder="resultado (tempo: m:ss)"><input type="date" id="av-d" value="'+hojeT()+'"><button class="bt-sec" onclick="lancarAval()">Salvar</button></div><div id="av-msg" style="font-size:12px;margin-top:4px"></div></div>':'')
+    +'<div style="color:var(--tx3);font-size:11.5px;margin-top:8px">A marca mais recente de cada teste vem do teste de base da anamnese, das reavaliacoes do mentor ou dos simulados de TAF do programa. A linha verde tracejada e o indice do edital.</div></div>'
+}
+async function lancarAval(){
+  let l=(_ind||[]).slice();const sx=sexoAluno();if(sx)l=l.filter(function(t){return t.sexo==='todos'||t.sexo===sx})
+  const t=l[+document.getElementById('av-t').value],txt=document.getElementById('av-v').value,d=document.getElementById('av-d').value
+  const v=t.unidade==='s'?lerTempo(txt):Number(String(txt).replace(',','.'))
+  const msg=document.getElementById('av-msg')
+  if(v==null||!isFinite(v)||v<0||!String(txt).trim()){msg.style.color='var(--erro)';msg.textContent='Informe o resultado.';return}
+  const r=await _supabase.from('taf_avaliacoes').insert({aluno_id:_alvo,data:d||hojeT(),teste:t.teste,resultado:v,unidade:t.unidade,origem:'mentor',obs:t.nome||null})
+  if(r.error){msg.style.color='var(--erro)';msg.textContent='Erro: '+r.error.message;return}
+  _aval.push({aluno_id:_alvo,data:d||hojeT(),teste:t.teste,resultado:v,unidade:t.unidade,origem:'mentor'})
+  renderIndices()
+}
 async function carregarArea(){
   const area=document.getElementById('area-taf')
   let ac=null
@@ -252,6 +393,8 @@ async function carregarArea(){
   const hj=new Date();hj.setMinutes(hj.getMinutes()-hj.getTimezoneOffset())
   _temTaf=!!(ac&&ac.ativo&&(!ac.ate||ac.ate>=hj.toISOString().slice(0,10)))
   try{const a=await _supabase.from('alunos').select('concurso_id').eq('id',_alvo).maybeSingle();_conc=a.data&&a.data.concurso_id}catch(e){}
+  await buscarIndices()
+  try{const av=await _supabase.from('taf_avaliacoes').select('*').eq('aluno_id',_alvo).order('data');if(!av.error)_aval=av.data||[]}catch(e){}
   if(_temTaf){
     document.getElementById('selo-topo').textContent='LIBERADO'
     document.getElementById('selo-topo').style.background='var(--ok)'
@@ -273,18 +416,8 @@ async function carregarArea(){
   carregarIndices()
 }
 async function carregarIndices(){
-  const box=document.getElementById('area-indices')
-  if(!_conc){box.innerHTML='';return}
-  let l=[]
-  try{const r=await _supabase.from('taf_indices').select('*').eq('concurso_id',_conc).eq('ativo',true).order('ordem');if(!r.error)l=r.data||[]}catch(e){}
-  if(!l.length){box.innerHTML='';return}
-  const sx=_resp.sexo==='Masculino'?'M':_resp.sexo==='Feminino'?'F':''
-  if(sx)l=l.filter(function(t){return t.sexo==='todos'||t.sexo===sx})
-  const un={reps:'repeticoes',s:'segundos',m:'metros',min:'minutos'}
-  const x=l[0]
-  box.innerHTML='<div class="card"><div class="demo-tag" style="color:var(--ouro)">🎯 Indices do seu edital</div><h3 style="margin:6px 0 2px">'+esc(x.concurso)+(x.cargo?' — '+esc(x.cargo):'')+'</h3><div style="color:var(--tx3);font-size:12px;margin-bottom:8px">'+esc([x.edital,x.fonte].filter(Boolean).join(' · '))+'</div>'
-    +'<div class="ind-g">'+l.map(function(t){return '<div class="ind"><div class="ind-n">'+esc(t.nome||t.teste)+(sx?'':' <span style="color:var(--tx3);font-weight:400">('+esc(t.sexo==='todos'?'todos':t.sexo==='M'?'masc.':'fem.')+')</span>')+'</div><div class="ind-v">'+(t.minimo!=null?esc(String(t.minimo).replace('.',','))+' <small>'+esc(un[t.unidade]||t.unidade||'')+'</small>':'por faixas de pontos')+'</div>'+(t.regras?'<div class="ind-r">'+esc(t.regras)+'</div>':'')+'</div>'}).join('')+'</div>'
-    +(_temTaf?'':'<div style="color:var(--tx3);font-size:12.5px;margin-top:10px">Com o Treino TAF, o seu treino e montado para bater esses indices, com folga.</div>')+'</div>'
+  await buscarIndices()
+  renderIndices()
 }
 function desenharArea(){
   const area=document.getElementById('area-taf'),st=_anamRow&&_anamRow.status
@@ -401,12 +534,13 @@ async function carregarTreino(){
     if(!r.error&&r.data&&r.data.length)a=r.data[0]
   }catch(e){}
   if(!a)return false
-  const p=await _supabase.from('treino_programas').select('id,titulo,versao,conteudo').eq('id',a.programa_id).maybeSingle()
+  const p=await _supabase.from('treino_programas').select('id,titulo,versao,sexo,conteudo').eq('id',a.programa_id).maybeSingle()
   if(p.error||!p.data)return false
-  _at=a;_prog=p.data.conteudo||{};_prog._titulo=p.data.titulo
+  _at=a;_prog=p.data.conteudo||{};_prog._titulo=p.data.titulo;if(!_prog.sexo&&p.data.sexo)_prog.sexo=p.data.sexo
   const b=await _supabase.from('treino_exercicios').select('codigo,nome,video_url,dicas,registro,teste_taf')
   _bibT={};(b.data||[]).forEach(function(x){_bibT[x.codigo]=x})
   ;(_prog.exercicios||[]).forEach(function(x){if(!_bibT[x.codigo])_bibT[x.codigo]=x})
+  try{const av=await _supabase.from('taf_avaliacoes').select('*').eq('aluno_id',_alvo).order('data');_aval=av.error?[]:(av.data||[])}catch(e){_aval=[]}
   const g=await _supabase.from('treino_registros').select('*').eq('atribuicao_id',_at.id)
   _regs={};(g.data||[]).forEach(function(x){_regs[rk(x.semana,x.sessao,x.item,x.serie)]=x})
   _semV=semanaAtual()
@@ -437,13 +571,13 @@ function ultimaVez(cod,sem,dia){
   let best=null
   Object.keys(_regs).forEach(function(k){
     const r=_regs[k]
-    if(r.exercicio!==cod||!r.feita||(r.semana===sem&&r.sessao===dia))return
+    if(r.exercicio!==cod||!r.feita||r.semana>sem||(r.semana===sem&&r.sessao>=dia))return
     if(r.carga==null&&r.reps==null&&r.valor==null)return
     if(!best||String(r.registrado_em||r.data)>String(best.registrado_em||best.data)||(r.semana===best.semana&&r.sessao===best.sessao&&(+r.carga||0)>(+best.carga||0)))best=r
   })
   if(!best)return ''
   const ex=_bibT[cod]||{}
-  const v=best.carga!=null?String(best.carga).replace('.',',')+' kg'+(best.reps!=null?' × '+best.reps:''):best.reps!=null&&best.valor==null?best.reps+' reps':best.valor!=null?String(best.valor).replace('.',',')+' '+(UNT[ex.registro]||''):''
+  const v=best.carga!=null?String(best.carga).replace('.',',')+' kg'+(best.reps!=null?' × '+best.reps:''):best.reps!=null&&best.valor==null?best.reps+' reps':best.valor!=null?fmtVal(best.valor,ex.registro):''
   return v?'Ultima vez (S'+best.semana+' · D'+best.sessao+'): <b>'+esc(v)+'</b>':''
 }
 function desenharTreino(){
@@ -474,7 +608,9 @@ function desenharTreino(){
       let linhas=''
       for(let s=1;s<=(it.series||1);s++){
         const r=_regs[rk(_semV,se.dia,x.key,s)]||{},ro=_mentor||st.nao?' disabled':''
-        const ent=function(c,ph,v){return '<input type="number" min="0" step="any" inputmode="decimal" id="in-'+x.key+'-'+s+'-'+c+'" placeholder="'+ph+'" value="'+(v==null?'':esc(v))+'"'+ro+' onchange="tAnota(\''+x.key+'\','+s+')">'}
+        const ent=function(c,ph,v){
+          if(c==='valor'&&it.registro==='s'){const vv=v==null?'':(v>=60?fmtVal(v,'s').replace(' min',''):String(v));return '<input type="text" inputmode="numeric" class="in-t" id="in-'+x.key+'-'+s+'-'+c+'" placeholder="seg ou m:ss" value="'+esc(vv)+'"'+ro+' onchange="tAnota(\''+x.key+'\','+s+')">'}
+          return '<input type="number" min="0" step="any" inputmode="decimal" id="in-'+x.key+'-'+s+'-'+c+'" placeholder="'+ph+'" value="'+(v==null?'':esc(v))+'"'+ro+' onchange="tAnota(\''+x.key+'\','+s+')">'}
         let campos=''
         if(it.registro==='kg')campos=ent('carga','kg',r.carga)+'<small>×</small>'+ent('reps','reps',r.reps)
         else if(it.registro==='reps')campos=ent('reps','reps',r.reps)
@@ -483,9 +619,19 @@ function desenharTreino(){
         linhas+='<div class="serie'+(r.feita?' ok':'')+'"><span class="sn">'+(it.series>1?(se.tipo==='rua'?'Tiro ':'Serie ')+s:'Feito?')+'</span><span class="alvo">'+(meta?esc(meta):'')+'</span><span class="cps">'+campos+'</span><button class="chk"'+(_mentor?' disabled':'')+' onclick="tFeita(\''+x.key+'\','+s+')" aria-label="Serie feita">'+(r.feita?'✓':'')+'</button></div>'
       }
       const uv=ultimaVez(it.ex,_semV,se.dia)
+      let cmp=''
+      if(se.tipo==='simulado-taf'&&ex.teste_taf){
+        const t=indiceDe(ex.teste_taf,it.registro)
+        if(t&&t.minimo!=null){
+          let best=null
+          for(let s2=1;s2<=(it.series||1);s2++){const r=_regs[rk(_semV,se.dia,x.key,s2)];if(!r||!r.feita)continue;const v=it.registro==='reps'?r.reps:r.valor;if(v==null)continue;if(best==null||(menorMelhor(t)?v<best:v>best))best=Number(v)}
+          const st=situacao(best,t)
+          cmp='<div class="cmp'+(st?(st.ok?' ok':' falta'):'')+'">🎯 Indice do edital: <b>'+esc(fmtVal(t.minimo,t.unidade))+'</b>'+(menorMelhor(t)?' (tempo maximo)':'')+(st?' · seu resultado: <b>'+esc(fmtVal(best,t.unidade))+'</b> → '+st.txt:'')+'</div>'
+        }
+      }
       h+='<div class="ex '+cls+'"><div class="tt"><div class="nm">'+esc(ex.nome||it.ex)+'</div><div class="pr">'+esc(pr)+'</div></div>'
         +(ex.video_url||ex.dicas?'<div class="ex-ext">'+(ex.video_url?'<a href="'+esc(ex.video_url)+'" target="_blank" rel="noopener">▶ Ver execucao</a>':'')+(ex.dicas?'<details><summary>Dicas</summary>'+esc(ex.dicas)+'</details>':'')+'</div>':'')
-        +(it.obs?'<div class="ob">'+esc(it.obs)+'</div>':'')+(uv?'<div class="uv">'+uv+'</div>':'')
+        +(it.obs?'<div class="ob">'+esc(it.obs)+'</div>':'')+(uv?'<div class="uv">'+uv+'</div>':'')+cmp
         +'<div class="series">'+linhas+'</div>'
         +'<div class="ops"><span class="cont">'+(st.nao?'✕ Nao fiz':st.f+'/'+st.t+(st.t>1?' series':'')+(st.f===st.t?' · ✅ 100%':st.f?' · <span style="color:#e8b04b">● parcial</span>':''))+'</span>'+(_mentor?'':'<button class="op cnao'+(st.nao?' on':'')+'" onclick="tNaoFiz(\''+x.key+'\')">✕ Nao fiz</button>')+'</div></div>'
     })
@@ -498,6 +644,7 @@ function desenharTreino(){
   h+='<div class="card" id="tr-graf"></div>'
   box.innerHTML=h
   graficosReais()
+  renderIndices()
 }
 function tBase(key,s){
   const sem=(_prog.semanas||[])[_semV-1],se=sem.sessoes[_sesV]
@@ -505,7 +652,7 @@ function tBase(key,s){
   return {r:Object.assign({aluno_id:_alvo,atribuicao_id:_at.id,semana:_semV,sessao:se.dia,item:key,exercicio:x.it.ex,serie:s},_regs[rk(_semV,se.dia,key,s)]||{}),it:x.it,dia:se.dia}
 }
 function lerCampos(key,s,r){
-  ;['carga','reps','valor'].forEach(function(c){const e=document.getElementById('in-'+key+'-'+s+'-'+c);if(e){const v=String(e.value).replace(',','.').trim();r[c]=v===''?null:Number(v)}})
+  ;['carga','reps','valor'].forEach(function(c){const e=document.getElementById('in-'+key+'-'+s+'-'+c);if(!e)return;if(e.classList.contains('in-t')){r[c]=lerTempo(e.value);return}const v=String(e.value).replace(',','.').trim();r[c]=v===''?null:Number(v)})
 }
 async function tGravar(r){
   const d={aluno_id:r.aluno_id,atribuicao_id:r.atribuicao_id,semana:r.semana,sessao:r.sessao,item:r.item,exercicio:r.exercicio,serie:r.serie,feita:!!r.feita,nao_fiz:!!r.nao_fiz,carga:r.carga==null?null:r.carga,reps:r.reps==null?null:r.reps,valor:r.valor==null?null:r.valor,data:hojeT(),registrado_em:new Date().toISOString()}
