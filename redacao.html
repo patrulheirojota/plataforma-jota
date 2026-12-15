@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redação — Método J365</title>
+<script>document.documentElement.setAttribute("data-tema",localStorage.getItem("tema")||"escuro")</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<style>
+  body{padding-bottom:30px}
+  .topo{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:40;background:var(--bg2);border-bottom:1px solid var(--bd);padding:11px 14px;margin:-16px -12px 16px}
+  .topo button.v{width:42px;height:42px;border-radius:11px;flex-shrink:0;margin:0;padding:0;background:var(--card);border:1px solid var(--bd2);color:var(--tx);font-size:19px;display:flex;align-items:center;justify-content:center}
+  .topo .t1{font-size:16px;font-weight:800;line-height:1.2}
+  .topo .t2{color:var(--tx3);font-size:11.5px}
+  .mentor{background:rgba(201,168,60,.1);border:1px solid var(--ouro);border-radius:12px;padding:10px 13px;font-size:13px;margin-bottom:12px}
+  .saldo{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 100% 0%,rgba(201,168,60,.16),transparent 55%),linear-gradient(160deg,#171c18,#0f1311);border:1px solid rgba(201,168,60,.55);border-radius:16px;padding:18px;color:#e6e7e3;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-bottom:14px}
+  .saldo .n{font-family:'Oswald','Barlow Condensed',sans-serif;font-size:62px;font-weight:700;line-height:.9;color:var(--ouro);min-width:70px;text-align:center}
+  .saldo .k{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:#a9ada5}
+  .saldo .t{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:20px;font-weight:600;letter-spacing:.03em;margin:2px 0 4px}
+  .saldo .d{font-size:13px;line-height:1.5;color:#c3c6c0}
+  .saldo.zero .n{color:#7d817a}
+  .saldo.off{border-color:rgba(240,113,113,.6)}
+  .ofertas{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:4px 0 14px}
+  .of{background:var(--card2);border:1px solid var(--bd2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+  .of b{font-size:15px}
+  .of .p{font-family:'Oswald',sans-serif;font-size:24px;color:var(--ouro);font-weight:600}
+  .of .dt{color:var(--tx3);font-size:12.5px;line-height:1.45;flex:1}
+  .of a{display:block;text-align:center;background:var(--ouro);color:#0e1110;font-weight:800;border-radius:10px;padding:10px;text-decoration:none;font-size:13.5px}
+  .ml{color:var(--tx3);font-size:12px;display:block;margin:12px 0 4px;font-weight:600}
+  .lin2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .modo{display:flex;gap:6px;margin:12px 0 4px}
+  .modo button{width:auto;flex:1;margin:0;padding:10px;font-size:13px;border-radius:10px;background:var(--card2);color:var(--tx2);border:1px solid var(--bd2);font-weight:700}
+  .modo button.on{background:var(--ouro);color:#0e1110;border-color:var(--ouro)}
+  .arq{display:block!important;width:100%;box-sizing:border-box;font-weight:400!important;text-transform:none!important;letter-spacing:0!important;border:2px dashed var(--bd2);border-radius:12px;padding:18px;text-align:center;color:var(--tx3);font-size:13px;cursor:pointer;margin-top:6px}
+  .arq.ok{border-color:var(--ok);color:var(--tx)}
+  .arq input{display:none}
+  textarea.txt{width:100%;min-height:260px;padding:12px;border-radius:10px;border:1px solid var(--bd2);background:var(--card2);color:var(--tx);font-size:14px;line-height:1.7;margin-top:6px;font-family:inherit}
+  .cont{color:var(--tx3);font-size:12px;text-align:right;margin-top:4px}
+  .enviar{margin-top:14px}
+  .conf{background:rgba(201,168,60,.1);border:1px solid var(--ouro);border-radius:12px;padding:12px;margin-top:12px;font-size:13.5px;line-height:1.5}
+  .conf .bts{display:flex;gap:8px;margin-top:10px}
+  .conf .bts button{margin:0}
+  .red{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:13px;margin-bottom:9px}
+  .red .cab{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .red .tm{font-weight:800;font-size:14.5px;line-height:1.35}
+  .red .sub{color:var(--tx3);font-size:12px;margin-top:3px}
+  .red .nota{font-family:'Oswald',sans-serif;font-size:26px;font-weight:700;color:var(--ouro);white-space:nowrap;line-height:1}
+  .red .nota small{font-size:13px;color:var(--tx3)}
+  .red .com{margin-top:9px;background:var(--card);border-left:3px solid var(--ouro);border-radius:8px;padding:9px 11px;font-size:13px;line-height:1.55;white-space:pre-wrap}
+  .red .acs{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .red .acs button{width:auto;margin:0;padding:7px 11px;font-size:12.5px;border-radius:9px;background:transparent;border:1px solid var(--bd2);color:var(--tx2);font-weight:700}
+  .st{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:20px;padding:3px 9px;border:1px solid var(--bd2);color:var(--tx3);white-space:nowrap}
+  .st.enviada{color:#58a6ff;border-color:#58a6ff}
+  .st.em_correcao{color:#e8b04b;border-color:#e8b04b}
+  .st.corrigida{color:var(--ok);border-color:var(--ok)}
+  .st.devolvida{color:#f07171;border-color:#f07171}
+  .grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  .num{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 6px;text-align:center}
+  .num b{display:block;font-family:'Oswald',sans-serif;font-size:22px;color:var(--ouro)}
+  .num span{font-size:11px;color:var(--tx3)}
+  .como{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  .como div{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:12px;font-size:12.5px;color:var(--tx3);line-height:1.5}
+  .como b{display:block;color:var(--tx);font-size:13.5px;margin-bottom:3px}
+  .ext{font-size:12.5px;width:100%;border-collapse:collapse}
+  .ext td{padding:6px 4px;border-bottom:1px solid var(--bd)}
+  .ext td.d{text-align:right;font-weight:800;white-space:nowrap}
+  .ext td.d.mais{color:var(--ok)} .ext td.d.menos{color:#f07171}
+  .vazio{color:var(--tx3);font-size:13px;text-align:center;padding:18px 8px}
+  .instr{background:var(--card2);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;color:var(--tx2);white-space:pre-wrap;margin-bottom:6px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);background:#12321f;border:1px solid #6ddba0;color:#c9f5dc;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:700;z-index:90;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .caixa{border-radius:10px;padding:11px 13px;margin:0 0 12px;font-size:13px;line-height:1.55}
+  .caixa.erro{background:rgba(240,113,113,.1);border:1px solid rgba(240,113,113,.5)}
+  .caixa.alerta{background:rgba(232,176,75,.1);border:1px solid rgba(232,176,75,.5)}
+  .caixa.ok{background:rgba(77,201,138,.1);border:1px solid rgba(77,201,138,.5)}
+  @media (max-width:560px){.lin2{grid-template-columns:1fr}.grade{grid-template-columns:repeat(2,1fr)}.saldo .n{font-size:50px}.saldo{gap:12px;padding:15px}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
+</head>
+<body>
+<div class="container">
+  <div class="topo">
+    <button class="v" onclick="voltar()" aria-label="Voltar">&#8249;</button>
+    <div><div class="t1">✍️ Redação</div><div class="t2">Envie sua redação e receba a correção do mentor</div></div>
+  </div>
+  <div id="mentor" class="mentor" style="display:none"></div>
+  <div id="aviso" class="caixa" style="display:none"></div>
+
+  <div id="saldo"></div>
+  <div id="ofertas"></div>
+
+  <div class="card" id="area-envio" style="display:none">
+    <h3 style="margin:0 0 4px">📤 Enviar redação para correção</h3>
+    <div style="color:var(--tx3);font-size:13px">Cada envio usa <b>1 crédito</b>. Se a foto estiver ilegível, o mentor devolve e o crédito volta para você.</div>
+    <div id="instr"></div>
+    <label class="ml" for="f-tema">Tema / proposta *</label>
+    <input id="f-tema" maxlength="300" placeholder="Ex.: Os desafios da segurança pública nas cidades brasileiras">
+    <div class="lin2">
+      <div><label class="ml" for="f-banca">Banca</label>
+        <select id="f-banca"><option>CEBRASPE</option><option>IDECAN</option><option>FGV</option><option>Instituto AOCP</option><option>VUNESP</option><option>IBFC</option><option>Outra</option></select></div>
+      <div><label class="ml" for="f-formato">Tipo de texto</label>
+        <select id="f-formato"><option>Dissertativo-argumentativo</option><option>Questão discursiva</option><option>Texto narrativo / relatório</option><option>Outro</option></select></div>
+    </div>
+    <div class="modo"><button id="m-foto" class="on" onclick="modo('foto')">📷 Foto ou PDF da folha</button><button id="m-texto" onclick="modo('texto')">⌨️ Digitar o texto</button></div>
+    <div id="b-foto">
+      <label class="arq" id="arq"><input type="file" id="f-arq" accept="image/*,application/pdf" onchange="arquivo(this)"><span id="arq-t">Toque aqui para escolher a <b>foto</b> (ou o <b>PDF</b>) da sua folha de redação.<br><small>Foto de frente, com boa luz, folha inteira. Até 10 MB.</small></span></label>
+    </div>
+    <div id="b-texto" style="display:none">
+      <textarea class="txt" id="f-texto" placeholder="Digite aqui a sua redação, com os parágrafos separados por uma linha em branco." oninput="contar()"></textarea>
+      <div class="cont" id="cont">0 palavras</div>
+    </div>
+    <button class="enviar" id="bt-enviar" onclick="preparar()">Enviar para correção</button>
+    <div id="conf"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 10px">📚 Minhas redações</h3>
+    <div class="grade" id="nums"></div>
+    <div id="lista"><div class="vazio">Carregando...</div></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 10px">ℹ️ Como funciona</h3>
+    <div class="como">
+      <div><b>2 créditos de boas-vindas</b>Todo aluno começa com 2 correções incluídas na mentoria.</div>
+      <div><b>1 envio = 1 crédito</b>Mande a foto da folha ou digite o texto. O mentor corrige, dá a nota e devolve os comentários aqui.</div>
+      <div><b>Válidos com o acesso ativo</b>Os créditos acompanham o seu acesso. Se o acesso vencer ou for bloqueado, os créditos são perdidos.</div>
+      <div><b>Precisa de mais?</b>Compre pacotes de correção. Os créditos entram sozinhos assim que o pagamento é aprovado.</div>
+    </div>
+    <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;font-size:13px">Extrato de créditos</summary><div id="extrato" style="margin-top:8px"></div></details>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script src="config.js"></script>
+<script src="comum.js"></script>
+<script>
+let _uid=null,_alvo=null,_mentor=false,_modo='foto',_arq=null,_saldo=0,_ativo=true,_cfg={},_enviando=false
+const ST={enviada:'Enviada',em_correcao:'Em correção',corrigida:'Corrigida',devolvida:'Devolvida'}
+const MOT={inicial:'Créditos de boas-vindas',envio:'Envio de redação',devolucao:'Crédito devolvido',mentor:'Ajuste do mentor',compra:'Compra de créditos',expirou:'Acesso encerrado',reembolso:'Compra reembolsada'}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function voltar(){location.href=_mentor?'cronograma.html?aluno='+encodeURIComponent(_alvo):'cronograma.html'}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(window._tt);window._tt=setTimeout(function(){el.classList.remove('on')},3000)}
+function dataBR(d){if(!d)return '';const x=new Date(d);return x.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})}
+function semTabela(e){return e&&(/does not exist|schema cache|not find|42P01|PGRST202|PGRST205/i.test((e.message||'')+' '+(e.code||'')))}
+function aviso(html,cls){const a=document.getElementById('aviso');a.className='caixa '+(cls||'alerta');a.innerHTML=html;a.style.display='block'}
+
+function modo(m){_modo=m
+  document.getElementById('m-foto').classList.toggle('on',m==='foto');document.getElementById('m-texto').classList.toggle('on',m==='texto')
+  document.getElementById('b-foto').style.display=m==='foto'?'block':'none';document.getElementById('b-texto').style.display=m==='texto'?'block':'none'
+  document.getElementById('conf').innerHTML=''}
+function arquivo(inp){const f=inp.files&&inp.files[0];const box=document.getElementById('arq'),t=document.getElementById('arq-t')
+  if(!f){_arq=null;box.classList.remove('ok');return}
+  if(!/^image\/|application\/pdf/.test(f.type)){toast('Envie uma foto ou um PDF');inp.value='';return}
+  if(f.size>10*1024*1024){toast('Arquivo acima de 10 MB. Tire a foto com menos resolução ou envie em PDF.');inp.value='';return}
+  _arq=f;box.classList.add('ok');t.innerHTML='✅ <b>'+esc(f.name)+'</b> · '+(f.size/1024/1024).toFixed(1)+' MB<br><small>Toque para trocar</small>'}
+function contar(){const v=document.getElementById('f-texto').value.trim();const n=v?v.split(/\s+/).length:0;const l=v?v.split(/\n+/).filter(function(x){return x.trim()}).length:0
+  document.getElementById('cont').textContent=n+' palavras · '+l+' parágrafo'+(l===1?'':'s')}
+
+function renderSaldo(){
+  const s=document.getElementById('saldo')
+  if(!_ativo){s.innerHTML='<div class="saldo off zero"><div class="n">0</div><div><div class="k">Créditos de correção</div><div class="t">Acesso encerrado</div><div class="d">Os créditos de redação valem enquanto o seu acesso à plataforma está ativo. Renove o acesso para voltar a enviar redações.</div></div></div>';return}
+  s.innerHTML='<div class="saldo'+(_saldo?'':' zero')+'"><div class="n">'+_saldo+'</div><div><div class="k">Créditos de correção</div><div class="t">'+(_saldo===1?'1 correção disponível':_saldo?_saldo+' correções disponíveis':'Sem créditos')+'</div>'
+    +'<div class="d">'+(_saldo?'Cada redação enviada usa 1 crédito. Os créditos valem enquanto o seu acesso estiver ativo.':'Você já usou suas correções. Compre um pacote abaixo para continuar treinando a redação.')+'</div></div></div>'
+}
+async function carregarOfertas(){
+  const r=await _supabase.from('redacao_ofertas').select('*').eq('ativo',true).order('ordem')
+  const l=(r&&r.data)||[],box=document.getElementById('ofertas')
+  if(!l.length){box.innerHTML='';return}
+  box.innerHTML='<div style="font-weight:800;font-size:14px;margin:2px 0 8px">🛒 Comprar créditos de correção</div><div class="ofertas">'+l.map(function(o){
+    return '<div class="of"><b>'+esc(o.rotulo)+'</b>'+(o.preco?'<div class="p">'+esc(o.preco)+'</div>':'')+'<div class="dt">'+esc(o.detalhe||'')+'</div>'
+      +(/^https:\/\//.test(o.url)?'<a href="'+esc(o.url)+'" target="_blank" rel="noopener">Comprar</a>':'')+'</div>'}).join('')+'</div>'
+    +'<div style="color:var(--tx3);font-size:12px;margin:-6px 0 14px">Use na compra o <b>mesmo e-mail</b> do seu login na plataforma. Os créditos entram sozinhos depois da aprovação do pagamento.</div>'
+}
+async function carregarSaldo(){
+  const r=await _supabase.rpc('redacao_saldo',_mentor?{p_aluno:_alvo}:{})
+  if(r.error){if(semTabela(r.error)){aviso('A área de redação ainda está sendo preparada. Volte em breve.');return false}aviso('Não foi possível carregar seus créditos: '+esc(r.error.message),'erro');return false}
+  _saldo=Number(r.data||0)
+  const a=await _supabase.from('alunos').select('data_expiracao,bloqueado_inatividade').eq('id',_alvo).maybeSingle()
+  const al=a&&a.data;const hj=new Date();hj.setMinutes(hj.getMinutes()-hj.getTimezoneOffset())
+  _ativo=!al||(!al.bloqueado_inatividade&&(!al.data_expiracao||al.data_expiracao>=hj.toISOString().slice(0,10)))
+  renderSaldo();return true
+}
+async function carregarLista(){
+  const r=await _supabase.from('redacoes').select('*').eq('aluno_id',_alvo).order('enviada_em',{ascending:false})
+  const l=(r&&r.data)||[],cor=l.filter(function(x){return x.status==='corrigida'&&x.nota!=null})
+  const med=cor.length?cor.reduce(function(s,x){return s+Number(x.nota)/(Number(x.nota_max)||10)*10},0)/cor.length:null
+  const mel=cor.length?Math.max.apply(null,cor.map(function(x){return Number(x.nota)/(Number(x.nota_max)||10)*10})):null
+  document.getElementById('nums').innerHTML='<div class="num"><b>'+l.length+'</b><span>enviadas</span></div><div class="num"><b>'+cor.length+'</b><span>corrigidas</span></div>'
+    +'<div class="num"><b>'+(med==null?'—':med.toFixed(1).replace('.',','))+'</b><span>média (0 a 10)</span></div><div class="num"><b>'+(mel==null?'—':mel.toFixed(1).replace('.',','))+'</b><span>melhor nota</span></div>'
+  const box=document.getElementById('lista')
+  if(!l.length){box.innerHTML='<div class="vazio">Nenhuma redação enviada ainda.'+(_mentor?'':' A primeira é por nossa conta. 💪')+'</div>';return}
+  box.innerHTML=l.map(function(x){
+    const nota=x.status==='corrigida'&&x.nota!=null?'<div class="nota">'+String(x.nota).replace('.',',')+'<small> / '+String(x.nota_max||10).replace('.',',')+'</small></div>':''
+    return '<div class="red"><div class="cab"><div><span class="st '+x.status+'">'+(ST[x.status]||x.status)+'</span><div class="tm" style="margin-top:6px">'+esc(x.tema)+'</div>'
+      +'<div class="sub">'+esc([x.banca,x.formato].filter(Boolean).join(' · '))+' · enviada em '+dataBR(x.enviada_em)+(x.corrigida_em?' · corrigida em '+dataBR(x.corrigida_em):'')+'</div></div>'+nota+'</div>'
+      +(x.status==='devolvida'?'<div class="com" style="border-left-color:#f07171">Devolvida pelo mentor'+(x.motivo_devolucao?': '+esc(x.motivo_devolucao):'')+'. O crédito voltou para o seu saldo.</div>':'')
+      +(x.status==='corrigida'&&x.comentario?'<div class="com">'+esc(x.comentario)+'</div>':'')
+      +'<div class="acs">'+(x.arquivo_path?'<button onclick="abrir(\''+esc(x.arquivo_path)+'\')">📄 Minha redação</button>':'')
+      +(x.texto?'<button onclick="verTexto(\''+x.id+'\')">📄 Meu texto</button>':'')
+      +(x.devolutiva_path?'<button style="border-color:var(--ouro);color:var(--ouro)" onclick="abrir(\''+esc(x.devolutiva_path)+'\')">✅ Ver a correção</button>':'')+'</div>'
+      +(x.texto?'<div class="com" id="tx-'+x.id+'" style="display:none;border-left-color:var(--bd2)">'+esc(x.texto)+'</div>':'')+'</div>'
+  }).join('')
+}
+async function carregarExtrato(){
+  const r=await _supabase.from('redacao_creditos').select('*').eq('aluno_id',_alvo).order('criado_em',{ascending:false}).limit(60)
+  const l=(r&&r.data)||[]
+  document.getElementById('extrato').innerHTML=l.length?'<table class="ext">'+l.map(function(m){
+    return '<tr><td>'+dataBR(m.criado_em)+'</td><td>'+(MOT[m.motivo]||esc(m.motivo))+(m.obs&&m.motivo==='mentor'?' <span style="color:var(--tx3)">· '+esc(m.obs)+'</span>':'')+'</td><td class="d '+(m.delta>0?'mais':'menos')+'">'+(m.delta>0?'+':'')+m.delta+'</td></tr>'}).join('')+'</table>':'<div class="vazio">Sem movimentos.</div>'
+}
+function verTexto(id){const e=document.getElementById('tx-'+id);if(e)e.style.display=e.style.display==='none'?'block':'none'}
+async function abrir(p){
+  const w=window.open('','_blank')
+  const r=await _supabase.storage.from('redacoes').createSignedUrl(p,600)
+  if(r.error||!r.data){if(w)w.close();toast('Não foi possível abrir o arquivo');return}
+  if(w)w.location=r.data.signedUrl;else location.href=r.data.signedUrl
+}
+
+function preparar(){
+  const tema=document.getElementById('f-tema').value.trim(),c=document.getElementById('conf')
+  if(!tema){toast('Informe o tema da redação');document.getElementById('f-tema').focus();return}
+  if(_modo==='foto'&&!_arq){toast('Escolha a foto ou o PDF da sua redação');return}
+  if(_modo==='texto'&&document.getElementById('f-texto').value.trim().split(/\s+/).length<30){toast('O texto está muito curto. Digite a redação completa.');return}
+  if(_saldo<1){toast('Você está sem créditos. Compre um pacote para enviar.');return}
+  c.innerHTML='<div class="conf">Confirmar o envio de <b>"'+esc(tema)+'"</b>?<br>Vai usar <b>1 crédito</b> (fica com '+(_saldo-1)+').<div class="bts"><button onclick="enviar()" id="bt-conf">Confirmar envio</button><button class="sec" style="background:transparent;border:1px solid var(--bd2);color:var(--tx2)" onclick="document.getElementById(\'conf\').innerHTML=\'\'">Cancelar</button></div></div>'
+}
+async function enviar(){
+  if(_enviando)return;_enviando=true
+  const b=document.getElementById('bt-conf');if(b){b.disabled=true;b.textContent='Enviando...'}
+  try{
+    let caminho=null
+    if(_modo==='foto'){
+      const ext=(_arq.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'jpg'
+      caminho=_uid+'/'+Date.now()+'-redacao.'+ext
+      const up=await _supabase.storage.from('redacoes').upload(caminho,_arq,{contentType:_arq.type,upsert:false})
+      if(up.error)throw new Error('falha no envio do arquivo ('+up.error.message+')')
+    }
+    const r=await _supabase.rpc('redacao_enviar',{p_tema:document.getElementById('f-tema').value.trim(),p_formato:document.getElementById('f-formato').value,
+      p_banca:document.getElementById('f-banca').value,p_texto:_modo==='texto'?document.getElementById('f-texto').value:null,p_arquivo:caminho})
+    if(r.error)throw new Error(r.error.message)
+    document.getElementById('f-tema').value='';document.getElementById('f-texto').value='';document.getElementById('f-arq').value='';arquivo(document.getElementById('f-arq'))
+    document.getElementById('arq-t').innerHTML='Toque aqui para escolher a <b>foto</b> (ou o <b>PDF</b>) da sua folha de redação.<br><small>Foto de frente, com boa luz, folha inteira. Até 10 MB.</small>'
+    document.getElementById('conf').innerHTML='';contar()
+    toast('✅ Redação enviada! Você vai ver a correção aqui.')
+    await carregarSaldo();await carregarLista();await carregarExtrato();atualizarEnvio()
+  }catch(e){
+    const m=String(e.message||e)
+    toast(/sem creditos/.test(m)?'Você está sem créditos.':/acesso/.test(m)?'Seu acesso não está ativo.':'Erro: '+m)
+    if(b){b.disabled=false;b.textContent='Confirmar envio'}
+  }
+  _enviando=false
+}
+function atualizarEnvio(){
+  const a=document.getElementById('area-envio')
+  a.style.display=_mentor||!_ativo?'none':'block'
+  const bt=document.getElementById('bt-enviar')
+  bt.disabled=_saldo<1;bt.textContent=_saldo<1?'Sem créditos — compre um pacote acima':'Enviar para correção (usa 1 crédito)'
+}
+
+async function init(){
+  const { data:{user} }=await _supabase.auth.getUser()
+  if(!user){location.href='index.html';return}
+  _uid=user.id;_alvo=user.id
+  const qa=new URLSearchParams(location.search).get('aluno')
+  if(qa&&qa!==user.id){_mentor=true;_alvo=qa
+    const m=document.getElementById('mentor');m.style.display='block'
+    m.innerHTML='👁️ <b>Visão do mentor</b> — é assim que o aluno vê a área de redação. Para corrigir e ajustar créditos, abra <a href="redacao-admin.html" style="color:var(--ouro);font-weight:700">Redações no painel</a>.'}
+  try{const c=await _supabase.from('redacao_config').select('*').eq('id',1).maybeSingle();_cfg=(c&&c.data)||{}
+    if(_cfg.instrucoes)document.getElementById('instr').innerHTML='<label class="ml">Orientações do mentor</label><div class="instr">'+esc(_cfg.instrucoes)+'</div>'}catch(e){}
+  const ok=await carregarSaldo()
+  if(!ok){document.getElementById('lista').innerHTML='';return}
+  if(_ativo)await carregarOfertas()
+  atualizarEnvio()
+  await carregarLista();carregarExtrato()
+}
+init()
+</script>
+</body>
+</html>

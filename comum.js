@@ -6,12 +6,12 @@
    A cada atualizacao, troque a VERSAO abaixo.
    ===================================================================== */
 (function () {
-  var VERSAO = '2026.12.06-f'
+  var VERSAO = '2026.12.14-a'
   window.VERSAO_PLATAFORMA = VERSAO
 
   var pagina = (location.pathname.split('/').pop() || 'index.html').toLowerCase()
   var PAGINAS_MENTOR = ['admin.html', 'overview.html', 'gerador.html', 'ajustar.html', 'temas.html', 'importador.html',
-    'questoes-admin.html', 'flashcards-admin.html', 'simulados-admin.html', 'leis-admin.html', 'vendas-admin.html', 'notificacoes-admin.html', 'edital-admin.html', 'relatorio.html', 'marca.html', 'migrar-concurso.html', 'banco-cobertura.html', 'rotina-admin.html', 'treino-admin.html']
+    'questoes-admin.html', 'flashcards-admin.html', 'simulados-admin.html', 'leis-admin.html', 'vendas-admin.html', 'notificacoes-admin.html', 'edital-admin.html', 'relatorio.html', 'marca.html', 'migrar-concurso.html', 'banco-cobertura.html', 'rotina-admin.html', 'treino-admin.html', 'redacao-admin.html']
   function ehPaginaMentor () {
     return PAGINAS_MENTOR.indexOf(pagina) >= 0 || /[?&](aluno|admin)=/.test(location.search)
   }
@@ -202,6 +202,35 @@
     } catch (e) {}
   }
 
+  function menuRedacao () {
+    // item "Redacao" no menu do aluno (todas as paginas com menu lateral), logo depois de "Lei seca"
+    if (PAGINAS_MENTOR.indexOf(pagina) >= 0 || /[?&]admin=/.test(location.search)) return
+    if (document.getElementById('nav-redacao')) return
+    var aluno = new URLSearchParams(location.search).get('aluno')
+    var destino = 'redacao.html' + (aluno ? '?aluno=' + encodeURIComponent(aluno) : '')
+    var navs = [].slice.call(document.querySelectorAll('.nav-i,.e-nav')).filter(function (e) {
+      return e.id !== 'nav-feedback' && e.id !== 'nav-sair' && e.id !== 'nav-taf' && !(e.closest && e.closest('.side-b'))
+    })
+    if (!navs.length) return
+    function acha (re) {
+      for (var i = 0; i < navs.length; i++) {
+        if (re.test(navs[i].getAttribute('onclick') || '') || re.test(navs[i].textContent || '')) return navs[i]
+      }
+      return null
+    }
+    var anc = acha(/lei-seca\.html|Lei seca/) || acha(/flashcards\.html|Flashcards/) || acha(/simulados|Simulados/)
+    var modelo = anc || navs[navs.length - 1]
+    var ic = modelo.querySelector('span')
+    var it = document.createElement('div')
+    it.id = 'nav-redacao'
+    it.className = String(modelo.className).replace(/\bon\b/g, '').trim() + (pagina === 'redacao.html' ? ' on' : '')
+    it.style.display = 'flex'
+    it.style.alignItems = 'center'
+    it.innerHTML = '<span class="' + (ic ? ic.className : 'nav-ic') + '">✍️</span>Redação<span style="margin-left:auto;padding-left:6px"><span style="font-size:9px;font-weight:800;letter-spacing:.8px;color:#0e1110;background:var(--ouro,#C9A83C);border-radius:20px;padding:2px 7px;white-space:nowrap">NOVO</span></span>'
+    it.onclick = function () { location.href = destino }
+    modelo.parentNode.insertBefore(it, modelo.nextSibling)
+  }
+
   /* ---------------- bugs e sugestoes (turma de teste) ---------------- */
   var fbTipo = 'bug'
   function menuFeedback () {
@@ -305,6 +334,7 @@
     rodape()
     faixaTeste()
     menuTaf()
+    menuRedacao()
     menuFeedback()
     if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('/sw.js').catch(function () {}) } catch (e) {} }
     if (celular && podeMostrar()) setTimeout(aviso, 3500)

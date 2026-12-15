@@ -19,6 +19,8 @@
     ['Treino TAF'],
     ['🏋️','Alunos e treinos','treino-admin.html','NOVO'],
     ['👁️','Pagina do aluno','treino-taf.html?admin=1'],
+    ['Redacao'],
+    ['✍️','Redacoes','redacao-admin.html','NOVO'],
     ['Cronograma'],
     ['⚡','Gerador','gerador.html'],
     ['📅','Planos','aba-cronograma'],
@@ -56,7 +58,7 @@
     const atual = ativo || paginaAtual()
     let h = '<div class="logo"><div class="logo-i"><span class="logo-j">J<b>365</b></span></div><div class="logo-t">Painel<span>do Mentor</span></div></div>'
     ITENS.forEach(function(it){
-      if (it.length === 1) { h += '<div class="side-h"' + (it[0] === 'Treino TAF' ? ' style="color:var(--ouro,#C9A83C)"' : '') + '>' + it[0] + '</div>'; return }
+      if (it.length === 1) { h += '<div class="side-h"' + (it[0] === 'Treino TAF' || it[0] === 'Redacao' ? ' style="color:var(--ouro,#C9A83C)"' : '') + '>' + it[0] + '</div>'; return }
       const dest = it[2], arq = dest.split('?')[0]
       const on = arq === atual
       h += '<div class="nav-i' + (on ? ' on' : '') + '" onclick="MenuAdmin.ir(\'' + dest + '\')"><span class="nav-ic">' + it[0] + '</span>' + it[1] + (it[3] ? '<span class="madm-selo">' + it[3] + '</span>' : '') + '</div>'

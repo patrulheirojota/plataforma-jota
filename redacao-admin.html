@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redações — Mentor</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.setAttribute("data-tema",localStorage.getItem("tema")||"escuro")</script>
+<style>
+  .abas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .aba{width:auto;margin:0;padding:9px 15px;font-size:13px;border-radius:9px;background:var(--card2);color:var(--tx2);border:1px solid var(--bd);font-weight:700;cursor:pointer}
+  .aba.on{background:var(--ouro);color:#0e1110;border-color:var(--ouro)}
+  .aba .q{display:inline-block;min-width:18px;padding:0 5px;border-radius:10px;background:#f07171;color:#fff;font-size:11px;margin-left:5px}
+  .ml{color:var(--tx3);font-size:12px;display:block;margin:10px 0 4px}
+  .caixa{border-radius:10px;padding:11px 13px;margin:10px 0;font-size:13px;line-height:1.55}
+  .caixa.erro{background:rgba(240,113,113,.1);border:1px solid rgba(240,113,113,.5)}
+  .caixa.ok{background:rgba(77,201,138,.1);border:1px solid rgba(77,201,138,.5)}
+  .caixa.alerta{background:rgba(232,176,75,.1);border:1px solid rgba(232,176,75,.5)}
+  .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 12px}
+  .num{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px;text-align:center}
+  .num b{display:block;font-size:22px;color:var(--ouro)}
+  .num span{font-size:11.5px;color:var(--tx3)}
+  .red{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:12px 13px;margin-bottom:8px}
+  .red .cab{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;cursor:pointer}
+  .red .nm{font-weight:800}
+  .red .tm{font-size:13.5px;margin-top:3px}
+  .red .sub{color:var(--tx3);font-size:12px;margin-top:3px}
+  .red .corpo{display:none;border-top:1px solid var(--bd);margin-top:10px;padding-top:10px}
+  .red.aberta .corpo{display:block}
+  .txt{background:var(--card);border-radius:9px;padding:11px 12px;font-size:13.5px;line-height:1.7;white-space:pre-wrap;max-height:420px;overflow:auto}
+  .st{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:20px;padding:3px 9px;border:1px solid var(--bd2);color:var(--tx3);white-space:nowrap}
+  .st.enviada{color:#58a6ff;border-color:#58a6ff}.st.em_correcao{color:#e8b04b;border-color:#e8b04b}
+  .st.corrigida{color:var(--ok);border-color:var(--ok)}.st.devolvida{color:#f07171;border-color:#f07171}
+  .bts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .bt{width:auto;margin:0;padding:9px 14px;font-size:13px}
+  .bt.sec{background:transparent;border:1px solid var(--bd2);color:var(--tx2)}
+  .bt.perigo{background:transparent;border:1px solid #f07171;color:#f07171}
+  .n2{display:grid;grid-template-columns:160px 160px 1fr;gap:8px;align-items:end}
+  .n2 input{margin:0}
+  .filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .filtros input,.filtros select{width:auto;flex:1;min-width:160px;margin:0}
+  table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.t th,table.t td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--bd);vertical-align:middle}
+  table.t th{color:var(--tx3);font-size:10.5px;text-transform:uppercase}
+  table.t input{margin:0;padding:6px 8px;font-size:12.5px;min-height:0}
+  .aj{display:flex;gap:5px;align-items:center}
+  .aj input{width:60px}
+  .aj input.o{width:140px}
+  .aj button{width:auto;margin:0;padding:6px 10px;font-size:12px}
+  .vazio{color:var(--tx3);font-size:13px;text-align:center;padding:18px}
+  @media (max-width:640px){.n2{grid-template-columns:1fr 1fr}.n2>div:last-child{grid-column:1/-1}.aj input.o{width:100px}table.t .hm{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <div><h2>Redações</h2><div style="color:var(--tx3);font-size:13px">Correção das redações, créditos dos alunos e pacotes à venda</div></div>
+    <button onclick="location.href='admin.html'" style="width:auto;padding:8px 14px">Painel Admin</button>
+  </header>
+  <div id="aviso" class="caixa erro" style="display:none"></div>
+
+  <div class="abas">
+    <button class="aba on" data-v="fila" onclick="aba('fila')">📥 Para corrigir<span class="q" id="q-fila" style="display:none"></span></button>
+    <button class="aba" data-v="todas" onclick="aba('todas')">📚 Todas</button>
+    <button class="aba" data-v="creditos" onclick="aba('creditos')">🎟️ Créditos</button>
+    <button class="aba" data-v="config" onclick="aba('config')">⚙️ Venda e regras</button>
+  </div>
+
+  <div id="v-fila" class="card"><div class="grade" id="nums"></div><div id="fila"></div></div>
+
+  <div id="v-todas" class="card" style="display:none">
+    <div class="filtros"><input id="b-todas" placeholder="Buscar aluno ou tema" oninput="listarTodas()">
+      <select id="s-todas" onchange="listarTodas()"><option value="">Todos os status</option><option value="corrigida">Corrigidas</option><option value="devolvida">Devolvidas</option><option value="enviada">Enviadas</option><option value="em_correcao">Em correção</option></select></div>
+    <div id="todas"></div>
+  </div>
+
+  <div id="v-creditos" class="card" style="display:none">
+    <div style="color:var(--tx3);font-size:13px;margin-bottom:10px;line-height:1.5">Saldo de cada aluno. Quem ainda não abriu a área de redação recebe os créditos de boas-vindas no primeiro acesso. Alunos com acesso vencido ou bloqueado perdem os créditos.</div>
+    <div class="filtros"><input id="b-cred" placeholder="Buscar aluno" oninput="listarCreditos()">
+      <select id="s-cred" onchange="listarCreditos()"><option value="ativos">Acesso ativo</option><option value="todos">Todos</option></select></div>
+    <div id="creditos" style="overflow-x:auto"></div>
+  </div>
+
+  <div id="v-config" style="display:none">
+    <div class="card">
+      <h3 style="margin:0 0 6px">Regras</h3>
+      <div class="n2"><div><label class="ml">Créditos de boas-vindas</label><input id="c-ini" type="number" min="0" max="20"></div>
+        <div><label class="ml">Nota máxima padrão</label><input id="c-max" type="number" min="1" step="0.5"></div><div></div></div>
+      <label class="ml">Orientações que o aluno vê antes de enviar</label>
+      <textarea id="c-instr" rows="4" style="width:100%" placeholder="Ex.: Escreva à mão na folha de 30 linhas, a caneta preta. Tire a foto de frente, com boa luz."></textarea>
+      <button class="bt" onclick="salvarConfig()">Salvar regras</button>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 4px">Pacotes à venda (o que o aluno vê)</h3>
+      <div style="color:var(--tx3);font-size:12.5px">Os cartões de "Comprar créditos" da área de redação. O link é o checkout da Kiwify.</div>
+      <div id="ofertas" style="overflow-x:auto;margin-top:8px"></div>
+      <button class="bt sec" onclick="novaOferta()">+ Adicionar pacote</button>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 4px">Produtos da Kiwify que liberam créditos</h3>
+      <div style="color:var(--tx3);font-size:12.5px;line-height:1.5">Cole o <b>ID do produto</b> da Kiwify e quantos créditos cada compra libera. Os créditos entram sozinhos quando a compra é aprovada (mesmo e-mail do login). Não cadastre aqui o produto da mentoria.</div>
+      <div id="produtos" style="overflow-x:auto;margin-top:8px"></div>
+      <div class="bts"><button class="bt sec" onclick="novoProduto()">+ Adicionar produto</button><button class="bt sec" onclick="reaplicar(this)">🔁 Liberar compras que ficaram esperando</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="comum.js"></script>
+<script>
+let _alunos={},_reds=[],_cfg={},_cred={},_ini={},_vista='fila'
+const ST={enviada:'Enviada',em_correcao:'Em correção',corrigida:'Corrigida',devolvida:'Devolvida'}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function dataBR(d){if(!d)return '';return new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
+function hoje(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function ativo(a){return a&&!a.bloqueado_inatividade&&(!a.data_expiracao||a.data_expiracao>=hoje())}
+function semTabela(e){return e&&/does not exist|schema cache|not find|42P01|PGRST20/i.test((e.message||'')+' '+(e.code||''))}
+function erro(m){const a=document.getElementById('aviso');a.innerHTML=m;a.style.display='block'}
+function nome(id){const a=_alunos[id];return a?(a.nome||a.email||'Aluno'):'Aluno'}
+function aba(v){_vista=v
+  document.querySelectorAll('.aba').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)})
+  ;['fila','todas','creditos','config'].forEach(function(x){document.getElementById('v-'+x).style.display=x===v?'block':'none'})
+  if(v==='todas')listarTodas()
+  if(v==='creditos')carregarCreditos()
+  if(v==='config')carregarConfig()
+  history.replaceState(null,'',location.pathname+(v==='fila'?'':'#'+v))
+}
+
+/* ---------------- FILA / CORRECAO ---------------- */
+async function carregarReds(){
+  const r=await _supabase.from('redacoes').select('*').order('enviada_em',{ascending:true})
+  if(r.error){if(semTabela(r.error))erro('⚠️ Rode primeiro no Supabase o arquivo <b>supabase/atualizacao-redacao-e-conquistas.sql</b>.');else erro(esc(r.error.message));return}
+  _reds=r.data||[]
+  const pend=_reds.filter(function(x){return x.status==='enviada'||x.status==='em_correcao'})
+  const q=document.getElementById('q-fila');q.textContent=pend.length;q.style.display=pend.length?'inline-block':'none'
+  const sem=new Date(Date.now()-7*864e5).toISOString()
+  const cor=_reds.filter(function(x){return x.status==='corrigida'})
+  document.getElementById('nums').innerHTML='<div class="num"><b>'+pend.length+'</b><span>para corrigir</span></div>'
+    +'<div class="num"><b>'+cor.filter(function(x){return x.corrigida_em>=sem}).length+'</b><span>corrigidas em 7 dias</span></div>'
+    +'<div class="num"><b>'+cor.length+'</b><span>corrigidas no total</span></div>'
+    +'<div class="num"><b>'+(pend.length?Math.floor((Date.now()-new Date(pend[0].enviada_em))/864e5)+'d':'—')+'</b><span>a mais antiga esperando</span></div>'
+  document.getElementById('fila').innerHTML=pend.length?pend.map(cartao).join(''):'<div class="vazio">✅ Nenhuma redação esperando correção.</div>'
+  if(_vista==='todas')listarTodas()
+}
+function cartao(x){
+  const fim=x.status==='corrigida'||x.status==='devolvida'
+  return '<div class="red" id="r-'+x.id+'"><div class="cab" onclick="this.parentNode.classList.toggle(\'aberta\')"><div><div class="nm">'+esc(nome(x.aluno_id))+'</div>'
+    +'<div class="tm">'+esc(x.tema)+'</div><div class="sub">'+esc([x.banca,x.formato].filter(Boolean).join(' · '))+' · enviada '+dataBR(x.enviada_em)+(x.texto?' · digitada':x.arquivo_path?' · arquivo':'')+'</div></div>'
+    +'<div style="text-align:right"><span class="st '+x.status+'">'+(ST[x.status]||x.status)+'</span>'+(x.status==='corrigida'&&x.nota!=null?'<div style="font-weight:800;color:var(--ouro);margin-top:6px">'+x.nota+' / '+(x.nota_max||10)+'</div>':'')+'</div></div>'
+    +'<div class="corpo">'
+    +(x.arquivo_path?'<button class="bt sec" onclick="abrir(\''+esc(x.arquivo_path)+'\')">📄 Abrir a redação do aluno</button>':'')
+    +(x.texto?'<div class="txt">'+esc(x.texto)+'</div>':'')
+    +(x.status==='devolvida'?'<div class="caixa alerta">Devolvida: '+esc(x.motivo_devolucao||'')+'. O crédito voltou para o aluno.</div>':
+     '<div class="n2" style="margin-top:8px"><div><label class="ml">Nota</label><input type="number" step="0.1" min="0" id="n-'+x.id+'" value="'+(x.nota==null?'':x.nota)+'"></div>'
+     +'<div><label class="ml">Nota máxima</label><input type="number" step="0.5" min="1" id="m-'+x.id+'" value="'+(x.nota_max||_cfg.nota_max_padrao||10)+'"></div>'
+     +'<div><label class="ml">Correção comentada (PDF ou foto)'+(x.devolutiva_path?' · <a href="#" onclick="abrir(\''+esc(x.devolutiva_path)+'\');return false" style="color:var(--ouro)">ver a enviada</a>':'')+'</label><input type="file" id="f-'+x.id+'" accept="image/*,application/pdf"></div></div>'
+     +'<label class="ml">Comentário para o aluno</label><textarea id="c-'+x.id+'" rows="5" style="width:100%" placeholder="Pontos fortes, o que melhorar e a próxima meta.">'+esc(x.comentario||'')+'</textarea>'
+     +'<div class="bts"><button class="bt" onclick="corrigir(\''+x.id+'\',this)">✅ '+(fim?'Atualizar correção':'Salvar correção e avisar o aluno')+'</button>'
+     +(fim?'':(x.status==='enviada'?'<button class="bt sec" onclick="emCorrecao(\''+x.id+'\')">✏️ Marcar "em correção"</button>':'')
+       +'<button class="bt perigo" onclick="devolver(\''+x.id+'\')">↩️ Devolver (crédito volta)</button>')+'</div>'
+     +'<div id="dv-'+x.id+'"></div>')
+    +'</div></div>'
+}
+async function abrir(p){
+  const w=window.open('','_blank')
+  const r=await _supabase.storage.from('redacoes').createSignedUrl(p,900)
+  if(r.error||!r.data){if(w)w.close();alertar('Não foi possível abrir o arquivo');return}
+  if(w)w.location=r.data.signedUrl;else location.href=r.data.signedUrl
+}
+function alertar(m){erro(esc(m));setTimeout(function(){document.getElementById('aviso').style.display='none'},5000)}
+async function corrigir(id,bt){
+  const x=_reds.find(function(r){return r.id===id});const nota=document.getElementById('n-'+id).value,max=document.getElementById('m-'+id).value
+  if(nota===''){alertar('Informe a nota');return}
+  if(Number(nota)>Number(max||10)){alertar('A nota passa da nota máxima');return}
+  bt.disabled=true;bt.textContent='Salvando...'
+  let dev=null
+  const f=document.getElementById('f-'+id).files[0]
+  if(f){
+    const ext=(f.name.split('.').pop()||'pdf').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'pdf'
+    dev=x.aluno_id+'/devolutiva-'+id.slice(0,8)+'-'+Date.now()+'.'+ext
+    const up=await _supabase.storage.from('redacoes').upload(dev,f,{contentType:f.type,upsert:false})
+    if(up.error){alertar('Falha no envio do arquivo: '+up.error.message);bt.disabled=false;bt.textContent='✅ Salvar correção';return}
+  }
+  const r=await _supabase.rpc('redacao_corrigir',{p_id:id,p_nota:Number(nota),p_nota_max:Number(max||10),p_comentario:document.getElementById('c-'+id).value.trim()||null,p_devolutiva:dev})
+  if(r.error){alertar(r.error.message);bt.disabled=false;bt.textContent='✅ Salvar correção';return}
+  // aviso no sino do aluno (se a tabela de notificacoes existir)
+  if(x.status!=='corrigida'){try{await _supabase.from('avisos').insert({aluno_id:x.aluno_id,titulo:'✍️ Redação corrigida',mensagem:'Sua redação "'+String(x.tema).slice(0,80)+'" foi corrigida: nota '+nota+' de '+(max||10)+'. Veja os comentários no menu Redação.',prioridade:'normal'})}catch(e){}}
+  await carregarReds()
+}
+async function emCorrecao(id){const r=await _supabase.rpc('redacao_status',{p_id:id,p_status:'em_correcao'});if(r.error)alertar(r.error.message);await carregarReds()}
+function devolver(id){
+  document.getElementById('dv-'+id).innerHTML='<label class="ml">Motivo (o aluno vê)</label><input id="mo-'+id+'" placeholder="Ex.: foto ilegível, envie de novo com mais luz"><div class="bts"><button class="bt perigo" onclick="confirmaDevolver(\''+id+'\')">Confirmar devolução</button></div>'
+}
+async function confirmaDevolver(id){
+  const m=document.getElementById('mo-'+id).value.trim();if(!m){alertar('Escreva o motivo');return}
+  const r=await _supabase.rpc('redacao_devolver',{p_id:id,p_motivo:m});if(r.error)alertar(r.error.message);await carregarReds()
+}
+function listarTodas(){
+  const b=document.getElementById('b-todas').value.trim().toLowerCase(),s=document.getElementById('s-todas').value
+  const l=_reds.slice().reverse().filter(function(x){return (!s||x.status===s)&&(!b||(nome(x.aluno_id)+' '+x.tema).toLowerCase().indexOf(b)>=0)})
+  document.getElementById('todas').innerHTML=l.length?l.slice(0,150).map(cartao).join(''):'<div class="vazio">Nada encontrado.</div>'
+}
+
+/* ---------------- CREDITOS ---------------- */
+async function carregarCreditos(){
+  const r=await _supabase.from('redacao_creditos').select('aluno_id,delta,motivo')
+  _cred={};_ini={};(r.data||[]).forEach(function(m){_cred[m.aluno_id]=(_cred[m.aluno_id]||0)+m.delta;if(m.motivo==='inicial')_ini[m.aluno_id]=1})
+  listarCreditos()
+}
+function listarCreditos(){
+  const b=document.getElementById('b-cred').value.trim().toLowerCase(),f=document.getElementById('s-cred').value
+  const usados={};_reds.forEach(function(x){if(x.status!=='devolvida')usados[x.aluno_id]=(usados[x.aluno_id]||0)+1})
+  const l=Object.values(_alunos).filter(function(a){return (f==='todos'||ativo(a))&&(!b||((a.nome||'')+' '+(a.email||'')).toLowerCase().indexOf(b)>=0)})
+    .sort(function(x,y){return String(x.nome||'').localeCompare(String(y.nome||''))})
+  document.getElementById('creditos').innerHTML=l.length?'<table class="t"><tr><th>Aluno</th><th>Saldo</th><th class="hm">Enviadas</th><th>Ajustar</th></tr>'+l.map(function(a){
+    const s=Math.max(0,_cred[a.id]||0),pend=ativo(a)&&!_ini[a.id]
+    return '<tr><td><b>'+esc(a.nome||a.email)+'</b>'+(ativo(a)?'':' <span class="st devolvida">sem acesso</span>')+'</td><td><b style="color:var(--ouro);font-size:15px">'+s+'</b>'+(pend?' <span style="color:var(--tx3);font-size:11px">+'+(_cfg.creditos_iniciais==null?2:_cfg.creditos_iniciais)+' ao abrir</span>':'')+'</td>'
+      +'<td class="hm">'+(usados[a.id]||0)+'</td><td><div class="aj"><input type="number" id="aj-'+a.id+'" value="1"><input class="o" id="ob-'+a.id+'" placeholder="motivo"><button onclick="ajustar(\''+a.id+'\')">Aplicar</button></div></td></tr>'}).join('')+'</table>':'<div class="vazio">Nenhum aluno.</div>'
+}
+async function ajustar(id){
+  const d=parseInt(document.getElementById('aj-'+id).value,10);if(!d){alertar('Use um número diferente de zero (ex.: 1 ou -1)');return}
+  const r=await _supabase.rpc('redacao_ajustar',{p_aluno:id,p_delta:d,p_obs:document.getElementById('ob-'+id).value.trim()||null})
+  if(r.error){alertar(r.error.message);return}
+  await carregarCreditos()
+}
+
+/* ---------------- CONFIG ---------------- */
+async function carregarConfig(){
+  const c=await _supabase.from('redacao_config').select('*').eq('id',1).maybeSingle();_cfg=(c&&c.data)||{}
+  document.getElementById('c-ini').value=_cfg.creditos_iniciais==null?2:_cfg.creditos_iniciais
+  document.getElementById('c-max').value=_cfg.nota_max_padrao||10
+  document.getElementById('c-instr').value=_cfg.instrucoes||''
+  listarOfertas();listarProdutos()
+}
+async function salvarConfig(){
+  const r=await _supabase.from('redacao_config').update({creditos_iniciais:parseInt(document.getElementById('c-ini').value,10)||0,nota_max_padrao:Number(document.getElementById('c-max').value)||10,instrucoes:document.getElementById('c-instr').value.trim()||null}).eq('id',1)
+  if(r.error)alertar(r.error.message);else{const a=document.getElementById('aviso');a.className='caixa ok';a.innerHTML='✅ Regras salvas.';a.style.display='block';setTimeout(function(){a.style.display='none';a.className='caixa erro'},2500)}
+}
+async function listarOfertas(){
+  const r=await _supabase.from('redacao_ofertas').select('*').order('ordem');const l=r.data||[]
+  document.getElementById('ofertas').innerHTML=l.length?'<table class="t"><tr><th>Nome</th><th>Preço</th><th class="hm">Detalhe</th><th>Link do checkout</th><th>Ordem</th><th>Ativo</th><th></th></tr>'+l.map(function(o){
+    return '<tr><td><input id="or-'+o.id+'" value="'+esc(o.rotulo)+'"></td><td><input id="op-'+o.id+'" value="'+esc(o.preco||'')+'" style="width:90px"></td><td class="hm"><input id="od-'+o.id+'" value="'+esc(o.detalhe||'')+'"></td>'
+      +'<td><input id="ou-'+o.id+'" value="'+esc(o.url)+'"></td><td><input id="oo-'+o.id+'" type="number" value="'+o.ordem+'" style="width:56px"></td><td><input type="checkbox" id="oa-'+o.id+'"'+(o.ativo?' checked':'')+' style="width:auto"></td>'
+      +'<td><button class="bt sec" style="padding:6px 10px" onclick="salvarOferta('+o.id+')">Salvar</button></td></tr>'}).join('')+'</table>':'<div class="vazio">Nenhum pacote cadastrado. O aluno sem créditos não verá o botão de compra.</div>'
+}
+async function novaOferta(){
+  const r=await _supabase.from('redacao_ofertas').insert({rotulo:'Pacote com 3 correções',preco:'R$ 0,00',detalhe:'3 redações corrigidas com comentários',url:'https://pay.kiwify.com.br/',ordem:0,ativo:false})
+  if(r.error)alertar(r.error.message);listarOfertas()
+}
+async function salvarOferta(id){
+  const url=document.getElementById('ou-'+id).value.trim()
+  if(!/^https:\/\//.test(url)){alertar('O link precisa começar com https://');return}
+  const r=await _supabase.from('redacao_ofertas').update({rotulo:document.getElementById('or-'+id).value.trim(),preco:document.getElementById('op-'+id).value.trim()||null,detalhe:document.getElementById('od-'+id).value.trim()||null,url:url,ordem:parseInt(document.getElementById('oo-'+id).value,10)||0,ativo:document.getElementById('oa-'+id).checked}).eq('id',id)
+  if(r.error)alertar(r.error.message);else listarOfertas()
+}
+async function listarProdutos(){
+  const r=await _supabase.from('redacao_produtos').select('*').order('criado_em');const l=r.data||[]
+  document.getElementById('produtos').innerHTML=l.length?'<table class="t"><tr><th>ID do produto (Kiwify)</th><th>Nome</th><th>Créditos por compra</th><th>Ativo</th><th></th></tr>'+l.map(function(p,i){
+    return '<tr><td><code style="font-size:11.5px">'+esc(p.produto_id)+'</code></td><td><input id="pn-'+i+'" value="'+esc(p.produto_nome||'')+'"></td><td><input id="pc-'+i+'" type="number" min="1" value="'+p.creditos+'" style="width:70px"></td>'
+      +'<td><input type="checkbox" id="pa-'+i+'"'+(p.ativo?' checked':'')+' style="width:auto"></td><td><button class="bt sec" style="padding:6px 10px" onclick="salvarProduto(\''+esc(p.produto_id)+'\','+i+')">Salvar</button></td></tr>'}).join('')+'</table>':'<div class="vazio">Nenhum produto cadastrado.</div>'
+}
+async function novoProduto(){
+  document.getElementById('produtos').insertAdjacentHTML('beforeend','<div class="n2" style="margin-top:8px"><div><label class="ml">ID do produto</label><input id="np-id" placeholder="ex.: 99acfc20-..."></div><div><label class="ml">Créditos</label><input id="np-c" type="number" min="1" value="1"></div><div><label class="ml">Nome</label><input id="np-n" placeholder="Correção de redação"></div></div><button class="bt" style="margin-top:8px" onclick="criarProduto()">Cadastrar produto</button>')
+}
+async function criarProduto(){
+  const id=document.getElementById('np-id').value.trim();if(!id){alertar('Cole o ID do produto da Kiwify');return}
+  const r=await _supabase.from('redacao_produtos').insert({produto_id:id,produto_nome:document.getElementById('np-n').value.trim()||null,creditos:parseInt(document.getElementById('np-c').value,10)||1,ativo:true})
+  if(r.error)alertar(/duplicate|23505/.test(r.error.message+r.error.code)?'Esse produto já está cadastrado':r.error.message);listarProdutos()
+}
+async function salvarProduto(pid,i){
+  const r=await _supabase.from('redacao_produtos').update({produto_nome:document.getElementById('pn-'+i).value.trim()||null,creditos:parseInt(document.getElementById('pc-'+i).value,10)||1,ativo:document.getElementById('pa-'+i).checked}).eq('produto_id',pid)
+  if(r.error)alertar(r.error.message);else listarProdutos()
+}
+async function reaplicar(bt){bt.disabled=true;const r=await _supabase.rpc('redacao_reaplicar');bt.disabled=false
+  if(r.error){alertar(r.error.message);return}
+  const a=document.getElementById('aviso');a.className='caixa ok';a.innerHTML='✅ '+(r.data||0)+' compra(s) liberada(s).';a.style.display='block';setTimeout(function(){a.style.display='none';a.className='caixa erro'},3500)}
+
+async function init(){
+  const { data:{user} }=await _supabase.auth.getUser()
+  if(!user){location.href='index.html';return}
+  const a=await _supabase.from('alunos').select('id,nome,email,data_expiracao,bloqueado_inatividade').order('nome')
+  ;(a.data||[]).forEach(function(x){_alunos[x.id]=x})
+  try{const c=await _supabase.from('redacao_config').select('*').eq('id',1).maybeSingle();_cfg=(c&&c.data)||{}}catch(e){}
+  await carregarReds()
+  const v=(location.hash||'').replace('#','')
+  if(['todas','creditos','config'].indexOf(v)>=0)aba(v)
+}
+init()
+</script>
+<script src="menu-admin.js"></script>
+</body>
+</html>
