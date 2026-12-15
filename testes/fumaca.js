@@ -10,9 +10,9 @@ const FALSO = fs.readFileSync(path.join(__dirname, 'mock', 'supabase-falso.js'),
 const TIPOS = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' }
 
 const ALUNO = ['cronograma.html', 'questoes.html', 'questoes.html#simulados', 'flashcards.html', 'edital.html', 'lei-seca.html', 'ranking.html', 'cronograma.html#desempenho', 'cronograma.html#perfil']
-const MENTOR = ['rotina-admin.html', 'rotina-admin.html?aluno=al1', 'rotina.html?aluno=al1', 'banco-cobertura.html', 'migrar-concurso.html', 'notificacoes-admin.html', 'admin.html', 'questoes-admin.html', 'questoes-admin.html#estatisticas', 'simulados-admin.html', 'leis-admin.html', 'vendas-admin.html', 'gerador.html', 'ajustar.html', 'overview.html', 'flashcards-admin.html', 'cronograma.html?aluno=al1']
+const MENTOR = ['redacao-admin.html', 'redacao.html?aluno=al1', 'rotina-admin.html', 'rotina-admin.html?aluno=al1', 'rotina.html?aluno=al1', 'banco-cobertura.html', 'migrar-concurso.html', 'notificacoes-admin.html', 'admin.html', 'questoes-admin.html', 'questoes-admin.html#estatisticas', 'simulados-admin.html', 'leis-admin.html', 'vendas-admin.html', 'gerador.html', 'ajustar.html', 'overview.html', 'flashcards-admin.html', 'cronograma.html?aluno=al1']
 const PUBLICAS = ['index.html', 'primeiro-acesso.html', 'privacidade.html', 'assinatura.html', 'nova-senha.html']
-ALUNO.push('meu-cronograma.html', 'rotina.html', 'treino-taf.html')
+ALUNO.push('meu-cronograma.html', 'rotina.html', 'treino-taf.html', 'redacao.html', 'cronograma.html#sequencia')
 
 const srv = http.createServer((req, res) => {
   let f = decodeURIComponent(req.url.split('?')[0].split('#')[0]); if (f === '/') f = '/index.html'
@@ -48,7 +48,7 @@ const srv = http.createServer((req, res) => {
     if (erros.length) { falhas++; console.log('✗ ' + pag + ' (' + perfil + ')\n    ' + erros.slice(0, 3).join('\n    ')) } else console.log('✓ ' + pag + ' (' + perfil + ')')
   }
   for (const p of ALUNO.concat(MENTOR).concat(PUBLICAS)) { await abrir(p, 'computador') }
-  for (const p of ['cronograma.html', 'questoes.html', 'lei-seca.html', 'primeiro-acesso.html']) { await abrir(p, 'celular') }
+  for (const p of ['cronograma.html', 'questoes.html', 'lei-seca.html', 'primeiro-acesso.html', 'redacao.html']) { await abrir(p, 'celular') }
   await b.close(); srv.close()
   console.log('\n' + (falhas ? '❌ ' + falhas + ' pagina(s) com erro' : '✅ Todas as paginas abriram sem erro'))
   process.exit(falhas ? 1 : 0)
