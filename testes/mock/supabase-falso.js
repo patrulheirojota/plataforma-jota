@@ -161,3 +161,28 @@ R.auto_cronograma_salvar=function(a){const uid=window.UID;const S=T('sessoes_est
  const cf=T('config_cronograma');const e=cf.find(x=>x.aluno_id===uid&&String(x.concurso_id)===String(a.p_concurso));if(e)Object.assign(e,a.p_cfg);else cf.push(Object.assign({aluno_id:uid,concurso_id:a.p_concurso},a.p_cfg))
  save();return {sessoes:a.p_sessoes.length,removidas:ant}}
 })();
+;(function(){
+// redacao e conquistas (espelho simplificado das funcoes do banco)
+const R=window.RPC, db=()=>window._db(), T=t=>(db()[t]=db()[t]||[]), save=()=>localStorage.setItem('mockdb',JSON.stringify(db()))
+const hj=()=>new Date().toISOString().slice(0,10)
+const ativo=a=>{const x=T('alunos').find(z=>z.id===a);return !!x&&!x.bloqueado_inatividade&&(!x.data_expiracao||x.data_expiracao>=hj())}
+const bruto=a=>T('redacao_creditos').filter(m=>m.aluno_id===a).reduce((s,m)=>s+m.delta,0)
+const mov=(a,d,mo,o)=>T('redacao_creditos').push(Object.assign({id:T('redacao_creditos').length+1,aluno_id:a,delta:d,motivo:mo,criado_em:new Date().toISOString()},o||{}))
+function conferir(a){if(!ativo(a)){const s=bruto(a);if(s>0)mov(a,-s,'expirou');return}
+ if(!T('redacao_creditos').some(m=>m.aluno_id===a&&m.motivo==='inicial')){const c=T('redacao_config')[0]||{creditos_iniciais:2};if(c.creditos_iniciais>0)mov(a,c.creditos_iniciais,'inicial')}}
+R.redacao_saldo=function(x){const a=(x&&x.p_aluno)||window.UID;conferir(a);save();return Math.max(0,bruto(a))}
+R.redacao_enviar=function(x){const a=window.UID;conferir(a);if(bruto(a)<1)throw new Error('sem creditos de redacao')
+ const id='rd'+Math.random().toString(36).slice(2,9);T('redacoes').push({id,aluno_id:a,tema:x.p_tema,formato:x.p_formato,banca:x.p_banca,texto:x.p_texto,arquivo_path:x.p_arquivo,status:'enviada',enviada_em:new Date().toISOString()})
+ mov(a,-1,'envio',{redacao_id:id});save();return id}
+R.redacao_corrigir=function(x){const r=T('redacoes').find(z=>z.id===x.p_id);Object.assign(r,{status:'corrigida',nota:x.p_nota,nota_max:x.p_nota_max,comentario:x.p_comentario,devolutiva_path:x.p_devolutiva||r.devolutiva_path,corrigida_em:new Date().toISOString()});save();return null}
+R.redacao_status=function(x){T('redacoes').find(z=>z.id===x.p_id).status=x.p_status;save();return null}
+R.redacao_devolver=function(x){const r=T('redacoes').find(z=>z.id===x.p_id);r.status='devolvida';r.motivo_devolucao=x.p_motivo;r.corrigida_em=new Date().toISOString();mov(r.aluno_id,1,'devolucao',{redacao_id:r.id});save();return null}
+R.redacao_ajustar=function(x){let d=x.p_delta;const s=bruto(x.p_aluno);if(d<0)d=Math.max(d,-s);if(d)mov(x.p_aluno,d,'mentor',{obs:x.p_obs});save();return bruto(x.p_aluno)}
+R.redacao_reaplicar=function(){return 0}
+R.minhas_conquistas=function(x){const a=(x&&x.p_aluno)||window.UID,d=db()
+ const qr=(d.questao_respostas||[]).filter(r=>r.aluno_id===a),ss=(d.sessoes_estudo||[]).filter(r=>r.aluno_id===a&&r.concluida)
+ const base={questoes:qr.length,acertos:qr.filter(r=>r.correta).length,sessoes:ss.length,horas:Math.floor(ss.reduce((s,r)=>s+(r.tempo_minutos||0),0)/60),
+  flashcards:(d.flashcard_progresso||[]).filter(r=>r.aluno_id===a).length,simulados:(d.sim_resultados||[]).filter(r=>r.aluno_id===a&&r.finalizado_em).length,
+  caderno:(d.caderno_erros||[]).filter(r=>r.aluno_id===a).length,lei_voltas:0,missoes:0,redacoes:(d.redacoes||[]).filter(r=>r.aluno_id===a&&r.status!=='devolvida').length}
+ return Object.assign(base,window.CONQ_EXTRA||{})}
+})();
