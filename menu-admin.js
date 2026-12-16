@@ -40,6 +40,7 @@
     ['🏆','Ranking','ranking.html?admin=1'],
     ['📊','Visao Geral','overview.html'],
     ['📈','Desempenho','aba-desempenho'],
+    ['🎯','Metas da turma','metas-turma-admin.html','NOVO'],
     ['🗓️','Relatorio 21 dias','aba-ciclos'],
     ['📑','Relatorios','relatorio.html'],
     ['Ajustes'],

@@ -536,6 +536,16 @@ async function init(){
     return
   }
   document.getElementById('loading').style.display='none'
+  // atalho do cronograma: flashcards.html?disc=Direito Penal ja abre filtrado na disciplina
+  try{
+    const dq=new URLSearchParams(location.search).get('disc')
+    if(dq){
+      const nz=function(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+      const ds={};_cards.forEach(function(c){if(c.disciplina)ds[c.disciplina]=1})
+      const alvo=Object.keys(ds).find(function(d){return nz(d)===nz(dq)})||Object.keys(ds).find(function(d){return nz(d).indexOf(nz(dq))>=0||nz(dq).indexOf(nz(d))>=0})
+      if(alvo)_discSel=[alvo]
+    }
+  }catch(e){}
   const h=location.hash.replace('#','')
   voltarInicio()
   if(h==='novo')novoCartao()

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Metas da turma — Mentor</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.setAttribute("data-tema",localStorage.getItem("tema")||"escuro")</script>
+<style>
+  .caixa{border-radius:10px;padding:11px 13px;margin:10px 0;font-size:13px;line-height:1.55}
+  .caixa.erro{background:rgba(240,113,113,.1);border:1px solid rgba(240,113,113,.5)}
+  .caixa.ok{background:rgba(77,201,138,.1);border:1px solid rgba(77,201,138,.5)}
+  .mt{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:10px}
+  .mt-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+  .mt-n{font-weight:800;font-size:15px}
+  .mt-s{color:var(--tx3);font-size:12px;margin-top:2px}
+  .bar{height:7px;border-radius:7px;background:var(--hov);overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;background:#5bb3f0}
+  .bar.ok i{background:var(--ok)}
+  .lin{display:flex;justify-content:space-between;font-size:12.5px;margin-top:9px;color:var(--tx2)}
+  .cfg{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}
+  .cfg label{color:var(--tx3);font-size:11.5px;display:block;margin-bottom:3px}
+  .cfg input[type=number]{width:120px;margin:0}
+  .cfg button{width:auto;margin:0;padding:9px 14px;font-size:13px}
+  .chk{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--tx2);padding-bottom:9px}
+  .chk input{width:auto;margin:0}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <div><h2>Metas da turma</h2><div style="color:var(--tx3);font-size:13px">Missão coletiva da semana (segunda a domingo) que os alunos de cada concurso veem na tela inicial</div></div>
+    <button onclick="location.href='admin.html'" style="width:auto;padding:8px 14px">Painel Admin</button>
+  </header>
+  <div id="aviso" class="caixa erro" style="display:none"></div>
+  <div class="card">
+    <div style="color:var(--tx3);font-size:13px;line-height:1.55;margin-bottom:12px">Deixe em branco para a meta <b>automática</b>: 150 questões e 8 horas por aluno ativo na semana. Contam as questões resolvidas na plataforma e as registradas como estudo de fora; as horas são as sessões concluídas. Os alunos veem só o total da turma e a própria parte.</div>
+    <div id="lista">Carregando...</div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="comum.js"></script>
+<script>
+let _metas={}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function n(v){return Number(v||0).toLocaleString('pt-BR')}
+function aviso(m,ok){const a=document.getElementById('aviso');a.className='caixa '+(ok?'ok':'erro');a.innerHTML=m;a.style.display='block';if(ok)setTimeout(function(){a.style.display='none'},2500)}
+async function carregar(){
+  const c=await _supabase.from('concursos').select('id,nome').order('nome')
+  const m=await _supabase.from('metas_turma').select('*')
+  if(m.error){aviso('⚠️ Rode primeiro no Supabase o arquivo <b>supabase/atualizacao-estudo-externo-e-revisoes.sql</b>.');document.getElementById('lista').innerHTML='';return}
+  _metas={};(m.data||[]).forEach(function(x){_metas[String(x.concurso_id)]=x})
+  const concs=c.data||[]
+  const res=await Promise.all(concs.map(function(x){return _supabase.rpc('meta_turma',{p_concurso:String(x.id)}).then(function(r){return r.data},function(){return null})}))
+  const l=concs.map(function(x,i){return {c:x,r:res[i]}}).filter(function(x){return x.r&&x.r.alunos>0})
+  document.getElementById('lista').innerHTML=l.length?l.map(function(x){
+    const r=x.r,m=_metas[String(x.c.id)]||{},id=esc(x.c.id)
+    const pq=Math.min(100,Math.round(r.questoes/Math.max(1,r.meta_questoes)*100)),ph=Math.min(100,Math.round(r.horas/Math.max(1,r.meta_horas)*100))
+    return '<div class="mt"><div class="mt-h"><div><div class="mt-n">'+esc(x.c.nome)+'</div><div class="mt-s">'+r.alunos+' aluno(s) ativo(s) · '+r.estudaram+' estudaram esta semana'+(m.ativo===false?' · <b style="color:#f07171">oculta para os alunos</b>':'')+'</div></div>'
+      +'<div class="mt-s">'+(r.automatica?'meta automática':'meta definida por você')+'</div></div>'
+      +'<div class="lin"><span>❓ Questões</span><b>'+n(r.questoes)+' / '+n(r.meta_questoes)+'</b></div><div class="bar'+(pq>=100?' ok':'')+'"><i style="width:'+pq+'%"></i></div>'
+      +'<div class="lin"><span>⏱️ Horas</span><b>'+String(r.horas).replace('.',',')+' / '+n(r.meta_horas)+' h</b></div><div class="bar'+(ph>=100?' ok':'')+'"><i style="width:'+ph+'%"></i></div>'
+      +'<div class="cfg"><div><label>Meta de questões</label><input type="number" min="0" id="q-'+id+'" placeholder="auto" value="'+(m.meta_questoes==null?'':m.meta_questoes)+'"></div>'
+      +'<div><label>Meta de horas</label><input type="number" min="0" id="h-'+id+'" placeholder="auto" value="'+(m.meta_horas==null?'':m.meta_horas)+'"></div>'
+      +'<label class="chk"><input type="checkbox" id="a-'+id+'"'+(m.ativo===false?'':' checked')+'> Mostrar aos alunos</label>'
+      +'<button onclick="salvar(\''+id+'\')">Salvar</button></div></div>'
+  }).join(''):'<div style="color:var(--tx3)">Nenhum concurso com alunos ativos.</div>'
+}
+async function salvar(id){
+  const q=document.getElementById('q-'+id).value, h=document.getElementById('h-'+id).value
+  const r=await _supabase.from('metas_turma').upsert({concurso_id:String(id),meta_questoes:q===''?null:parseInt(q,10),meta_horas:h===''?null:parseInt(h,10),ativo:document.getElementById('a-'+id).checked,atualizado_em:new Date().toISOString()},{onConflict:'concurso_id'})
+  if(r.error){aviso(esc(r.error.message));return}
+  aviso('✅ Meta salva.',true);carregar()
+}
+async function init(){
+  const { data:{user} }=await _supabase.auth.getUser()
+  if(!user){location.href='index.html';return}
+  carregar()
+}
+init()
+</script>
+<script src="menu-admin.js"></script>
+</body>
+</html>
