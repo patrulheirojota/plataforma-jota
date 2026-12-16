@@ -212,3 +212,27 @@ R.meta_turma=function(a){const d=new Date(),dw=(d.getDay()+6)%7,ini=new Date(d);
   minhas_questoes:qr.filter(r=>r.aluno_id===eu).length,minhas_horas:Math.round(meus.reduce((t,s)=>t+(s.tempo_minutos||0),0)/6)/10,
   meta_questoes:m.meta_questoes||Math.max(300,Math.ceil(turma.length*150/100)*100),meta_horas:m.meta_horas||Math.max(10,turma.length*8),automatica:!m.concurso_id}}
 })();
+;(function(){
+// Liga J365 e registro de conquistas (espelho simplificado do banco)
+const R=window.RPC, db=()=>window._db(), T=t=>(db()[t]=db()[t]||[]), save=()=>localStorage.setItem('mockdb',JSON.stringify(db()))
+const y=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')
+function times(){if(!T('liga_times').length){T('liga_times').push({id:1,nome:'Pelotao Alfa',cor:'#5bb3f0',lema:'Primeiro a chegar, ultimo a sair',ordem:1,ativo:true},{id:2,nome:'Pelotao Bravo',cor:'#f07171',lema:'Disciplina vence talento',ordem:2,ativo:true},{id:3,nome:'Pelotao Charlie',cor:'#6ddba0',lema:'Constancia e a nossa arma',ordem:3,ativo:true});save()}return T('liga_times')}
+function cfg(){if(!T('liga_config').length){T('liga_config').push({id:1,ativa:true,nome:'Liga J365'});save()}return T('liga_config')[0]}
+R.liga_entrar=function(){times();if(!cfg().ativa)return null;const eu=window.UID,m=T('liga_membros');let x=m.find(z=>z.aluno_id===eu)
+ if(!x){const c=times().map(t=>[t.id,m.filter(z=>z.time_id===t.id).length]).sort((a,b)=>a[1]-b[1]);x={aluno_id:eu,time_id:c[0][0]};m.push(x);save()};return x.time_id}
+R.liga_sortear=function(a){const ts=times(),m=T('liga_membros');let i=0,n=0;T('alunos').forEach(al=>{let x=m.find(z=>z.aluno_id===al.id);if(x&&!a.p_todos)return;const t=ts[i++%ts.length].id;if(x)x.time_id=t;else m.push({aluno_id:al.id,time_id:t});n++});save();return n}
+R.liga_placar=function(){const ts=times(),eu=window.UID,adm=!!window.ADMIN,d=new Date(),ini=new Date(d);ini.setDate(d.getDate()-((d.getDay()+6)%7));const fim=new Date(ini);fim.setDate(ini.getDate()+6)
+ const m=T('liga_membros'),meu=(m.find(z=>z.aluno_id===eu)||{}).time_id||null,ex=window.LIGA_EXTRA||{}
+ const pessoa=x=>{const al=T('alunos').find(a=>a.id===x.aluno_id)||{};const ss=T('sessoes_estudo').filter(s=>s.aluno_id===x.aluno_id&&s.concluida&&s.data>=y(ini)&&s.data<=y(d))
+  const dia={};ss.forEach(s=>dia[s.data]=Math.min(720,(dia[s.data]||0)+(s.tempo_minutos||0)));const min=Object.values(dia).reduce((a,b)=>a+b,0)+(ex[x.aluno_id]?ex[x.aluno_id].min:0)
+  const q=(ex[x.aluno_id]?ex[x.aluno_id].q:0),c=(ex[x.aluno_id]?ex[x.aluno_id].c:0);return {a:x.aluno_id,t:x.time_id,n:al.nome||'Aluno',min,q,c,p:Math.round(min/6+q+c)}}
+ const arr=m.map(pessoa)
+ const out=ts.filter(t=>t.ativo).map(t=>{const l=arr.filter(e=>e.t===t.id);const sum=k=>l.reduce((a,e)=>a+e[k],0)
+  return {id:t.id,nome:t.nome,cor:t.cor,lema:t.lema,membros:l.length,pontos:sum('p'),media:l.length?Math.round(sum('p')/l.length):0,horas:Math.round(sum('min')/6)/10,questoes:sum('q'),acertos:sum('c'),estudaram:l.filter(e=>e.min>0||e.q>0).length,
+   top:(adm||t.id===meu)?l.sort((a,b)=>b.p-a.p).map(e=>({nome:adm?e.n:e.n.split(' ')[0]+(e.n.split(' ')[1]?' '+e.n.split(' ')[1][0]+'.':''),eu:e.a===eu,p:e.p,h:Math.round(e.min/6)/10,q:e.q,id:adm?e.a:null})):null}})
+ const me=arr.find(e=>e.a===eu)
+ const hist=[1,2,3,4].map(k=>{const s=new Date(ini);s.setDate(ini.getDate()-7*k);const v=ts[k%3];return {inicio:y(s),vencedor:{id:v.id,nome:v.nome,cor:v.cor,media:300+k*37}}})
+ return {ativa:cfg().ativa,nome:cfg().nome,inicio:y(ini),fim:y(fim),meu_time:meu,eu:me?{p:me.p,h:Math.round(me.min/6)/10,q:me.q,c:me.c}:null,times:out,historico:hist}}
+R.registrar_conquistas=function(a){const eu=window.UID,r=T('conquistas_registro'),ini=!r.some(x=>x.aluno_id===eu);let n=0
+ ;(a.p_ids||[]).forEach(id=>{if(!r.some(x=>x.aluno_id===eu&&x.conquista===id)){r.push({aluno_id:eu,conquista:id,obtida_em:new Date().toISOString(),inicial:ini,parabenizado_em:null});n++}});save();return n}
+})();
