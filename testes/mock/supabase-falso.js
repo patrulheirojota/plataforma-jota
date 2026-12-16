@@ -186,3 +186,29 @@ R.minhas_conquistas=function(x){const a=(x&&x.p_aluno)||window.UID,d=db()
   caderno:(d.caderno_erros||[]).filter(r=>r.aluno_id===a).length,lei_voltas:0,missoes:0,redacoes:(d.redacoes||[]).filter(r=>r.aluno_id===a&&r.status!=='devolvida').length}
  return Object.assign(base,window.CONQ_EXTRA||{})}
 })();
+;(function(){
+// estudo de fora da plataforma, metas da turma (espelho simplificado do banco)
+const R=window.RPC, db=()=>window._db(), T=t=>(db()[t]=db()[t]||[]), save=()=>localStorage.setItem('mockdb',JSON.stringify(db()))
+const hj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+R.registrar_estudo_externo=function(a){const al=a.p_aluno||window.UID,S=T('sessoes_estudo')
+ const ord=S.filter(s=>s.aluno_id===al&&s.data===a.p_data).reduce((m,s)=>Math.max(m,s.ordem||0),0)+1
+ if(a.p_sessao){const s=S.find(x=>String(x.id)===String(a.p_sessao)&&x.aluno_id===al);if(!s||s.concluida)throw new Error('sessao nao encontrada')
+  Object.assign(s,{externo_orig_data:s.data,externo_orig_min:s.tempo_minutos,data:a.p_data,ordem:ord,concluida:true,tempo_minutos:a.p_minutos,questoes_feitas:a.p_feitas||null,questoes_certas:a.p_feitas?a.p_certas:null,externo:true,externo_obs:a.p_obs});save();return s.id}
+ const id='ext'+Math.random().toString(36).slice(2,8)
+ S.push({id,aluno_id:al,concurso_id:a.p_concurso,data:a.p_data,ordem:ord,tipo:a.p_tipo,disciplina:a.p_disciplina,topico:a.p_topico,topico_id:a.p_topico_id,tempo_minutos:a.p_minutos,concluida:true,questoes_feitas:a.p_feitas||null,questoes_certas:a.p_feitas?a.p_certas:null,externo:true,externo_obs:a.p_obs,extra:false})
+ save();return id}
+R.desfazer_estudo_externo=function(a){const S=T('sessoes_estudo'),i=S.findIndex(x=>String(x.id)===String(a.p_id));const s=S[i]
+ if(s.externo_orig_data){Object.assign(s,{concluida:false,externo:false,data:s.externo_orig_data<hj()?hj():s.externo_orig_data,tempo_minutos:s.externo_orig_min,externo_orig_data:null});save();return 'voltou'}
+ S.splice(i,1);save();return 'apagado'}
+R.meta_turma=function(a){const d=new Date(),dw=(d.getDay()+6)%7,ini=new Date(d);ini.setDate(d.getDate()-dw);const f=new Date(ini);f.setDate(ini.getDate()+6)
+ const y=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')
+ const eu=a.p_aluno||window.UID,turma=T('alunos').filter(x=>String(x.concurso_id)===String(a.p_concurso)).map(x=>x.id);if(turma.indexOf(eu)<0)turma.push(eu)
+ const ss=T('sessoes_estudo').filter(s=>turma.indexOf(s.aluno_id)>=0&&s.concluida&&s.data>=y(ini)&&s.data<=hj())
+ const min=ss.reduce((t,s)=>t+(s.tempo_minutos||0),0),meus=ss.filter(s=>s.aluno_id===eu)
+ const qr=T('questao_respostas').filter(r=>turma.indexOf(r.aluno_id)>=0&&String(r.respondido_em||'').slice(0,10)>=y(ini))
+ const m=T('metas_turma').find(x=>String(x.concurso_id)===String(a.p_concurso))||{}
+ const ex=window.META_EXTRA||{q:0,h:0}
+ return {ativa:m.ativo!==false,inicio:y(ini),fim:y(f),alunos:turma.length,estudaram:new Set(ss.map(s=>s.aluno_id)).size,questoes:qr.length+ex.q,horas:Math.round(min/6)/10+ex.h,sessoes:ss.length,
+  minhas_questoes:qr.filter(r=>r.aluno_id===eu).length,minhas_horas:Math.round(meus.reduce((t,s)=>t+(s.tempo_minutos||0),0)/6)/10,
+  meta_questoes:m.meta_questoes||Math.max(300,Math.ceil(turma.length*150/100)*100),meta_horas:m.meta_horas||Math.max(10,turma.length*8),automatica:!m.concurso_id}}
+})();
