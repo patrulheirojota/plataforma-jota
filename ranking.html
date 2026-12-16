@@ -277,9 +277,12 @@ async function carregar(){
   const acc={}
   alunos.forEach(function(a){ acc[a.id]={id:a.id,nome:a.nome,concurso:a.concursos?a.concursos.nome:'',min:0,q:0,ac:0,dias:{}} })
 
+  const porDia={}
   ;(rs.data||[]).forEach(function(s){
     const x=acc[s.aluno_id]; if(!x)return
-    x.min+=s.tempo_minutos||0
+    // cada dia conta no maximo 12 h
+    const k=s.aluno_id+'|'+s.data, ja=porDia[k]||0, soma=Math.min(720,ja+(s.tempo_minutos||0))
+    x.min+=soma-ja; porDia[k]=soma
     x.q+=s.questoes_feitas||0
     x.ac+=s.questoes_certas||0
     x.dias[s.data]=1

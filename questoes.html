@@ -799,7 +799,7 @@ async function concluirSessaoCron(){
   if(!_sessaoCron.f&&!confirm('Voce ainda nao respondeu nenhuma questao nesta visita. Concluir a sessao mesmo assim?'))return
   if(m){m.style.color='var(--tx3)';m.textContent='Salvando...'}
   const r=await _supabase.from('sessoes_estudo').update({concluida:true}).eq('id',_sessaoCron.id).eq('aluno_id',_alunoId)
-  if(r.error){if(m){m.style.color='var(--erro)';m.textContent='Nao foi possivel concluir: '+r.error.message};return}
+  if(r.error){if(m){m.style.color='var(--erro)';m.textContent=String(r.error.message).indexOf('LIMITE_12H')>=0?String(r.error.message).replace(/^.*LIMITE_12H:\s*/,''):'Nao foi possivel concluir: '+r.error.message};return}
   location.href='cronograma.html'
 }
 function contarSessaoCron(acertou){

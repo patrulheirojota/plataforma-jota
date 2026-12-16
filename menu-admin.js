@@ -41,6 +41,8 @@
     ['📊','Visao Geral','overview.html'],
     ['📈','Desempenho','aba-desempenho'],
     ['🎯','Metas da turma','metas-turma-admin.html','NOVO'],
+    ['⚔️','Liga J365','liga-admin.html','NOVO'],
+    ['🏅','Conquistas dos alunos','conquistas-admin.html','NOVO'],
     ['🗓️','Relatorio 21 dias','aba-ciclos'],
     ['📑','Relatorios','relatorio.html'],
     ['Ajustes'],

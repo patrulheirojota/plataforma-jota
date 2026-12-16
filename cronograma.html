@@ -438,6 +438,47 @@
   .mt-r b{color:#d2d5cf;font-weight:600}
   .mt-l,.mt-r,.mt-f,.pv-g small,.pv-g span,.pv-st,.rv-m,.rv-t,.ex-prev,.ex-it,.at-b,.ex-c,.mt-l span{font-family:var(--f-texto,'Inter',sans-serif);letter-spacing:0}
   @media (max-width:640px){.pv-g{grid-template-columns:1fr 1fr}.rv-nums{grid-template-columns:1fr 1fr}.rv{flex-wrap:wrap}.rv-b{width:100%;justify-content:flex-end}}
+  /* ---------- LIGA ---------- */
+  .lg{background:linear-gradient(160deg,#141a16,#0f1311);border:1px solid var(--c);border-radius:16px;padding:14px 18px;margin-bottom:16px;color:#e6e7e3;cursor:pointer}
+  .lg-h{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+  .lg-k{font-family:var(--f-titulo,'Oswald',sans-serif);text-transform:uppercase;letter-spacing:.14em;font-size:10.5px;color:#a9ada5}
+  .lg-t{font-family:var(--f-titulo,'Oswald',sans-serif);text-transform:uppercase;font-size:18px;font-weight:600;letter-spacing:.03em;color:var(--c)}
+  .lg-t span{color:#e6e7e3;font-size:14px;margin-left:6px}
+  .lg-v{font-size:12px;color:#c3c6c0;font-weight:600;white-space:nowrap}
+  .lg-b{display:grid;grid-template-columns:120px 1fr 46px;gap:10px;align-items:center;font-size:12px;color:#a9ada5;margin-top:6px}
+  .lg-b div{height:8px;border-radius:8px;background:rgba(255,255,255,.07);overflow:hidden}
+  .lg-b i{display:block;height:100%;border-radius:8px}
+  .lg-b b{text-align:right;color:#e6e7e3;font-family:var(--f-titulo,'Oswald',sans-serif);font-size:14px}
+  .lg-b.eu span{color:#e6e7e3;font-weight:700}
+  .lg-r{font-size:12px;color:#a9ada5;margin-top:10px;line-height:1.5}
+  .lg-r b{color:#e6e7e3}
+  .lg-pod{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .lg-c{position:relative;background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--c);border-radius:14px;padding:16px 14px 12px}
+  .lg-c.eu{box-shadow:0 0 0 2px var(--c) inset}
+  .lg-pos{position:absolute;top:10px;right:12px;font-family:var(--f-titulo,'Oswald',sans-serif);font-size:24px;font-weight:700;color:var(--c)}
+  .lg-seu{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:1px;background:var(--c);color:#0e1110;border-radius:20px;padding:2px 8px;margin-bottom:8px}
+  .lg-nm{font-family:var(--f-titulo,'Oswald',sans-serif);text-transform:uppercase;font-size:16px;font-weight:600;letter-spacing:.03em}
+  .lg-lm{font-size:11.5px;color:var(--tx3);font-style:italic}
+  .lg-pt{margin:14px 0 10px}
+  .lg-pt b{display:block;font-family:var(--f-titulo,'Oswald',sans-serif);font-size:38px;line-height:1;color:var(--c)}
+  .lg-pt small{font-size:11.5px;color:var(--tx3)}
+  .lg-st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:10.5px;color:var(--tx3)}
+  .lg-st div{background:var(--bg);border-radius:9px;padding:7px 2px}
+  .lg-st b{display:block;font-size:15px;color:var(--tx)}
+  .lg-mb{font-size:11.5px;color:var(--tx3);margin-top:9px;text-align:center}
+  .lg-m{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid var(--bd);font-size:13px}
+  .lg-m:first-of-type{border-top:0}
+  .lg-m.eu{background:rgba(201,168,60,.08);border-radius:8px}
+  .lg-mi{width:24px;height:24px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:var(--tx3);flex-shrink:0}
+  .lg-mn{flex:1;font-weight:600}
+  .lg-m span:not(.lg-mn):not(.lg-mi){color:var(--tx3);font-size:12px}
+  .lg-m b{min-width:64px;text-align:right}
+  .lg-como{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  .lg-como div{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;font-size:12px;color:var(--tx2);text-align:center}
+  .lg-como b{display:block;font-family:var(--f-titulo,'Oswald',sans-serif);font-size:20px;color:var(--ouro)}
+  .lg-como small{display:block;color:var(--tx4);font-size:10.5px;margin-top:2px}
+  .lg-r,.lg-b,.lg-lm,.lg-pt small,.lg-st,.lg-mb,.lg-m,.lg-como div,.lg-v{font-family:var(--f-texto,'Inter',sans-serif);letter-spacing:0}
+  @media (max-width:760px){.lg-pod{grid-template-columns:1fr}.lg-como{grid-template-columns:1fr 1fr}.lg-b{grid-template-columns:92px 1fr 40px}}
 </style>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#0e1110">
@@ -470,6 +511,7 @@
     <div class="side-sep"></div>
     <div class="nav-i" data-s="sequencia" onclick="irSecao('sequencia')"><span class="nav-ic">🔥</span>Ofensiva</div>
     <div class="nav-i" data-s="revisoes" onclick="irSecao('revisoes')"><span class="nav-ic">🔁</span>Revisões<span class="nav-bd" id="bd-rev" style="display:none"></span></div>
+    <div class="nav-i" data-s="liga" onclick="irSecao('liga')"><span class="nav-ic">⚔️</span>Liga</div>
     <div class="nav-i" data-s="desempenho" onclick="irSecao('desempenho')"><span class="nav-ic">📊</span>Desempenho</div>
     <div class="nav-i" data-s="avisos" onclick="irSecao('avisos')"><span class="nav-ic">🔔</span>Avisos<span class="nav-bd" id="bd-av" style="display:none"></span></div>
     <div class="side-sep"></div>
@@ -524,6 +566,7 @@
         <div id="diretrizes"></div>
         <div id="pausa-box"></div>
         <div id="ofensiva-home"></div>
+        <div id="liga-home"></div>
         <div id="meta-turma"></div>
         <div id="rotina-hoje"></div>
         <div id="hoje-box"></div>
@@ -581,6 +624,12 @@
         <div class="sechead"><div><div class="h2">Revisões 1-7-30</div><div class="h2s">Revise cada assunto 1, 7 e 30 dias depois da teoria. É o que fixa o conteúdo para a prova.</div></div>
           <button class="btn" onclick="abrirEstudoExterno()">📝 Estudei fora</button></div>
         <div id="rev-box"></div>
+      </section>
+
+      <!-- LIGA J365 -->
+      <section class="sec" id="sec-liga">
+        <div class="sechead"><div><div class="h2">Liga J365</div><div class="h2s">Três pelotões, uma semana, um vencedor. Cada hora e cada questão sua contam para o seu time.</div></div></div>
+        <div id="liga-box"></div>
       </section>
 
       <!-- DESEMPENHO -->
@@ -674,6 +723,7 @@
 
 <script src="config.js"></script>
 <script src="comum.js"></script>
+<script src="conquistas.js"></script>
 <script src="desempenho.js"></script>
 <script src="estrategia.js"></script>
 <script src="relatorio-ciclo.js"></script>
@@ -725,6 +775,7 @@ function irSecao(s){
   document.getElementById('btn-hoje').style.display=(s==='cronograma')?'block':'none'
   if(s==='sequencia'){renderStreak();renderConquistas()}
   if(s==='revisoes')renderRevisoes()
+  if(s==='liga')renderLiga()
   if(s==='desempenho')renderDesempenho()
   if(s==='avisos')renderAvisos()
   if(s==='perfil')renderPerfil()
@@ -885,6 +936,7 @@ async function init(){
   carregarRotina()
   carregarConquistas()
   carregarMetaTurma()
+  carregarLiga()
   carregarRevMarcas()
   carregarLeisC()
   checarAvisos()
@@ -895,7 +947,7 @@ async function init(){
   else if(qs.get('carga')==='1')setTimeout(abrirCarga,500)
   else if(qs.get('teoria')==='1')setTimeout(abrirJaVistas,500)
   else if(location.hash==='#extras'&&_mentor)setTimeout(function(){gerenciarExtras(null)},400)
-  else if(['desempenho','avisos','perfil','sequencia','revisoes'].indexOf(location.hash.replace('#',''))>=0)irSecao(location.hash.replace('#',''))
+  else if(['desempenho','avisos','perfil','sequencia','revisoes','liga'].indexOf(location.hash.replace('#',''))>=0)irSecao(location.hash.replace('#',''))
   else if(checarJaVistas()){}
   else if(!_mentor){
     // o relatorio de 21 dias vem ANTES do fechamento do dia e da Missao de hoje
@@ -1039,7 +1091,7 @@ function proxima(a){
   for(let i=0;i<ds.length;i++)if(ds[i]>=a)return ds[i]
   return ds.length?ds[ds.length-1]:a
 }
-function desenhar(){renderDiretrizes();renderPausa();renderOfensivaHome();renderMetaTurma();renderPrevisao();renderHoje();renderStrip();renderHero();renderAtraso();renderBoard();renderCal();renderLegenda()}
+function desenhar(){renderDiretrizes();renderPausa();renderOfensivaHome();renderLigaHome();renderMetaTurma();renderPrevisao();renderHoje();renderStrip();renderHero();renderAtraso();renderBoard();renderCal();renderLegenda()}
 
 function renderDiretrizes(){
   const box=document.getElementById('diretrizes')
@@ -1329,42 +1381,7 @@ function renderStreak(){
 }
 
 /* ---------- CONQUISTAS (medalhas por constancia e volume de treino) ---------- */
-const CONQ=[
-  {cat:'questoes',nome:'Questões resolvidas',un:'questões',ic:'mira',niv:[[100,'Recruta do banco'],[500,'Atirador'],[1000,'Um monstro'],[2500,'Artilheiro'],[5000,'Lenda do banco']]},
-  {cat:'acertos',nome:'Acertos',un:'acertos',ic:'alvo',niv:[[100,'Pontaria'],[500,'Sniper'],[2000,'Atirador de elite']]},
-  {cat:'ofensiva',nome:'Recorde de ofensiva',un:'dias',ic:'chama',niv:[[7,'Uma semana firme'],[30,'Um mês sem falhar'],[100,'Cem dias'],[365,'J365']]},
-  {cat:'sessoes',nome:'Sessões concluídas',un:'sessões',ic:'check',niv:[[1,'Primeira missão'],[50,'Em operação'],[200,'Veterano de campo']]},
-  {cat:'horas',nome:'Horas de estudo',un:'h',ic:'relogio',niv:[[10,'Foco'],[50,'Foco de aço'],[200,'Inabalável']]},
-  {cat:'missoes',nome:'Missões do dia cumpridas',un:'dias',ic:'bandeira',niv:[[7,'Semana cumprida'],[30,'Mês de disciplina'],[100,'Cem missões']]},
-  {cat:'simulados',nome:'Simulados feitos',un:'simulados',ic:'escudo',niv:[[1,'Batismo de fogo'],[5,'Pronto para a prova'],[20,'Prova de fogo']]},
-  {cat:'flashcards',nome:'Cartões estudados',un:'cartões',ic:'cartas',niv:[[50,'Memória ativa'],[200,'Memória de elefante'],[600,'Banco de memória']]},
-  {cat:'caderno',nome:'Anotações no caderno de erros',un:'anotações',ic:'caderno',niv:[[10,'Aprendendo com o erro'],[50,'Erro vira acerto']]},
-  {cat:'lei_voltas',nome:'Voltas completas na lei seca',un:'voltas',ic:'balanca',niv:[[1,'Letra da lei'],[10,'Legalista']]},
-  {cat:'redacoes',nome:'Redações enviadas',un:'redações',ic:'caneta',niv:[[1,'Primeira redação'],[5,'Redator'],[15,'Pena afiada']]}
-]
 let _conq=null
-const ICONQ={
-  mira:'<circle cx="30" cy="24" r="9"/><path d="M30 11v6M30 31v6M17 24h6M37 24h6"/><circle cx="30" cy="24" r="1.6" fill="currentColor"/>',
-  alvo:'<circle cx="30" cy="24" r="10"/><circle cx="30" cy="24" r="5.5"/><circle cx="30" cy="24" r="1.8" fill="currentColor"/>',
-  chama:'<path d="M30 12c4 5 9 8 9 15a9 9 0 0 1-18 0c0-4 2-6 4-8 0 3 1 5 3 6-1-5 0-9 2-13z"/>',
-  check:'<circle cx="30" cy="24" r="10"/><path d="M25 24.5l3.5 3.5 7-7.5"/>',
-  relogio:'<circle cx="30" cy="25" r="10"/><path d="M30 19v6l4 3M27 12h6"/>',
-  bandeira:'<path d="M23 35V13M23 14h14l-3 5 3 5H23"/>',
-  escudo:'<path d="M30 12l9 3v8c0 6-4 10-9 12-5-2-9-6-9-12v-8z"/><path d="M26 24l3 3 5-6"/>',
-  cartas:'<rect x="21" y="15" width="13" height="18" rx="1.5"/><path d="M27 13h10a1.5 1.5 0 0 1 1.5 1.5V31"/>',
-  caderno:'<rect x="22" y="12" width="16" height="23" rx="1.5"/><path d="M26 18h8M26 22h8M26 26h5"/>',
-  balanca:'<path d="M30 12v22M24 34h12M21 16h18M21 16l-4 9h8zM39 16l-4 9h8z"/>',
-  caneta:'<path d="M22 35l2-7 12-12 5 5-12 12zM34 18l5 5"/>'
-}
-function corNivel(i,n){if(n<=1)return '#C9A83C';const t=i/(n-1);return t>=0.99?'#C9A83C':t>=0.5?'#c8ccc5':'#b47a46'}
-function medalha(c,i,feita,cls){
-  const cor=feita?corNivel(i,c.niv.length):'#4a5048',v=c.niv[i][0]
-  const num=c.un==='h'?v+'h':v>=1000?(v/1000)+'mil':String(v)
-  return '<svg viewBox="0 0 60 64" class="'+(cls||'')+'" style="color:'+cor+'"><path d="M8 4h44v42L30 60 8 46z" fill="'+(feita?'#171c18':'#121614')+'" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>'
-    +(feita?'<path d="M13 9h34" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/>':'')
-    +'<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,1)">'+ICONQ[c.ic]+'</g>'
-    +'<text x="30" y="49" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" font-family="Oswald,Arial Narrow,sans-serif" letter-spacing=".5">'+num+'</text></svg>'
-}
 function valConq(cat){if(cat==='ofensiva'){try{return calcStreak().melhor}catch(e){return 0}}return Number((_conq||{})[cat]||0)}
 function listaConquistas(){
   const out=[]
@@ -1392,6 +1409,9 @@ async function carregarConquistas(){
     if(antes!==null&&!_mentor){const a=JSON.parse(antes);const novas=listaConquistas().filter(function(x){return x.feita&&a.indexOf(x.id)<0})
       if(novas.length)toast('🏅 Nova conquista: '+novas[novas.length-1].nome+(novas.length>1?' (e mais '+(novas.length-1)+')':'')+'!')}
     localStorage.setItem(chave,JSON.stringify(feitas))
+    if(!_mentor&&feitas.length&&sessionStorage.getItem('conq_reg_'+_alunoId)!==String(feitas.length)){
+      _supabase.rpc('registrar_conquistas',{p_ids:feitas}).then(function(r){if(!r.error)sessionStorage.setItem('conq_reg_'+_alunoId,String(feitas.length))},function(){})
+    }
   }catch(e){}
   renderOfensivaHome()
   if(document.getElementById('conq-box')&&document.getElementById('sec-sequencia')&&document.getElementById('sec-sequencia').classList.contains('on'))renderConquistas()
@@ -1560,6 +1580,7 @@ async function exSalvar(){
   if(r.error){
     bt.disabled=false
     const msg=String(r.error.message||r.error)
+    if(msgLimite(msg))return erro(msgLimite(msg))
     return erro(/function|schema cache|PGRST202/i.test(msg)?(_mentor?'Rode o arquivo atualizacao-estudo-externo-e-revisoes.sql no Supabase.':'Ainda nao liberado. Avise o seu mentor.'):'Nao foi possivel registrar: '+msg)
   }
   try{localStorage.setItem('ex_obs_'+_alunoId,String(_ex.obs||''))}catch(e){}
@@ -1786,6 +1807,92 @@ function renderMetaTurma(){
     +'<div class="mt-r">'+m.estudaram+' de '+m.alunos+' patrulheiros ja estudaram esta semana · <b>sua parte: '+n(m.minhas_questoes)+' questoes e '+String(m.minhas_horas).replace('.',',')+' h</b></div></div>'
 }
 
+/* ---------- LIMITE DE 12 H POR DIA ----------
+   Ninguem estuda mais de 12 h num dia: o banco recusa concluir alem disso e,
+   nas estatisticas, cada dia antigo conta no maximo 12 h. */
+const LIM_DIA=720
+function minDia(k,excetoId){return _sessoes.concat(_extras||[]).filter(function(s){return s.concluida&&s.data===k&&s.id!==excetoId}).reduce(function(a,s){return a+(s.tempo_minutos||0)},0)}
+function minCap(lista){const d={};lista.forEach(function(s){if(s.concluida)d[s.data]=(d[s.data]||0)+(s.tempo_minutos||0)});return Object.keys(d).reduce(function(a,k){return a+Math.min(LIM_DIA,d[k])},0)}
+function msgLimite(e){const m=String((e&&e.message)||e||'');return m.indexOf('LIMITE_12H')>=0?m.replace(/^.*LIMITE_12H:\s*/,''):null}
+function avisarLimite(k,ja){
+  alert('⏱️ Limite de 12 h de estudo por dia.\n\n'+(_mentor?'O aluno':'Voce')+' ja tem '+dur(ja)+' concluidas '+(k===hojeStr()?'hoje':'em '+dBr(k))+'.\n\nSe estudou menos tempo em alguma sessao, ajuste o tempo dela (toque na sessao) antes de concluir esta. Estudo de verdade, para o placar ser justo para todos.')
+}
+
+/* ---------- LIGA J365 (times) ---------- */
+let _liga=null,_ligaErro=false,_ligaNovo=false
+async function carregarLiga(){
+  try{
+    if(!_mentor){
+      const tinha=localStorage.getItem('liga_t_'+_alunoId)
+      const e=await _supabase.rpc('liga_entrar')
+      if(e.error){_ligaErro=true;return}
+      if(e.data&&!tinha){try{localStorage.setItem('liga_t_'+_alunoId,String(e.data))}catch(x){};_ligaNovo=true}
+      if(!e.data){_liga=null;renderLigaHome();return}
+    }
+    const r=await _supabase.rpc('liga_placar',{})
+    if(r.error||!r.data){_ligaErro=true;return}
+    _liga=r.data
+  }catch(e){_ligaErro=true;return}
+  renderLigaHome()
+  if(_secAtual==='liga')renderLiga()
+  if(_ligaNovo){_ligaNovo=false;const t=meuTimeLiga();if(t)toast('⚔️ Voce foi convocado para o '+t.nome+'! Cada hora e cada questao sua contam para o time.')}
+}
+function meuTimeLiga(){return _liga&&_liga.times?_liga.times.find(function(t){return t.id===_liga.meu_time}):null}
+function ligaOrdem(){return (_liga.times||[]).slice().sort(function(a,b){return b.media-a.media||b.pontos-a.pontos})}
+function escudoTime(t,tam){
+  const l=String(t.nome||'?').replace(/^pelot[aã]o\s+/i,'').charAt(0).toUpperCase()
+  return '<svg viewBox="0 0 40 44" width="'+tam+'" height="'+Math.round(tam*1.1)+'" style="flex-shrink:0"><path d="M4 3h32v26L20 41 4 29z" fill="'+t.cor+'22" stroke="'+t.cor+'" stroke-width="2.5" stroke-linejoin="round"/>'
+    +'<text x="20" y="27" text-anchor="middle" font-size="17" font-weight="700" fill="'+t.cor+'" font-family="Oswald,Arial Narrow,sans-serif">'+esc(l)+'</text></svg>'
+}
+function nomeTime(t){return String(t.nome||'').replace(/Pelotao/,'Pelotão')}
+function renderLigaHome(){
+  const box=document.getElementById('liga-home'); if(!box)return
+  const t=meuTimeLiga()
+  if(!_liga||_liga.ativa===false||!t||_mentor){box.innerHTML='';return}
+  const ord=ligaOrdem(), pos=ord.findIndex(function(x){return x.id===t.id})+1, max=Math.max(1,ord[0].media)
+  const lider=ord[0], falta=lider.id!==t.id?lider.media-t.media:null
+  box.innerHTML='<div class="lg" onclick="irSecao(\'liga\')" style="--c:'+t.cor+'"><div class="lg-h">'+escudoTime(t,34)
+    +'<div style="flex:1;min-width:0"><div class="lg-k">'+esc(_liga.nome||'Liga J365')+' · semana '+dBr(_liga.inicio)+' a '+dBr(_liga.fim)+'</div>'
+    +'<div class="lg-t">'+esc(nomeTime(t))+' <span>'+pos+'º lugar</span></div></div><div class="lg-v">Ver liga ›</div></div>'
+    +ord.map(function(x){return '<div class="lg-b'+(x.id===t.id?' eu':'')+'"><span>'+esc(nomeTime(x))+'</span><div><i style="width:'+Math.max(2,Math.round(x.media/max*100))+'%;background:'+x.cor+'"></i></div><b>'+x.media+'</b></div>'}).join('')
+    +'<div class="lg-r">Placar = média de pontos por integrante. '+(_liga.eu?'Você somou <b>'+_liga.eu.p+' pts</b> esta semana. ':'')
+    +(falta!==null?'Faltam <b>'+falta+' pts por integrante</b> para o '+esc(nomeTime(lider))+'.':(t.media>0?'<b>Seu time lidera!</b> Não deixe ninguém encostar.':'Comece a pontuar hoje.'))+'</div></div>'
+}
+function renderLiga(){
+  const box=document.getElementById('liga-box'); if(!box)return
+  if(!_liga){box.innerHTML='<div class="painel"><div class="esc-t">Liga J365</div><div class="esc-s">'+(_ligaErro?'A Liga ainda nao foi liberada. Avise o seu mentor.':'A Liga ainda nao comecou. Quando o mentor abrir a temporada, voce sera sorteado para um dos pelotoes.')+'</div></div>';return}
+  if(_liga.ativa===false&&!_mentor){box.innerHTML='<div class="painel"><div class="esc-t">Liga J365</div><div class="esc-s">A Liga esta pausada pelo mentor.</div></div>';return}
+  const ord=ligaOrdem(), meu=_liga.meu_time, n=function(v){return Number(v||0).toLocaleString('pt-BR')}
+  const dias=diasEntre(hojeStr(),_liga.fim)
+  let h='<div class="lg-pod">'+ord.map(function(t,i){
+    const pct=t.questoes?Math.round(t.acertos/t.questoes*100):0
+    return '<div class="lg-c'+(t.id===meu?' eu':'')+'" style="--c:'+t.cor+'"><div class="lg-pos">'+(i+1)+'º</div>'+(t.id===meu?'<div class="lg-seu">SEU TIME</div>':'')
+      +'<div style="display:flex;gap:10px;align-items:center">'+escudoTime(t,40)+'<div style="min-width:0"><div class="lg-nm">'+esc(nomeTime(t))+'</div><div class="lg-lm">'+esc(t.lema||'')+'</div></div></div>'
+      +'<div class="lg-pt"><b>'+n(t.media)+'</b><small>pts por integrante</small></div>'
+      +'<div class="lg-st"><div><b>'+String(t.horas).replace('.',',')+'</b>horas</div><div><b>'+n(t.questoes)+'</b>questões</div><div><b>'+pct+'%</b>acertos</div></div>'
+      +'<div class="lg-mb">'+t.estudaram+' de '+t.membros+' integrantes estudaram esta semana</div></div>'
+  }).join('')+'</div>'
+  const t=meuTimeLiga()
+  if(t&&t.top){
+    h+='<div class="painel" style="margin-top:14px;--c:'+t.cor+'"><div class="esc-t" style="font-size:15px">'+esc(nomeTime(t))+' · placar interno</div>'
+      +'<div class="esc-s" style="margin-bottom:8px">Quem mais está carregando o time nesta semana.</div>'
+      +t.top.map(function(x,i){return '<div class="lg-m'+(x.eu?' eu':'')+'"><span class="lg-mi">'+(i+1)+'</span><span class="lg-mn">'+esc(x.nome)+(x.eu?' (você)':'')+'</span><span>'+String(x.h).replace('.',',')+' h · '+n(x.q)+' q</span><b>'+n(x.p)+' pts</b></div>'}).join('')+'</div>'
+  }
+  if(_mentor&&!t){
+    h+='<div class="esc-s" style="margin-top:12px;text-align:center">Visão do mentor: os integrantes de cada time ficam em Painel → Liga J365.</div>'
+  }
+  h+='<div class="painel" style="margin-top:14px"><div class="esc-t" style="font-size:15px">Como pontua</div><div class="lg-como">'
+    +'<div><b>10 pts</b>por hora de estudo<small>(no máximo 12 h por dia)</small></div>'
+    +'<div><b>1 pt</b>por questão resolvida<small>(no máximo 300 por dia)</small></div>'
+    +'<div><b>+1 pt</b>por questão certa<small>(acertar vale o dobro)</small></div>'
+    +'<div><b>Média</b>por integrante<small>(time maior não leva vantagem)</small></div></div>'
+    +'<div class="esc-s" style="margin-top:10px">A semana vai de segunda a domingo'+(dias>0?' · faltam '+dias+' dia(s)':' · último dia')+'. Vale o que você estuda no cronograma, as questões da plataforma e o estudo de fora registrado.</div></div>'
+  const hist=(_liga.historico||[]).filter(function(x){return x.vencedor})
+  if(hist.length)h+='<div class="painel" style="margin-top:14px"><div class="esc-t" style="font-size:15px">Últimas semanas</div>'
+    +hist.map(function(x){const v=x.vencedor;return '<div class="lg-m"><span class="lg-mn">Semana de '+dBr(x.inicio)+'</span><span style="color:'+v.cor+';font-weight:700">🏆 '+esc(nomeTime(v))+'</span><b>'+n(v.media)+' pts</b></div>'}).join('')+'</div>'
+  box.innerHTML=h
+}
+
 /* ---------- DESEMPENHO ---------- */
 function statsDisc(){
   const p={}
@@ -1839,7 +1946,7 @@ function renderDesempenho(){
   const q=_sessoes.reduce(function(a,s){return a+(s.questoes_feitas||0)},0)
   const c=_sessoes.reduce(function(a,s){return a+(s.questoes_certas||0)},0)
   const pctQ=q?Math.round(c/q*100):0
-  const min=_sessoes.concat(_extras).filter(function(s){return s.concluida}).reduce(function(a,s){return a+(s.tempo_minutos||0)},0)
+  const min=minCap(_sessoes.concat(_extras))
   const pctP=total?Math.round(feitas/total*100):0
   const diasCad={}, diasEst={}
   _sessoes.concat(_extras).forEach(function(s){ if(s.concluida)diasEst[s.data]=true; if(s.caderno_erros_lido)diasCad[s.data]=true })
@@ -1880,7 +1987,7 @@ async function exportarPDF(){
   const q=_sessoes.reduce(function(a,s){return a+(s.questoes_feitas||0)},0)
   const c=_sessoes.reduce(function(a,s){return a+(s.questoes_certas||0)},0)
   const pctQ=q?Math.round(c/q*100):0, pctP=total?Math.round(feitas/total*100):0
-  const min=_sessoes.filter(function(s){return s.concluida}).reduce(function(a,s){return a+(s.tempo_minutos||0)},0)
+  const min=minCap(_sessoes)
   const st=calcStreak()
 
   doc.setFillColor(16,40,64);doc.rect(0,0,210,38,'F')
@@ -2248,10 +2355,25 @@ async function excluirExtra(id){
 async function toggleSessao(id){
   const s=acharSessao(id); if(!s)return
   if(s.externo){abrirSessao(id);return}
+  if(!s.concluida){
+    // vai concluir: no maximo 12 h por dia; sessao de um dia futuro conta hoje (foi estudada hoje)
+    const hj=hojeStr(), alvo=s.data>hj?hj:s.data, ja=minDia(alvo,s.id)
+    if(ja+(s.tempo_minutos||0)>LIM_DIA){avisarLimite(alvo,ja);return}
+    if(alvo!==s.data){
+      const de=s.data
+      const r0=await _supabase.from('sessoes_estudo').update({concluida:true,data:alvo,ordem:proximaOrdem(alvo)}).eq('id',id)
+      if(r0.error){alert(msgLimite(r0.error)||('Nao foi possivel salvar: '+r0.error.message));return}
+      if(s.tipo==='teoria'&&s.topico_id&&!s.parcial)await marcarEdital(s.topico_id,true)
+      logar('concluiu','Concluiu hoje uma sessao que estava marcada para '+dBr(de)+': '+s.topico+' ('+s.disciplina+')')
+      await recarregar()
+      toast('✅ Sessao concluida hoje (estava marcada para '+dBr(de)+'). Conta no dia de hoje.')
+      return
+    }
+  }
   s.concluida=!s.concluida
   desenhar()
   const r=await _supabase.from('sessoes_estudo').update({concluida:s.concluida}).eq('id',id)
-  if(r.error){s.concluida=!s.concluida;desenhar();alert('Nao foi possivel salvar: '+r.error.message);return}
+  if(r.error){s.concluida=!s.concluida;desenhar();alert(msgLimite(r.error)||('Nao foi possivel salvar: '+r.error.message));return}
   if(s.tipo==='teoria'&&s.topico_id&&!s.parcial)await marcarEdital(s.topico_id,s.concluida)
   if(_mentor)logar(s.concluida?'concluiu':'desmarcou',(s.concluida?'Marcou como concluida: ':'Desmarcou: ')+s.topico+' ('+s.disciplina+')')
   if(s.concluida&&s.extra){toast('➕ Sessao extra concluida! Bom reforco para '+(_extraNomes[s.concurso_extra]||'o outro concurso')+'.');return}
@@ -2340,9 +2462,12 @@ async function salvarTempoSessao(id){
   const v=parseInt(document.getElementById('ms-num').value)||60
   const m=document.getElementById('ms-msg')
   if(v<5){m.style.color='#f07171';m.textContent='Tempo minimo de 5 minutos.';return}
+  const s0=acharSessao(id)
+  if(v>480){m.style.color='#f07171';m.textContent='Uma sessao vale no maximo 8 h.';return}
+  if(s0&&s0.concluida){const ja=minDia(s0.data,id);if(ja+v>LIM_DIA){m.style.color='#f07171';m.textContent='Passa do limite de 12 h no dia: ja ha '+dur(ja)+' em outras sessoes concluidas. Maximo para esta: '+dur(Math.max(0,LIM_DIA-ja))+'.';return}}
   m.style.color='var(--tx3)';m.textContent='Salvando...'
   const r=await _supabase.from('sessoes_estudo').update({tempo_minutos:v}).eq('id',id)
-  if(r.error){m.style.color='#f07171';m.textContent='Erro ao salvar.';return}
+  if(r.error){m.style.color='#f07171';m.textContent=msgLimite(r.error)||'Erro ao salvar.';return}
   const s=acharSessao(id)
   if(s)s.tempo_minutos=v
   m.style.color='#6ddba0';m.textContent='Tempo atualizado para '+dur(v)+'.'
@@ -2560,6 +2685,11 @@ async function adiantar(k){
   const cand=_sessoes.filter(function(s){return !s.concluida&&s.data>k})
     .sort(function(a,b){return a.data.localeCompare(b.data)||(a.ordem||0)-(b.ordem||0)}).slice(0,qtd)
   if(!cand.length){ajMsg('Nao ha sessoes futuras para adiantar.','#e8b04b');return}
+  // o dia nao pode passar de 12 h planejadas
+  let carga=(_porData[k]||[]).reduce(function(a,s){return a+(s.tempo_minutos||0)},0)
+  const cabe=[];cand.forEach(function(c){if(carga+(c.tempo_minutos||0)<=LIM_DIA){cabe.push(c);carga+=c.tempo_minutos||0}})
+  if(!cabe.length){ajMsg('Este dia ja tem '+dur(carga)+' de estudo. O limite e de 12 h por dia.','#e8b04b');return}
+  if(cabe.length<cand.length){cand.length=0;cabe.forEach(function(c){cand.push(c)})}
   ajMsg('Movendo '+cand.length+' sessao(oes)...','var(--tx3)')
   let ord=proximaOrdem(k)
   for(let i=0;i<cand.length;i++){

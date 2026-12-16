@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liga J365 — Mentor</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.setAttribute("data-tema",localStorage.getItem("tema")||"escuro")</script>
+<style>
+  .caixa{border-radius:10px;padding:11px 13px;margin:10px 0;font-size:13px;line-height:1.55}
+  .caixa.erro{background:rgba(240,113,113,.1);border:1px solid rgba(240,113,113,.5)}
+  .caixa.ok{background:rgba(77,201,138,.1);border:1px solid rgba(77,201,138,.5)}
+  .lin{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .lin label{color:var(--tx3);font-size:11.5px;display:block;margin-bottom:3px}
+  .lin input{margin:0}
+  .lin button{width:auto;margin:0;padding:9px 14px;font-size:13px}
+  .sw{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700}
+  .sw input{width:20px;height:20px;margin:0;accent-color:var(--ouro)}
+  .tms{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .tm{background:var(--card2);border:1px solid var(--bd);border-top:4px solid var(--c);border-radius:12px;padding:12px}
+  .tm-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .tm-n{font-family:'Oswald',sans-serif;font-size:17px;text-transform:uppercase;color:var(--c)}
+  .tm-p{font-family:'Oswald',sans-serif;font-size:26px;color:var(--c)}
+  .tm-s{color:var(--tx3);font-size:12px;margin:2px 0 8px}
+  .mb{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--bd);font-size:12.5px}
+  .mb{flex-wrap:wrap}
+  .mb .n{flex:1 1 100%;font-weight:600}
+  .mb span:nth-child(2){flex:1}
+  .mb .p{font-weight:700;min-width:56px;text-align:right}
+  .mb select{width:auto;margin:0;padding:3px 6px;font-size:11.5px;min-height:0}
+  .ed{display:grid;grid-template-columns:1.2fr 70px 2fr 60px auto;gap:8px;align-items:center;margin-bottom:8px}
+  .ed input{margin:0}
+  .ed input[type=color]{height:38px;padding:2px}
+  .ed button{width:auto;margin:0;padding:8px 12px;font-size:12.5px}
+  @media (max-width:640px){.ed{grid-template-columns:1fr 60px}.ed>*:nth-child(3){grid-column:1/-1}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <div><h2>Liga J365</h2><div style="color:var(--tx3);font-size:13px">Times (pelotões) que competem por semana: horas de estudo, questões e acertos</div></div>
+    <button onclick="location.href='admin.html'" style="width:auto;padding:8px 14px">Painel Admin</button>
+  </header>
+  <div id="aviso" class="caixa erro" style="display:none"></div>
+
+  <div class="card">
+    <div class="lin" style="justify-content:space-between">
+      <label class="sw" style="margin:0"><input type="checkbox" id="ativa" onchange="salvarConfig()"> Liga ativa (os alunos veem e pontuam)</label>
+      <div class="lin"><div><label>Nome da liga</label><input id="nome" style="width:200px"></div><button onclick="salvarConfig()">Salvar</button></div>
+    </div>
+    <div style="color:var(--tx3);font-size:12.5px;line-height:1.55;margin-top:10px">Ao ativar, cada aluno é sorteado para o time com menos integrantes quando abre a plataforma. Você também pode sortear todos agora.
+      Pontos por aluno na semana: <b>10 por hora</b> (máx. 12 h/dia) + <b>1 por questão</b> (máx. 300/dia) + <b>1 extra por questão certa</b>. Placar do time = <b>média por integrante</b>.</div>
+    <div class="lin" style="margin-top:12px">
+      <button onclick="sortear(false,this)">🎲 Sortear quem ainda não tem time</button>
+      <button style="background:transparent;border:1px solid var(--bd2);color:var(--tx2)" onclick="sortear(true,this)">🔀 Refazer o sorteio de todos (equilibrado)</button>
+      <span id="sem" style="color:var(--tx3);font-size:12.5px"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 4px">Placar da semana <span id="sem-d" style="color:var(--tx3);font-size:13px;font-weight:500"></span></h3>
+    <div style="color:var(--tx3);font-size:12.5px;margin-bottom:10px">Integrantes com acesso ativo. Para trocar alguém de time, use o seletor ao lado do nome.</div>
+    <div class="tms" id="placar">Carregando...</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px">Times</h3>
+    <div id="times"></div>
+    <button style="width:auto;padding:8px 14px;background:transparent;border:1px solid var(--bd2);color:var(--tx2)" onclick="novoTime()">+ Adicionar time</button>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="comum.js"></script>
+<script>
+let _times=[],_pl=null
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function n(v){return Number(v||0).toLocaleString('pt-BR')}
+function dBr(k){return k?k.slice(8,10)+'/'+k.slice(5,7):''}
+function aviso(m,ok){const a=document.getElementById('aviso');a.className='caixa '+(ok?'ok':'erro');a.innerHTML=m;a.style.display='block';if(ok)setTimeout(function(){a.style.display='none'},3000)}
+async function carregar(){
+  const c=await _supabase.from('liga_config').select('*').eq('id',1).maybeSingle()
+  if(c.error){aviso('⚠️ Rode primeiro no Supabase o arquivo <b>supabase/atualizacao-limite-ligas-conquistas.sql</b>.');document.getElementById('placar').innerHTML='';return}
+  document.getElementById('ativa').checked=!!(c.data&&c.data.ativa)
+  document.getElementById('nome').value=(c.data&&c.data.nome)||'Liga J365'
+  const t=await _supabase.from('liga_times').select('*').order('ordem');_times=t.data||[]
+  listarTimes()
+  const r=await _supabase.rpc('liga_placar',{})
+  if(r.error){aviso(esc(r.error.message));return}
+  _pl=r.data
+  document.getElementById('sem-d').textContent='· '+dBr(_pl.inicio)+' a '+dBr(_pl.fim)
+  const ord=(_pl.times||[]).slice().sort(function(a,b){return b.media-a.media})
+  const membros=ord.reduce(function(a,x){return a+x.membros},0)
+  const al=await _supabase.from('alunos').select('id,data_expiracao,bloqueado_inatividade')
+  const hoje=new Date().toISOString().slice(0,10)
+  const ativos=(al.data||[]).filter(function(a){return !a.bloqueado_inatividade&&(!a.data_expiracao||a.data_expiracao>=hoje)}).length
+  document.getElementById('sem').textContent=membros+' aluno(s) nos times'+(ativos>membros?' · cerca de '+(ativos-membros)+' ativo(s) ainda sem time (entram sozinhos ao abrir a plataforma)':'')
+  document.getElementById('placar').innerHTML=ord.length?ord.map(function(x,i){
+    const pct=x.questoes?Math.round(x.acertos/x.questoes*100):0
+    return '<div class="tm" style="--c:'+x.cor+'"><div class="tm-h"><span class="tm-n">'+(i+1)+'º · '+esc(x.nome)+'</span><span class="tm-p">'+n(x.media)+'</span></div>'
+      +'<div class="tm-s">pts por integrante · '+String(x.horas).replace('.',',')+' h · '+n(x.questoes)+' questões · '+pct+'% acertos · '+x.estudaram+'/'+x.membros+' estudaram</div>'
+      +(x.top||[]).map(function(m){return '<div class="mb"><span class="n">'+esc(m.nome)+'</span><span style="color:var(--tx3)">'+String(m.h).replace('.',',')+'h · '+n(m.q)+'q</span><span class="p">'+n(m.p)+'</span>'
+        +'<select onchange="mover(\''+m.id+'\',this.value)">'+_times.filter(function(t){return t.ativo}).map(function(t){return '<option value="'+t.id+'"'+(t.id===x.id?' selected':'')+'>'+esc(t.nome)+'</option>'}).join('')+'</select></div>'}).join('')
+      +((x.top||[]).length?'':'<div style="color:var(--tx3);font-size:12.5px">Sem integrantes.</div>')+'</div>'
+  }).join(''):'<div style="color:var(--tx3)">Nenhum time ativo.</div>'
+}
+function listarTimes(){
+  document.getElementById('times').innerHTML=_times.map(function(t){
+    return '<div class="ed"><input id="tn-'+t.id+'" value="'+esc(t.nome)+'"><input type="color" id="tc-'+t.id+'" value="'+esc(t.cor)+'"><input id="tl-'+t.id+'" value="'+esc(t.lema||'')+'" placeholder="Lema"><label class="sw" style="font-size:12px"><input type="checkbox" id="ta-'+t.id+'"'+(t.ativo?' checked':'')+'>ativo</label><button onclick="salvarTime('+t.id+')">Salvar</button></div>'
+  }).join('')
+}
+async function salvarConfig(){
+  const r=await _supabase.from('liga_config').update({ativa:document.getElementById('ativa').checked,nome:document.getElementById('nome').value.trim()||'Liga J365',atualizado_em:new Date().toISOString()}).eq('id',1)
+  if(r.error){aviso(esc(r.error.message));return}
+  aviso(document.getElementById('ativa').checked?'✅ Liga ativa. Os alunos entram sorteados ao abrir a plataforma.':'Liga pausada: os alunos deixam de ver.',true)
+}
+async function salvarTime(id){
+  const r=await _supabase.from('liga_times').update({nome:document.getElementById('tn-'+id).value.trim(),cor:document.getElementById('tc-'+id).value,lema:document.getElementById('tl-'+id).value.trim()||null,ativo:document.getElementById('ta-'+id).checked}).eq('id',id)
+  if(r.error){aviso(esc(r.error.message));return}
+  aviso('✅ Time salvo.',true);carregar()
+}
+async function novoTime(){
+  const r=await _supabase.from('liga_times').insert({nome:'Pelotão Delta',cor:'#e8b04b',lema:'',ordem:_times.length+1,ativo:false})
+  if(r.error){aviso(esc(r.error.message));return}
+  carregar()
+}
+async function mover(aluno,time){
+  const r=await _supabase.from('liga_membros').update({time_id:parseInt(time,10)}).eq('aluno_id',aluno)
+  if(r.error){aviso(esc(r.error.message));return}
+  aviso('✅ Aluno trocado de time.',true);carregar()
+}
+async function sortear(todos,bt){
+  if(todos&&!confirm('Refazer o sorteio de TODOS os alunos ativos? Os times são remontados do zero, equilibrados. A pontuação da semana acompanha cada aluno para o novo time.'))return
+  bt.disabled=true
+  const r=await _supabase.rpc('liga_sortear',{p_todos:todos})
+  bt.disabled=false
+  if(r.error){aviso(esc(r.error.message));return}
+  aviso('✅ '+(r.data||0)+' aluno(s) sorteado(s).',true);carregar()
+}
+async function init(){
+  const { data:{user} }=await _supabase.auth.getUser()
+  if(!user){location.href='index.html';return}
+  carregar()
+}
+init()
+</script>
+<script src="menu-admin.js"></script>
+</body>
+</html>

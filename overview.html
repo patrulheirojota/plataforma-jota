@@ -212,7 +212,8 @@ async function carregar(){
     x.sT++; x.dias[s.data]=1
     if(s.data>=d7)x.s7T++
     if(s.concluida){
-      x.sF++; x.diasFeitos[s.data]=1; x.min+=s.tempo_minutos||0
+      x.sF++; x.diasFeitos[s.data]=1
+      x.minDia=x.minDia||{}; const ja=x.minDia[s.data]||0, soma=Math.min(720,ja+(s.tempo_minutos||0)); x.min+=soma-ja; x.minDia[s.data]=soma
       if(s.data>=d7)x.s7F++
       if(!x.ultimo||s.data>x.ultimo)x.ultimo=s.data
     }

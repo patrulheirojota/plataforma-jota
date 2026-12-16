@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conquistas dos alunos — Mentor</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.setAttribute("data-tema",localStorage.getItem("tema")||"escuro")</script>
+<style>
+  .abas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .aba{width:auto;margin:0;padding:9px 15px;font-size:13px;border-radius:9px;background:var(--card2);color:var(--tx2);border:1px solid var(--bd);font-weight:700;cursor:pointer}
+  .aba.on{background:var(--ouro);color:#0e1110;border-color:var(--ouro)}
+  .aba .q{display:inline-block;min-width:18px;padding:0 5px;border-radius:10px;background:#f07171;color:#fff;font-size:11px;margin-left:5px}
+  .caixa{border-radius:10px;padding:11px 13px;margin:10px 0;font-size:13px;line-height:1.55}
+  .caixa.erro{background:rgba(240,113,113,.1);border:1px solid rgba(240,113,113,.5)}
+  .caixa.ok{background:rgba(77,201,138,.1);border:1px solid rgba(77,201,138,.5)}
+  .filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .filtros input[type=text]{flex:1;min-width:180px;margin:0}
+  .filtros label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--tx2);white-space:nowrap}
+  .filtros label input{width:auto;margin:0}
+  .filtros button{width:auto;margin:0;padding:9px 14px;font-size:13px}
+  .it{display:flex;gap:12px;align-items:center;background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .it svg{width:46px;height:50px;flex-shrink:0}
+  .it .tx{flex:1;min-width:0}
+  .it .nm{font-weight:800;font-size:14px}
+  .it .cq{font-size:13.5px;margin-top:2px}
+  .it .cq b{color:var(--ouro)}
+  .it .sb{color:var(--tx3);font-size:12px;margin-top:2px}
+  .it .bt{width:auto;margin:0;padding:8px 12px;font-size:12.5px;white-space:nowrap}
+  .it .ok{color:var(--ok);font-size:12px;font-weight:700;white-space:nowrap}
+  .msg{width:100%;margin-top:8px}
+  .msg textarea{width:100%;min-height:80px;font-size:13px}
+  .msg .bts{display:flex;gap:6px;margin-top:6px}
+  .msg button{width:auto;margin:0;padding:8px 14px;font-size:13px}
+  .al{display:grid;grid-template-columns:minmax(160px,1.3fr) 80px 2fr auto;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--bd);font-size:13px}
+  .al .n{font-weight:700}
+  .al .c{font-family:'Oswald',sans-serif;font-size:22px;color:var(--ouro);text-align:center}
+  .al .c small{display:block;font-family:Inter,sans-serif;font-size:10.5px;color:var(--tx3)}
+  .al .md{display:flex;gap:4px;flex-wrap:wrap}
+  .al .md svg{width:30px;height:32px}
+  .al a{color:var(--ouro);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
+  .vazio{color:var(--tx3);font-size:13px;text-align:center;padding:18px}
+  @media (max-width:640px){.it{flex-wrap:wrap}.al{grid-template-columns:1fr 60px}.al .md,.al a{grid-column:1/-1}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <div><h2>Conquistas dos alunos</h2><div style="color:var(--tx3);font-size:13px">Medalhas que os alunos desbloquearam. Parabenize: o aviso chega no sino do aluno.</div></div>
+    <button onclick="location.href='admin.html'" style="width:auto;padding:8px 14px">Painel Admin</button>
+  </header>
+  <div id="aviso" class="caixa erro" style="display:none"></div>
+  <div class="abas">
+    <button class="aba on" data-v="novas" onclick="aba('novas')">🎉 Novas conquistas<span class="q" id="q-novas" style="display:none"></span></button>
+    <button class="aba" data-v="quadro" onclick="aba('quadro')">🏅 Quadro dos alunos</button>
+  </div>
+  <div class="card" id="v-novas">
+    <div class="filtros">
+      <input type="text" id="b-novas" placeholder="Buscar aluno" oninput="listarNovas()">
+      <label><input type="checkbox" id="so-pend" checked onchange="listarNovas()"> Só as que faltam parabenizar</label>
+      <select id="per" onchange="listarNovas()" style="width:auto;margin:0"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select>
+      <button onclick="parabenizarTodas(this)">🎉 Parabenizar todas da lista</button>
+    </div>
+    <div id="novas">Carregando...</div>
+  </div>
+  <div class="card" id="v-quadro" style="display:none">
+    <div class="filtros"><input type="text" id="b-quadro" placeholder="Buscar aluno" oninput="listarQuadro()"></div>
+    <div id="quadro"></div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="comum.js"></script>
+<script src="conquistas.js"></script>
+<script>
+let _regs=[],_alunos={}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function prim(n){return String(n||'aluno').trim().split(/\s+/)[0]}
+function quando(d){const x=new Date(d),dd=Math.floor((Date.now()-x)/864e5);return dd<=0?'hoje':dd===1?'ontem':'há '+dd+' dias'}
+function aviso(m,ok){const a=document.getElementById('aviso');a.className='caixa '+(ok?'ok':'erro');a.innerHTML=m;a.style.display='block';if(ok)setTimeout(function(){a.style.display='none'},3000)}
+function aba(v){document.querySelectorAll('.aba').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});document.getElementById('v-novas').style.display=v==='novas'?'block':'none';document.getElementById('v-quadro').style.display=v==='quadro'?'block':'none';if(v==='quadro')listarQuadro()}
+function msgPadrao(r){const c=nomeConquista(r.conquista);return 'Parabéns, '+prim((_alunos[r.aluno_id]||{}).nome)+'! 🏅 Você conquistou a medalha "'+c.nome+'" ('+c.desc+'). Isso é a constância de quem vai ser aprovado. Continue firme! — Jota'}
+function filtradas(){
+  const b=document.getElementById('b-novas').value.trim().toLowerCase(),so=document.getElementById('so-pend').checked
+  const desde=Date.now()-parseInt(document.getElementById('per').value,10)*864e5
+  return _regs.filter(function(r){return !r.inicial&&new Date(r.obtida_em)>=desde&&(!so||!r.parabenizado_em)&&(!b||String((_alunos[r.aluno_id]||{}).nome||'').toLowerCase().indexOf(b)>=0)})
+}
+function listarNovas(){
+  const l=filtradas(),box=document.getElementById('novas')
+  const pend=_regs.filter(function(r){return !r.inicial&&!r.parabenizado_em&&new Date(r.obtida_em)>=Date.now()-30*864e5}).length
+  const q=document.getElementById('q-novas');q.textContent=pend;q.style.display=pend?'inline-block':'none'
+  box.innerHTML=l.length?l.map(function(r,i){
+    const c=nomeConquista(r.conquista),a=_alunos[r.aluno_id]||{}
+    return '<div class="it" id="it-'+i+'">'+(c.c?medalha(c.c,c.i,true,''):'🏅')+'<div class="tx"><div class="nm">'+esc(a.nome||'Aluno')+'</div>'
+      +'<div class="cq">Conquistou <b>'+esc(c.nome)+'</b> · '+esc(c.desc||'')+'</div><div class="sb">'+quando(r.obtida_em)+' · '+new Date(r.obtida_em).toLocaleDateString('pt-BR')+'</div></div>'
+      +(r.parabenizado_em?'<span class="ok">✓ Parabenizado '+new Date(r.parabenizado_em).toLocaleDateString('pt-BR')+'</span>':'<button class="bt" onclick="abrirMsg('+i+')">🎉 Parabenizar</button>')
+      +'<div class="msg" id="mg-'+i+'" style="display:none"></div></div>'
+  }).join(''):'<div class="vazio">'+(_regs.some(function(r){return !r.inicial})?'✅ Nenhuma conquista nova esperando parabéns.':'As conquistas aparecem aqui quando os alunos desbloqueiam medalhas novas (as que já tinham antes desta atualização ficam só no Quadro).')+'</div>'
+}
+function abrirMsg(i){
+  const r=filtradas()[i],b=document.getElementById('mg-'+i)
+  b.style.display='block'
+  b.innerHTML='<textarea id="tx-'+i+'">'+esc(msgPadrao(r))+'</textarea><div class="bts"><button onclick="enviar('+i+',this)">Enviar parabéns</button><button style="background:transparent;border:1px solid var(--bd2);color:var(--tx2)" onclick="document.getElementById(\'mg-'+i+'\').style.display=\'none\'">Cancelar</button></div>'
+}
+async function parabenizar(r,texto){
+  const a=await _supabase.from('avisos').insert({aluno_id:r.aluno_id,titulo:'🏅 Parabéns pela conquista!',mensagem:texto,prioridade:'normal'})
+  if(a.error)throw a.error
+  const u=await _supabase.from('conquistas_registro').update({parabenizado_em:new Date().toISOString()}).eq('aluno_id',r.aluno_id).eq('conquista',r.conquista)
+  if(u.error)throw u.error
+  r.parabenizado_em=new Date().toISOString()
+}
+async function enviar(i,bt){
+  const r=filtradas()[i];bt.disabled=true
+  try{await parabenizar(r,document.getElementById('tx-'+i).value.trim()||msgPadrao(r));aviso('✅ Parabéns enviados para '+esc((_alunos[r.aluno_id]||{}).nome||'o aluno')+'.',true)}
+  catch(e){aviso('Não foi possível enviar: '+esc(e.message));bt.disabled=false;return}
+  listarNovas()
+}
+async function parabenizarTodas(bt){
+  const l=filtradas().filter(function(r){return !r.parabenizado_em})
+  if(!l.length){aviso('Nenhuma conquista pendente na lista.',true);return}
+  if(!confirm('Enviar a mensagem padrão de parabéns para '+l.length+' conquista(s)? Alunos com mais de uma medalha recebem um aviso só.'))return
+  bt.disabled=true
+  // um aviso por aluno, citando todas as medalhas dele
+  const por={};l.forEach(function(r){(por[r.aluno_id]=por[r.aluno_id]||[]).push(r)})
+  let n=0
+  for(const id in por){
+    const rs=por[id],nomes=rs.map(function(r){return '"'+nomeConquista(r.conquista).nome+'"'})
+    const txt=rs.length===1?msgPadrao(rs[0]):'Parabéns, '+prim((_alunos[id]||{}).nome)+'! 🏅 Você conquistou as medalhas '+nomes.slice(0,-1).join(', ')+' e '+nomes[nomes.length-1]+'. Isso é a constância de quem vai ser aprovado. Continue firme! — Jota'
+    try{
+      const a=await _supabase.from('avisos').insert({aluno_id:id,titulo:'🏅 Parabéns pelas conquistas!',mensagem:txt,prioridade:'normal'});if(a.error)throw a.error
+      for(const r of rs){await _supabase.from('conquistas_registro').update({parabenizado_em:new Date().toISOString()}).eq('aluno_id',id).eq('conquista',r.conquista);r.parabenizado_em=new Date().toISOString()}
+      n++
+    }catch(e){aviso('Erro em '+esc((_alunos[id]||{}).nome)+': '+esc(e.message))}
+  }
+  bt.disabled=false;aviso('✅ Parabéns enviados para '+n+' aluno(s).',true);listarNovas()
+}
+function listarQuadro(){
+  const b=document.getElementById('b-quadro').value.trim().toLowerCase(),por={}
+  _regs.forEach(function(r){(por[r.aluno_id]=por[r.aluno_id]||[]).push(r)})
+  const l=Object.keys(por).map(function(id){return {id:id,a:_alunos[id]||{},rs:por[id]}})
+    .filter(function(x){return !b||String(x.a.nome||'').toLowerCase().indexOf(b)>=0})
+    .sort(function(x,y){return y.rs.length-x.rs.length})
+  const total=CONQ.reduce(function(a,c){return a+c.niv.length},0)
+  document.getElementById('quadro').innerHTML=l.length?l.map(function(x){
+    // a medalha mais alta de cada categoria
+    const top={};x.rs.forEach(function(r){const c=nomeConquista(r.conquista);if(c.c&&(!top[c.c.cat]||c.i>top[c.c.cat].i))top[c.c.cat]=c})
+    const ult=x.rs.map(function(r){return r.obtida_em}).sort().pop()
+    return '<div class="al"><div><div class="n">'+esc(x.a.nome||'Aluno')+'</div><div style="color:var(--tx3);font-size:11.5px">última: '+quando(ult)+'</div></div>'
+      +'<div class="c">'+x.rs.length+'<small>de '+total+'</small></div>'
+      +'<div class="md">'+Object.keys(top).map(function(k){const c=top[k];return '<span title="'+esc(c.nome+' · '+c.desc)+'">'+medalha(c.c,c.i,true,'')+'</span>'}).join('')+'</div>'
+      +'<a href="cronograma.html?aluno='+encodeURIComponent(x.id)+'#sequencia">Ver aluno ›</a></div>'
+  }).join(''):'<div class="vazio">Nenhum aluno com conquistas registradas ainda. Elas são registradas quando o aluno abre a plataforma.</div>'
+}
+async function init(){
+  const { data:{user} }=await _supabase.auth.getUser()
+  if(!user){location.href='index.html';return}
+  const a=await _supabase.from('alunos').select('id,nome');(a.data||[]).forEach(function(x){_alunos[x.id]=x})
+  const r=await _supabase.from('conquistas_registro').select('*').order('obtida_em',{ascending:false}).limit(5000)
+  if(r.error){aviso('⚠️ Rode primeiro no Supabase o arquivo <b>supabase/atualizacao-limite-ligas-conquistas.sql</b>.');document.getElementById('novas').innerHTML='';return}
+  _regs=r.data||[]
+  listarNovas()
+}
+init()
+</script>
+<script src="menu-admin.js"></script>
+</body>
+</html>

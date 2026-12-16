@@ -253,8 +253,9 @@ async function resumoAluno(id) {
   const a = (window._todosAlunos || []).find(function (x) { return x.id === id }) || {}
   const out = { horas: 0, questoes: 0, edital: null }
   try {
-    const s = await todasLinhasA(function () { return _supabase.from('sessoes_estudo').select('tempo_minutos,questoes_feitas').eq('aluno_id', id).eq('concluida', true).order('id') })
-    s.forEach(function (x) { out.horas += x.tempo_minutos || 0; out.questoes += x.questoes_feitas || 0 })
+    const s = await todasLinhasA(function () { return _supabase.from('sessoes_estudo').select('tempo_minutos,questoes_feitas,data').eq('aluno_id', id).eq('concluida', true).order('id') })
+    var dia = {}
+    s.forEach(function (x) { var ja = dia[x.data] || 0, soma = Math.min(720, ja + (x.tempo_minutos || 0)); out.horas += soma - ja; dia[x.data] = soma; out.questoes += x.questoes_feitas || 0 })
   } catch (e) {}
   try {
     const r = await todasLinhasA(function () { return _supabase.from('questao_respostas').select('questao_id').eq('aluno_id', id).order('questao_id') })
