@@ -726,6 +726,7 @@
 <script src="conquistas.js"></script>
 <script src="desempenho.js"></script>
 <script src="estrategia.js"></script>
+<script src="relatorio-motor.js"></script>
 <script src="relatorio-ciclo.js"></script>
 <script src="caderno-revisao.js"></script>
 <script src="pomodoro.js"></script>
@@ -1940,7 +1941,7 @@ async function renderMetacog(){
 function renderDesempenho(){
   renderDesAssuntos()
   renderMetacog()
-  const hc=document.getElementById('rc-historico'); if(hc&&_rcAluno)hc.innerHTML=htmlHistoricoCiclos(_rcAluno)
+  const hc=document.getElementById('rc-historico'); if(hc&&_rcAluno){hc.innerHTML=htmlHistoricoCiclos(_rcAluno);if(typeof rcAutoLista==='function')rcAutoLista(_rcAluno.id).then(function(){hc.innerHTML=htmlHistoricoCiclos(_rcAluno)}).catch(function(){})}
   const st=calcStreak()
   const total=_sessoes.length, feitas=_sessoes.filter(function(s){return s.concluida}).length
   const q=_sessoes.reduce(function(a,s){return a+(s.questoes_feitas||0)},0)

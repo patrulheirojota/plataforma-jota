@@ -168,10 +168,51 @@ async function rcMontar (aluno, k, jaVisto, depois) {
   rcAbrirCaixa(rcHTML(aluno.nome, p, m, ant, aluno.meta_questoes_dia, jaVisto))
 }
 
+/* ---------- RELATORIO AUTOMATICO (gerado pelo servidor com a analise do mentor) ---------- */
+var _rcAuto = null
+async function rcAutoLista (alunoId) {
+  if (_rcAuto && _rcAuto.aluno === alunoId) return _rcAuto.lista
+  var r = await _supabase.from('relatorios_aluno').select('id,ciclo,periodo_inicio,periodo_fim,conteudo,analise,auto,visto_em,enviado_em')
+    .eq('aluno_id', alunoId).order('periodo_fim', { ascending: false }).limit(24)
+  if (r.error) return null
+  _rcAuto = { aluno: alunoId, lista: (r.data || []).filter(function (x) { return x.auto && x.conteudo }) }
+  return _rcAuto.lista
+}
+function rcAutoAbrir (rel, jaVisto, depois) {
+  if (!rel || typeof RelatorioMotor === 'undefined') return false
+  _rcAtual = { auto: rel, depois: depois }
+  rcAbrirCaixa(RelatorioMotor.html(rel.conteudo)
+    + '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">'
+    + (jaVisto ? '<button class="btn btn-ouro" style="flex:1;padding:13px" onclick="rcFechar()">Fechar</button>'
+      : '<button class="btn btn-ouro" style="flex:1;padding:13px;font-size:15px" onclick="rcAutoCiente()">Ciente, bora para o próximo ciclo! 🛡️</button>')
+    + '</div>')
+  return true
+}
+async function rcAutoCiente () {
+  var r = _rcAtual && _rcAtual.auto
+  if (r && !r.visto_em) { r.visto_em = new Date().toISOString(); try { await _supabase.rpc('relatorio_visto', { p_id: r.id }) } catch (e) {} }
+  rcFechar()
+}
+function rcAutoHistorico (id) {
+  var l = (_rcAuto && _rcAuto.lista) || []
+  var r = l.find(function (x) { return x.id === id }); if (r) rcAutoAbrir(r, true)
+}
+
 // chamada ao abrir o cronograma (so o aluno). Devolve true se mostrou o relatorio.
 async function verificarRelatorioCiclo (aluno, depois) {
   try {
-    if (!aluno || !aluno.criado_em) return false
+    if (!aluno) return false
+    // 1) relatorio automatico ainda nao lido? (ou o aluno abriu pelo aviso: #relatorio)
+    try {
+      var lista = await rcAutoLista(aluno.id)
+      if (lista && lista.length) {
+        var pend = lista.find(function (x) { return !x.visto_em })
+        if (pend) return rcAutoAbrir(pend, false, depois)
+        if (/#relatorio/.test(location.hash)) return rcAutoAbrir(lista[0], true, depois)
+        return false // ja usa o relatorio automatico: nao mostra o antigo
+      }
+    } catch (e) {}
+    if (!aluno.criado_em) return false
     var k = rcCiclosFechados(aluno.criado_em)
     if (k < 1) return false
     try { if (localStorage.getItem('rc_visto_' + aluno.id + '_' + k)) return false } catch (e) {}
@@ -184,6 +225,12 @@ async function verificarRelatorioCiclo (aluno, depois) {
 
 // historico na secao Desempenho
 function htmlHistoricoCiclos (aluno) {
+  var la = _rcAuto && aluno && _rcAuto.aluno === aluno.id ? _rcAuto.lista : null
+  if (la && la.length) {
+    return '<div style="display:flex;gap:6px;flex-wrap:wrap">' + la.slice(0, 12).map(function (r) {
+      return '<button class="btn" style="padding:8px 12px;font-size:12.5px" onclick="rcAutoHistorico(\'' + r.id + '\')">📄 Ciclo ' + r.ciclo + ' · ' + rcBR(r.periodo_inicio) + '–' + rcBR(r.periodo_fim) + (r.visto_em ? '' : ' <b style="color:var(--ouro)">novo</b>') + '</button>'
+    }).join('') + '</div>'
+  }
   var k = rcCiclosFechados(aluno && aluno.criado_em)
   if (!k) {
     var falta = RC_DIAS - (Math.round((rcData(rcYmd(new Date())) - rcData(rcInicio(aluno && aluno.criado_em))) / 86400000) % RC_DIAS)

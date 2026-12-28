@@ -44,6 +44,7 @@
     ['⚔️','Liga J365','liga-admin.html','NOVO'],
     ['🏅','Conquistas dos alunos','conquistas-admin.html','NOVO'],
     ['🗓️','Relatorio 21 dias','aba-ciclos'],
+    ['📮','Relatorios automaticos','relatorios-admin.html','NOVO'],
     ['📑','Relatorios','relatorio.html'],
     ['Ajustes'],
     ['🎨','Marca','marca.html']

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatórios de 21 dias — Mentor</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.setAttribute("data-tema",localStorage.getItem("tema")||"escuro")</script>
+<style>
+  .abas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .aba{width:auto;margin:0;padding:9px 15px;font-size:13px;border-radius:9px;background:var(--card2);color:var(--tx2);border:1px solid var(--bd);font-weight:700;cursor:pointer}
+  .aba.on{background:var(--ouro);color:#0e1110;border-color:var(--ouro)}
+  .aba .q{display:inline-block;min-width:18px;padding:0 5px;border-radius:10px;background:#f07171;color:#fff;font-size:11px;margin-left:5px}
+  .caixa{border-radius:10px;padding:11px 13px;margin:10px 0;font-size:13px;line-height:1.55}
+  .caixa.erro{background:rgba(240,113,113,.1);border:1px solid rgba(240,113,113,.5)}
+  .caixa.ok{background:rgba(77,201,138,.1);border:1px solid rgba(77,201,138,.5)}
+  .caixa.info{background:rgba(201,168,60,.08);border:1px solid rgba(201,168,60,.5)}
+  .lin{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .lin label.l{color:var(--tx3);font-size:11.5px;display:block;margin-bottom:3px}
+  .lin input,.lin select{margin:0}
+  .lin button,.bt{width:auto;margin:0;padding:9px 14px;font-size:13px}
+  .bt.sec{background:transparent;border:1px solid var(--bd2);color:var(--tx2)}
+  .sw{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700}
+  .sw input{width:20px;height:20px;margin:0;accent-color:var(--ouro)}
+  table.t{width:100%;border-collapse:collapse;font-size:13px}
+  table.t th,table.t td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--bd);vertical-align:middle}
+  table.t th{color:var(--tx3);font-size:10.5px;text-transform:uppercase}
+  table.t button{width:auto;margin:0;padding:6px 10px;font-size:12px}
+  .nv{display:inline-block;font-size:10.5px;font-weight:800;border-radius:20px;padding:2px 8px;border:1px solid}
+  .prev{max-width:600px;margin:12px auto 0;background:var(--bg2);border:1px solid var(--ouro);border-radius:18px;padding:18px 16px}
+  .tx{margin-bottom:12px;background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:12px}
+  .tx b{font-size:13.5px}
+  .tx .d{color:var(--tx3);font-size:12px;margin:2px 0 6px}
+  .tx textarea{width:100%;min-height:70px;font-size:13px;line-height:1.55}
+  .tx .bts{display:flex;gap:6px;margin-top:6px;align-items:center}
+  .tx .bts button{width:auto;margin:0;padding:6px 12px;font-size:12px}
+  .tx .mod{font-size:11px;font-weight:800;color:var(--ouro)}
+  .grp{font-family:'Oswald',sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--ouro);margin:16px 0 8px}
+  pre.txt{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.6;background:var(--card2);border-radius:10px;padding:12px;max-height:420px;overflow:auto}
+  .vazio{color:var(--tx3);font-size:13px;text-align:center;padding:18px}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <div><h2>Relatórios de 21 dias</h2><div style="color:var(--tx3);font-size:13px">Gerados e enviados sozinhos a cada 21 dias, com a análise na sua voz</div></div>
+    <button onclick="location.href='admin.html'" style="width:auto;padding:8px 14px">Painel Admin</button>
+  </header>
+  <div id="aviso" class="caixa erro" style="display:none"></div>
+
+  <div class="abas">
+    <button class="aba on" data-v="envio" onclick="aba('envio')">📮 Envio<span class="q" id="q-pend" style="display:none"></span></button>
+    <button class="aba" data-v="previa" onclick="aba('previa')">👁️ Prévia de um aluno</button>
+    <button class="aba" data-v="enviados" onclick="aba('enviados')">📚 Enviados</button>
+    <button class="aba" data-v="textos" onclick="aba('textos')">🗣️ Textos na sua voz</button>
+  </div>
+
+  <div id="v-envio">
+    <div class="card">
+      <div class="lin" style="justify-content:space-between">
+        <label class="sw"><input type="checkbox" id="auto" onchange="salvarConfig()"> Envio automático ligado</label>
+        <div class="lin"><div><label class="l">Assinatura no fim do relatório</label><input id="assin" style="width:200px"></div><button onclick="salvarConfig()">Salvar</button></div>
+      </div>
+      <div style="color:var(--tx3);font-size:12.5px;line-height:1.55;margin-top:10px">Todo dia, às 18h, a plataforma confere quem fechou 21 dias desde o último relatório, monta a análise e envia: o relatório aparece para o aluno ao abrir o cronograma, entra nos Avisos e chega como notificação no celular (para quem ativou).
+        Alunos sem acesso ativo ou que ainda não começaram o cronograma não recebem. Se o aluno ficou muito tempo sem relatório, ele recebe só o dos últimos 21 dias.</div>
+    </div>
+    <div class="card">
+      <div class="lin" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Prontos para enviar hoje</h3>
+        <button id="bt-todos" onclick="enviarTodos(this)">📮 Gerar e enviar todos agora</button></div>
+      <div style="color:var(--tx3);font-size:12.5px;margin:4px 0 10px">Não precisa esperar as 18h: você pode enviar agora. O envio das 18h pula quem já recebeu.</div>
+      <div id="pend">Carregando...</div>
+    </div>
+  </div>
+
+  <div id="v-previa" class="card" style="display:none">
+    <div class="lin">
+      <div style="flex:1;min-width:200px"><label class="l">Aluno</label><select id="p-aluno" onchange="prever()"></select></div>
+      <div><label class="l">De</label><input type="date" id="p-ini"></div>
+      <div><label class="l">Até</label><input type="date" id="p-fim"></div>
+      <button class="bt sec" onclick="prever()">Atualizar prévia</button>
+    </div>
+    <div id="p-res"></div>
+  </div>
+
+  <div id="v-enviados" class="card" style="display:none">
+    <div class="lin" style="margin-bottom:10px"><input id="b-env" placeholder="Buscar aluno" oninput="listarEnviados()" style="flex:1;min-width:180px"></div>
+    <div id="enviados" style="overflow-x:auto"></div>
+    <div id="env-ver"></div>
+  </div>
+
+  <div id="v-textos" style="display:none">
+    <div class="card">
+      <div class="caixa info" style="margin-top:0">Aqui você deixa o relatório com o seu jeito de falar. Cada caixa já vem com o texto padrão. Para variar a mensagem entre alunos, separe versões com <b>||</b> (a plataforma escolhe uma). Marcadores que você pode usar: <b>{nome}</b> primeiro nome · <b>{pct}</b> % do cronograma · <b>{dias}</b> dias com estudo · <b>{questoes}</b> · <b>{acerto}</b> % de acerto · <b>{horas}</b> · <b>{feitas}</b> e <b>{total}</b> sessões · <b>{cad}</b> dias de caderno · <b>{ciclo}</b>. Alguns textos têm marcadores próprios, indicados na caixa.</div>
+      <div id="textos"></div>
+    </div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="comum.js"></script>
+<script src="relatorio-motor.js"></script>
+<script>
+let _alunos={},_cfg={},_textos={},_pend=[],_env=[],_prev=null
+const NIV={elite:['Elite','#6ddba0'],bom:['Bom','#e8b04b'],atencao:['Atenção','#f07171'],parado:['Parado','#f07171']}
+const GRUPOS=[
+  ['Abertura do relatório',[['abertura_elite','Ciclo de elite (85%+ do cronograma e 15+ dias)'],['abertura_bom','Bom ciclo (65% a 84%)'],['abertura_atencao','Ciclo abaixo do esperado'],['abertura_parado','Ciclo sem estudo']]],
+  ['Pontos de atenção e o que fazer',[['atencao_cronograma','Cronograma abaixo de 80%'],['solucao_cronograma','Solução: cronograma'],['atencao_constancia','Poucos dias de estudo'],['solucao_constancia','Solução: constância'],
+    ['atencao_caderno','Caderno de erros pouco lido'],['solucao_caderno','Solução: caderno'],['atencao_poucas_questoes','Poucas questões (marcador {esperado})'],['solucao_poucas_questoes','Solução: questões'],
+    ['atencao_acerto','Acerto abaixo de 60%'],['solucao_acerto','Solução: acerto baixo'],['atencao_teoria_sem_questoes','Teoria sem questões (marcador {lista})'],['solucao_teoria_sem_questoes','Solução: teoria sem questões'],
+    ['atencao_chute','Muito chute (marcador {chute})'],['solucao_chute','Solução: chute'],['atencao_falsa_certeza','Erra com certeza (marcador {cert})'],['solucao_falsa_certeza','Solução: falsa certeza'],
+    ['atencao_disciplina','Disciplina abandonada (marcador {lista})'],['solucao_disciplina','Solução: disciplina abandonada'],['atencao_concentrado','Estudo concentrado em poucos dias ({pctdias}, {ndias})'],['solucao_concentrado','Solução: distribuir o estudo'],
+    ['atencao_simulado','Sem simulado no ciclo'],['solucao_simulado','Solução: simulado'],['atencao_atrasadas','Muitas sessões atrasadas ({atrasadas})'],['solucao_atrasadas','Solução: atrasadas'],
+    ['atencao_revisao','Poucas revisões 1-7-30 ({temas}, {rev})'],['solucao_revisao','Solução: revisões']]],
+  ['Pontos fortes',[['positivo_acerto','Acerto alto'],['positivo_constancia','Muitos dias de estudo'],['positivo_caderno','Caderno em dia']]],
+  ['Temas para revisar',[['revisar_intro','Introdução da lista'],['acao_base','Ação: acerto abaixo de 45%'],['acao_repetido','Ação: erros repetidos'],['acao_ajuste','Ação: acerto entre 45% e 65%']]],
+  ['Fechamento',[['metas_intro','Título da missão'],['fechamento','Frase final'],['aviso','Texto da notificação no celular e do aviso']]]
+]
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function dBr(k){return k?String(k).slice(8,10)+'/'+String(k).slice(5,7)+'/'+String(k).slice(2,4):''}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function somar(k,n){const d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)}
+function aviso(m,ok){const a=document.getElementById('aviso');a.className='caixa '+(ok?'ok':'erro');a.innerHTML=m;a.style.display='block';if(ok)setTimeout(function(){a.style.display='none'},3500)}
+function nome(id){return (_alunos[id]||{}).nome||'Aluno'}
+function aba(v){document.querySelectorAll('.aba').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)})
+  ;['envio','previa','enviados','textos'].forEach(function(x){document.getElementById('v-'+x).style.display=x===v?'block':'none'})
+  if(v==='enviados')carregarEnviados();if(v==='textos')listarTextos();if(v==='previa'&&!_prev)prever()}
+
+async function gerar(alunoId,ciclo,ini,fim){
+  const d=await _supabase.rpc('relatorio_dados',{p_aluno:alunoId,p_ini:ini,p_fim:fim})
+  if(d.error)throw d.error
+  return RelatorioMotor.montar(d.data,{ciclo:ciclo,textos:_textos,assinatura:_cfg.assinatura})
+}
+async function registrar(alunoId,ciclo,ini,fim,r){
+  const x=await _supabase.rpc('relatorio_registrar',{p_aluno:alunoId,p_ciclo:ciclo,p_ini:ini,p_fim:fim,p_resumo:r.resumo,p_conteudo:r.conteudo,p_analise:r.analise,p_aviso:r.aviso})
+  if(x.error)throw x.error
+  // notificacao no celular (se as notificacoes estiverem configuradas)
+  try{const s=await _supabase.auth.getSession();const tk=s&&s.data&&s.data.session&&s.data.session.access_token
+    if(tk)await fetch('/api/push',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({alvo:{tipo:'aluno',id:alunoId},titulo:'📊 Seu relatório de 21 dias chegou',corpo:r.aviso,url:'/cronograma.html#relatorio'})})}catch(e){}
+  return x.data
+}
+
+/* ---------- envio ---------- */
+async function carregarPend(){
+  const r=await _supabase.rpc('relatorios_vencidos',{p_limite:200})
+  const box=document.getElementById('pend')
+  if(r.error){box.innerHTML='';aviso('⚠️ Rode primeiro no Supabase o arquivo <b>supabase/atualizacao-relatorio-automatico.sql</b>. ('+esc(r.error.message)+')');return}
+  _pend=r.data||[]
+  const q=document.getElementById('q-pend');q.textContent=_pend.length;q.style.display=_pend.length?'inline-block':'none'
+  box.innerHTML=_pend.length?'<table class="t"><tr><th>Aluno</th><th>Ciclo</th><th>Período</th><th></th></tr>'+_pend.map(function(p,i){
+    return '<tr id="pd-'+i+'"><td><b>'+esc(nome(p.aluno_id))+'</b></td><td>'+p.ciclo+'</td><td>'+dBr(p.ini)+' a '+dBr(p.fim)+'</td><td style="text-align:right;white-space:nowrap"><button class="bt sec" onclick="verPend('+i+')">👁️ Prévia</button> <button onclick="enviarUm('+i+',this)">Enviar</button></td></tr>'}).join('')+'</table>'
+    :'<div class="vazio">✅ Ninguém com relatório pendente hoje.</div>'
+}
+function verPend(i){const p=_pend[i];aba('previa');document.getElementById('p-aluno').value=p.aluno_id;document.getElementById('p-ini').value=p.ini;document.getElementById('p-fim').value=p.fim;prever(p.ciclo)}
+async function enviarUm(i,bt){
+  const p=_pend[i];bt.disabled=true;bt.textContent='Enviando...'
+  try{const r=await gerar(p.aluno_id,p.ciclo,p.ini,p.fim);await registrar(p.aluno_id,p.ciclo,p.ini,p.fim,r);bt.textContent='✓ Enviado'}
+  catch(e){bt.disabled=false;bt.textContent='Enviar';aviso('Erro com '+esc(nome(p.aluno_id))+': '+esc(e.message||e))}
+}
+async function enviarTodos(bt){
+  if(!_pend.length){aviso('Nenhum relatório pendente.',true);return}
+  if(!confirm('Gerar e enviar '+_pend.length+' relatório(s) agora?'))return
+  bt.disabled=true;let ok=0,er=0
+  for(let i=0;i<_pend.length;i++){
+    bt.textContent='Enviando '+(i+1)+' de '+_pend.length+'...'
+    const p=_pend[i]
+    try{const r=await gerar(p.aluno_id,p.ciclo,p.ini,p.fim);await registrar(p.aluno_id,p.ciclo,p.ini,p.fim,r);ok++}catch(e){er++}
+  }
+  bt.disabled=false;bt.textContent='📮 Gerar e enviar todos agora'
+  aviso('✅ '+ok+' relatório(s) enviado(s)'+(er?' · '+er+' com erro':'')+'.',!er)
+  carregarPend()
+}
+async function salvarConfig(){
+  const r=await _supabase.from('relatorio_config').update({auto_ativo:document.getElementById('auto').checked,assinatura:document.getElementById('assin').value.trim()||'Cabo Jota',atualizado_em:new Date().toISOString()}).eq('id',1)
+  if(r.error){aviso(esc(r.error.message));return}
+  _cfg.assinatura=document.getElementById('assin').value.trim()||'Cabo Jota'
+  aviso(document.getElementById('auto').checked?'✅ Envio automático ligado.':'Envio automático desligado: só sai quando você enviar por aqui.',true)
+}
+
+/* ---------- previa ---------- */
+async function prever(ciclo){
+  const id=document.getElementById('p-aluno').value,box=document.getElementById('p-res')
+  if(!id){box.innerHTML='<div class="vazio">Escolha um aluno.</div>';return}
+  let ini=document.getElementById('p-ini').value,fim=document.getElementById('p-fim').value
+  if(!ini||!fim){const h=ymd(new Date());fim=somar(h,-1);ini=somar(fim,-20);document.getElementById('p-ini').value=ini;document.getElementById('p-fim').value=fim}
+  if(typeof ciclo!=='number'){const pe=_pend.find(function(p){return p.aluno_id===id});ciclo=pe?pe.ciclo:1
+    if(!pe){const n=await _supabase.from('relatorios_aluno').select('id',{count:'exact',head:true}).eq('aluno_id',id);ciclo=(n.count||0)+1}}
+  box.innerHTML='<div class="vazio">Montando a prévia...</div>'
+  try{
+    const r=await gerar(id,ciclo,ini,fim);_prev={id:id,ciclo:ciclo,ini:ini,fim:fim,r:r}
+    box.innerHTML='<div class="lin" style="margin-top:12px;justify-content:center"><button onclick="enviarPrevia(this)">📮 Enviar este relatório ao aluno</button><button class="bt sec" onclick="copiar()">📋 Copiar texto (WhatsApp)</button></div>'
+      +'<div class="prev">'+RelatorioMotor.html(r.conteudo)+'</div>'
+  }catch(e){box.innerHTML='';aviso(esc(e.message||e))}
+}
+async function enviarPrevia(bt){
+  const p=_prev;if(!p)return
+  if(!confirm('Enviar o relatório do ciclo '+p.ciclo+' para '+nome(p.id)+'?'))return
+  bt.disabled=true
+  try{await registrar(p.id,p.ciclo,p.ini,p.fim,p.r);bt.textContent='✓ Enviado';aviso('✅ Relatório enviado para '+esc(nome(p.id))+'.',true);carregarPend()}
+  catch(e){bt.disabled=false;aviso(esc(e.message||e))}
+}
+function copiar(){if(!_prev)return;const t=_prev.r.analise
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){aviso('Texto copiado. Cole no WhatsApp do aluno.',true)},function(){aviso('Não consegui copiar.')})}
+
+/* ---------- enviados ---------- */
+async function carregarEnviados(){
+  const r=await _supabase.from('relatorios_aluno').select('id,aluno_id,ciclo,periodo_inicio,periodo_fim,resumo,auto,visto_em,enviado_em,conteudo').eq('auto',true).order('enviado_em',{ascending:false}).limit(300)
+  if(r.error){aviso(esc(r.error.message));return}
+  _env=r.data||[];listarEnviados()
+}
+function listarEnviados(){
+  const b=document.getElementById('b-env').value.trim().toLowerCase()
+  const l=_env.filter(function(x){return !b||nome(x.aluno_id).toLowerCase().indexOf(b)>=0})
+  document.getElementById('enviados').innerHTML=l.length?'<table class="t"><tr><th>Aluno</th><th>Ciclo</th><th>Período</th><th>Resultado</th><th>Lido</th><th></th></tr>'+l.map(function(x){
+    const n=NIV[(x.resumo||{}).nivel]||['—','var(--tx3)'],rs=x.resumo||{}
+    return '<tr><td><b>'+esc(nome(x.aluno_id))+'</b></td><td>'+x.ciclo+'</td><td>'+dBr(x.periodo_inicio)+' a '+dBr(x.periodo_fim)+'</td>'
+      +'<td><span class="nv" style="color:'+n[1]+';border-color:'+n[1]+'">'+n[0]+'</span> <span style="color:var(--tx3);font-size:12px">'+(rs.cumprimento==null?'--':rs.cumprimento+'%')+' · '+(rs.questoes||0)+'q · '+(rs.acerto==null?'--':rs.acerto+'%')+'</span></td>'
+      +'<td>'+(x.visto_em?'✓ '+dBr(x.visto_em.slice(0,10)):'<span style="color:var(--tx3)">ainda não</span>')+'</td><td><button class="bt sec" onclick="verEnviado(\''+x.id+'\')">Ver</button></td></tr>'}).join('')+'</table>'
+    :'<div class="vazio">Nenhum relatório automático enviado ainda.</div>'
+}
+function verEnviado(id){const x=_env.find(function(r){return r.id===id});if(!x)return
+  document.getElementById('env-ver').innerHTML='<div class="prev">'+RelatorioMotor.html(x.conteudo)+'</div>';document.getElementById('env-ver').scrollIntoView({behavior:'smooth'})}
+
+/* ---------- textos ---------- */
+function listarTextos(){
+  document.getElementById('textos').innerHTML=GRUPOS.map(function(g){
+    return '<div class="grp">'+esc(g[0])+'</div>'+g[1].map(function(k){
+      const mod=_textos[k[0]]!=null, v=mod?_textos[k[0]]:RelatorioMotor.TEXTOS[k[0]]
+      return '<div class="tx"><b>'+esc(k[1])+'</b> '+(mod?'<span class="mod">· seu texto</span>':'')+'<textarea id="t-'+k[0]+'">'+esc(v)+'</textarea>'
+        +'<div class="bts"><button onclick="salvarTexto(\''+k[0]+'\')">Salvar</button>'+(mod?'<button class="bt sec" onclick="restaurar(\''+k[0]+'\')">Voltar ao padrão</button>':'')+'</div></div>'
+    }).join('')
+  }).join('')
+}
+async function salvarTexto(k){
+  const v=document.getElementById('t-'+k).value.trim()
+  if(!v){restaurar(k);return}
+  const r=await _supabase.from('relatorio_textos').upsert({chave:k,texto:v,atualizado_em:new Date().toISOString()},{onConflict:'chave'})
+  if(r.error){aviso(esc(r.error.message));return}
+  _textos[k]=v;aviso('✅ Texto salvo. Os próximos relatórios já saem com ele.',true);listarTextos()
+}
+async function restaurar(k){
+  const r=await _supabase.from('relatorio_textos').delete().eq('chave',k)
+  if(r.error){aviso(esc(r.error.message));return}
+  delete _textos[k];listarTextos()
+}
+
+async function init(){
+  const { data:{user} }=await _supabase.auth.getUser()
+  if(!user){location.href='index.html';return}
+  const a=await _supabase.from('alunos').select('id,nome').order('nome');(a.data||[]).forEach(function(x){_alunos[x.id]=x})
+  document.getElementById('p-aluno').innerHTML='<option value="">Escolha o aluno...</option>'+(a.data||[]).map(function(x){return '<option value="'+x.id+'">'+esc(x.nome||x.id)+'</option>'}).join('')
+  const c=await _supabase.from('relatorio_config').select('*').eq('id',1).maybeSingle();_cfg=(c&&c.data)||{auto_ativo:true,assinatura:'Cabo Jota'}
+  document.getElementById('auto').checked=_cfg.auto_ativo!==false;document.getElementById('assin').value=_cfg.assinatura||'Cabo Jota'
+  const t=await _supabase.from('relatorio_textos').select('chave,texto');(t.data||[]).forEach(function(x){_textos[x.chave]=x.texto})
+  carregarPend()
+}
+init()
+</script>
+<script src="menu-admin.js"></script>
+</body>
+</html>
