@@ -45,6 +45,7 @@
     ['🏅','Conquistas dos alunos','conquistas-admin.html','NOVO'],
     ['🗓️','Relatorio 21 dias','aba-ciclos'],
     ['📮','Relatorios automaticos','relatorios-admin.html','NOVO'],
+    ['👥','Relatorio da turma','relatorio-turma.html','NOVO'],
     ['📑','Relatorios','relatorio.html'],
     ['Ajustes'],
     ['🎨','Marca','marca.html']

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório da turma — Mentor</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.setAttribute("data-tema",localStorage.getItem("tema")||"escuro")</script>
+<style>
+  .lin{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .lin label.l{color:var(--tx3);font-size:11.5px;display:block;margin-bottom:3px}
+  .lin select,.lin input{margin:0}
+  .lin button,.bt{width:auto;margin:0;padding:9px 14px;font-size:13px}
+  .bt.sec{background:transparent;border:1px solid var(--bd2);color:var(--tx2)}
+  .caixa{border-radius:10px;padding:11px 13px;margin:10px 0;font-size:13px;line-height:1.55}
+  .caixa.erro{background:rgba(240,113,113,.1);border:1px solid rgba(240,113,113,.5)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+  .tile{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:center}
+  .tile b{display:block;font-family:'Oswald',sans-serif;font-size:26px;color:var(--ouro);line-height:1.1}
+  .tile span{font-size:11.5px;color:var(--tx3)}
+  .fil{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+  .fb{padding:7px 12px;border-radius:20px;border:1px solid var(--bd2);font-size:12.5px;font-weight:700;cursor:pointer;color:var(--tx2)}
+  .fb.on{background:var(--ouro);border-color:var(--ouro);color:#0e1110}
+  .al{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--c);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .al-h{display:grid;grid-template-columns:1fr auto;gap:12px;padding:13px 15px;cursor:pointer;align-items:center}
+  .al-n{font-weight:800;font-size:15.5px}
+  .al-s{color:var(--tx3);font-size:12.5px;margin-top:3px;line-height:1.5}
+  .al-p{text-align:right}
+  .al-p b{font-family:'Oswald',sans-serif;font-size:28px;line-height:1;color:var(--c)}
+  .al-p small{display:block;font-size:11px;color:var(--tx3)}
+  .st{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:20px;padding:2px 9px;border:1px solid var(--c);color:var(--c);margin-left:6px;vertical-align:2px}
+  .bar{height:7px;border-radius:7px;background:var(--hov);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:7px}
+  .al-c{display:none;border-top:1px solid var(--bd);padding:14px 15px}
+  .al.aberto .al-c{display:block}
+  .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px}
+  .num{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:9px 10px}
+  .num small{display:block;font-size:11px;color:var(--tx3)}
+  .num b{font-size:17px}
+  .sub{font-family:'Oswald',sans-serif;font-size:13.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ouro);margin:14px 0 8px}
+  .dis{display:grid;grid-template-columns:minmax(140px,1.4fr) 2fr 60px 90px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--bd);font-size:13px}
+  .dis:first-of-type{border-top:0}
+  .dis .pct{font-weight:800;text-align:right}
+  .dis .qa{font-size:12px;color:var(--tx3);text-align:right}
+  .pend{grid-column:1/-1;font-size:12px;color:var(--tx3);margin:-2px 0 4px;line-height:1.5}
+  .pts{background:rgba(201,168,60,.07);border:1px solid rgba(201,168,60,.5);border-radius:12px;padding:10px 13px;font-size:13.5px;line-height:1.6}
+  .pts div{padding:3px 0}
+  .acs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+  .acs a,.acs button{width:auto;margin:0;padding:8px 12px;font-size:12.5px;text-decoration:none;border-radius:9px}
+  .acs a{background:transparent;border:1px solid var(--bd2);color:var(--tx2);font-weight:700}
+  .acs a.wa{border-color:#25d366;color:#25d366}
+  .vazio{color:var(--tx3);font-size:13px;text-align:center;padding:24px}
+  @media (max-width:640px){.dis{grid-template-columns:1fr 54px}.dis .bar{grid-column:1/-1;order:3}.dis .qa{grid-column:1/-1;text-align:left;order:4}}
+  @media print{
+    .sidebar,.madm,.menu-admin,header button,.no-print,.acs,.fil,#mob-top{display:none!important}
+    body{background:#fff!important;color:#111!important}
+    .container{max-width:none!important;margin:0!important;padding:0!important}
+    .al{break-inside:avoid;border-color:#bbb}
+    .al .al-c{display:block!important}
+    .al-s,.num small,.tile span,.pend,.dis .qa{color:#444!important}
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <div><h2>Relatório da turma</h2><div style="color:var(--tx3);font-size:13px">Andamento do cronograma de cada aluno do concurso, para a sua análise individual</div></div>
+    <button onclick="location.href='admin.html'" style="width:auto;padding:8px 14px">Painel Admin</button>
+  </header>
+  <div id="aviso" class="caixa erro" style="display:none"></div>
+
+  <div class="card no-print">
+    <div class="lin">
+      <div style="flex:1;min-width:220px"><label class="l">Turma (concurso)</label><select id="conc" onchange="carregar()"><option value="">Carregando...</option></select></div>
+      <div><label class="l">Desempenho nas questões</label><select id="per" onchange="carregar()"><option value="30">Últimos 30 dias</option><option value="60">Últimos 60 dias</option><option value="0">Desde o início</option></select></div>
+      <label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--tx2);padding-bottom:9px"><input type="checkbox" id="inat" onchange="carregar()" style="width:auto;margin:0"> Incluir alunos sem acesso ativo</label>
+      <button class="bt sec" onclick="window.print()">🖨️ Imprimir / PDF</button>
+    </div>
+  </div>
+
+  <div id="topo"></div>
+  <div id="lista"><div class="vazio">Escolha a turma.</div></div>
+</div>
+<script src="config.js"></script>
+<script src="comum.js"></script>
+<script src="desempenho.js"></script>
+<script>
+let _res=[],_fil='todos',_conc={},_prova=null
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function hoje(){return ymd(new Date())}
+function somar(k,n){const d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)}
+function dias(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5)}
+function dBr(k){return k?k.slice(8,10)+'/'+k.slice(5,7)+'/'+k.slice(2,4):'—'}
+function hrs(m){m=Math.round(m||0);const h=Math.floor(m/60),r=m%60;return h+'h'+(r?String(r).padStart(2,'0'):'')}
+function cp(p){return p==null?'var(--tx3)':p>=70?'#6ddba0':p>=45?'#e8b04b':'#f07171'}
+function nomeTema(t){return String(t||'').replace(/\s*\((continua[cç][aã]o|cont\.?)[^)]*\)\s*$/i,'').trim()}
+function nz(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function aviso(m){const a=document.getElementById('aviso');a.innerHTML=m;a.style.display='block'}
+async function todas(fab){const out=[];let i=0;for(let g=0;g<100;g++){const r=await fab().range(i,i+999);if(r.error)throw r.error;const d=r.data||[];out.push.apply(out,d);if(d.length<1000)break;i+=1000}return out}
+
+async function init(){
+  const { data:{user} }=await _supabase.auth.getUser()
+  if(!user){location.href='index.html';return}
+  const c=await _supabase.from('concursos').select('id,nome,data_prova').order('nome')
+  ;(c.data||[]).forEach(function(x){_conc[x.id]=x})
+  const sel=document.getElementById('conc')
+  sel.innerHTML='<option value="">Escolha a turma...</option>'+(c.data||[]).map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.nome)+(x.data_prova?' · prova '+dBr(x.data_prova):'')+'</option>'}).join('')
+  const q=new URLSearchParams(location.search).get('concurso')
+  const ult=q||localStorage.getItem('rt_conc')
+  if(ult&&_conc[ult]){sel.value=ult;carregar()}
+}
+
+async function carregar(){
+  const cid=document.getElementById('conc').value
+  document.getElementById('aviso').style.display='none'
+  if(!cid){document.getElementById('lista').innerHTML='<div class="vazio">Escolha a turma.</div>';document.getElementById('topo').innerHTML='';return}
+  try{localStorage.setItem('rt_conc',cid)}catch(e){}
+  const box=document.getElementById('lista')
+  box.innerHTML='<div class="vazio">Montando o relatório da turma...</div>';document.getElementById('topo').innerHTML=''
+  const hj=hoje(), inat=document.getElementById('inat').checked
+  _prova=(_conc[cid]||{}).data_prova||null
+  // 1) alunos da turma (concurso principal ou concurso extra)
+  let ids={}
+  const ra=await _supabase.from('alunos').select('id,nome,email,concurso_id,data_expiracao,bloqueado_inatividade,ultimo_acesso,meta_questoes_dia,criado_em').eq('concurso_id',cid)
+  if(ra.error){aviso(esc(ra.error.message));return}
+  let alunos=ra.data||[]
+  try{const ac=await _supabase.from('aluno_concursos').select('aluno_id').eq('concurso_id',cid)
+    const extra=(ac.data||[]).map(function(x){return x.aluno_id}).filter(function(id){return !alunos.some(function(a){return a.id===id})})
+    if(extra.length){const rb=await _supabase.from('alunos').select('id,nome,email,concurso_id,data_expiracao,bloqueado_inatividade,ultimo_acesso,meta_questoes_dia,criado_em').in('id',extra);alunos=alunos.concat(rb.data||[])}}catch(e){}
+  try{const adm=await _supabase.from('admins').select('user_id');const sa={};(adm.data||[]).forEach(function(x){sa[x.user_id]=1});alunos=alunos.filter(function(a){return !sa[a.id]})}catch(e){}
+  const ativo=function(a){return !a.bloqueado_inatividade&&(!a.data_expiracao||a.data_expiracao>=hj)}
+  if(!inat)alunos=alunos.filter(ativo)
+  if(!alunos.length){box.innerHTML='<div class="vazio">Nenhum aluno '+(inat?'':'ativo ')+'nesta turma.</div>';return}
+  alunos.forEach(function(a){ids[a.id]=1})
+  const lista=Object.keys(ids)
+  // telefone (se a coluna existir)
+  const tel={};try{const rt=await _supabase.from('alunos').select('id,telefone').in('id',lista);(rt.data||[]).forEach(function(x){tel[x.id]=x.telefone})}catch(e){}
+  // 2) sessoes do cronograma
+  let sess=[]
+  try{
+    for(let i=0;i<lista.length;i+=40){
+      const part=lista.slice(i,i+40)
+      sess=sess.concat(await todas(function(){return _supabase.from('sessoes_estudo').select('id,aluno_id,concurso_id,data,tipo,disciplina,topico,tempo_minutos,concluida,extra,parcial').in('aluno_id',part).order('id')}))
+    }
+  }catch(e){aviso('Erro ao buscar os cronogramas: '+esc(e.message));return}
+  // 3) desempenho nas questoes por aluno
+  const per=parseInt(document.getElementById('per').value,10)
+  const desde=per?new Date(Date.now()-per*864e5).toISOString():null
+  const desemp={}
+  let k=0
+  async function prox(){while(k<lista.length){const id=lista[k++];try{desemp[id]=await buscarDesempenhoAssuntos(id,desde,null)}catch(e){desemp[id]=[]}
+    box.innerHTML='<div class="vazio">Montando o relatório da turma... '+Object.keys(desemp).length+' de '+lista.length+' alunos</div>'}}
+  await Promise.all([prox(),prox(),prox(),prox()])
+  // 4) monta cada aluno
+  _res=alunos.map(function(a){
+    const ss=sess.filter(function(s){return s.aluno_id===a.id&&!s.extra&&(!s.concurso_id||String(s.concurso_id)===String(cid))})
+    return analisar(a,ss,desemp[a.id]||[],tel[a.id],ativo(a))
+  }).sort(function(x,y){return y.risco-x.risco||String(x.nome).localeCompare(String(y.nome))})
+  renderTopo();render()
+}
+
+function analisar(a,ss,dq,tel,ativo){
+  const hj=hoje(), d21=somar(hj,-20)
+  const total=ss.length, feitas=ss.filter(function(s){return s.concluida}).length
+  const pct=total?Math.round(feitas/total*100):null
+  const pend=ss.filter(function(s){return !s.concluida})
+  const atras=pend.filter(function(s){return s.data<hj}).length
+  const fimPlano=pend.map(function(s){return s.data}).sort().pop()||null
+  const conc=ss.filter(function(s){return s.concluida&&s.data<=hj})
+  const ultimo=conc.map(function(s){return s.data}).sort().pop()||null
+  const semEstudo=ultimo?dias(ultimo,hj):null
+  // ritmo dos ultimos 21 dias
+  const c21=conc.filter(function(s){return s.data>=d21})
+  const dias21={};c21.forEach(function(s){dias21[s.data]=Math.min(720,(dias21[s.data]||0)+(s.tempo_minutos||0))})
+  const min21=Object.keys(dias21).reduce(function(t,k){return t+dias21[k]},0)
+  const porDia=c21.length/21
+  const previsto=pend.length&&porDia>0?somar(hj,Math.ceil(pend.length/porDia)):null
+  // teoria (assuntos)
+  const tem={}
+  ss.forEach(function(s){if(s.tipo!=='teoria')return;const kk=nz(s.disciplina)+'|'+nz(nomeTema(s.topico));const t=tem[kk]=tem[kk]||{d:s.disciplina,t:nomeTema(s.topico),pend:false,feito:false};if(s.concluida)t.feito=true;else t.pend=true})
+  const temas=Object.keys(tem).map(function(kk){return tem[kk]})
+  const temasTot=temas.length, temasFeitos=temas.filter(function(t){return t.feito&&!t.pend}).length
+  // disciplinas
+  const qd={};(dq||[]).forEach(function(r){const kk=nz(r.disciplina);const x=qd[kk]=qd[kk]||{f:0,c:0};x.f+=r.feitas||0;x.c+=r.certas||0})
+  const ds={}
+  ss.forEach(function(s){const kk=s.disciplina||'Sem disciplina';const x=ds[kk]=ds[kk]||{nome:kk,tot:0,ok:0,atr:0,min:0,pendT:[]};x.tot++;if(s.concluida){x.ok++;x.min+=s.tempo_minutos||0}else if(s.data<hj)x.atr++})
+  temas.forEach(function(t){if(t.pend&&ds[t.d||'Sem disciplina'])ds[t.d||'Sem disciplina'].pendT.push(t.t)})
+  const disc=Object.keys(ds).map(function(kk){const x=ds[kk];x.pct=x.tot?Math.round(x.ok/x.tot*100):0;const q=qd[nz(x.nome)];x.qf=q?q.f:0;x.qa=q&&q.f?Math.round(q.c/q.f*100):null;return x})
+    .sort(function(x,y){return x.pct-y.pct})
+  // disciplinas so com questoes (fora do plano)
+  // questoes
+  const qf=(dq||[]).reduce(function(t,r){return t+(r.feitas||0)},0), qc=(dq||[]).reduce(function(t,r){return t+(r.certas||0)},0)
+  const qa=qf?Math.round(qc/qf*100):null
+  const fracos=(dq||[]).filter(function(r){return (r.feitas||0)>=5}).map(function(r){return {d:r.disciplina,a:r.assunto,f:r.feitas,p:Math.round(r.certas/r.feitas*100)}}).filter(function(r){return r.p<60}).sort(function(x,y){return x.p-y.p||y.f-x.f}).slice(0,4)
+  // situacao
+  const concluido=total>0&&!pend.length
+  const pontos=[]
+  let risco=0
+  if(!total){pontos.push('Ainda não tem cronograma montado nesta turma.');risco+=40}
+  if(concluido)pontos.push('🏁 Já cumpriu 100% do cronograma: hora de reiniciar o ciclo (revisão geral + questões) ou montar um novo plano.')
+  if(semEstudo==null&&total){pontos.push('Ainda não concluiu nenhuma sessão.');risco+=50}
+  else if(semEstudo>=7){pontos.push('Está há '+semEstudo+' dias sem concluir sessão (último estudo em '+dBr(ultimo)+'). Precisa de contato hoje.');risco+=60}
+  else if(semEstudo>=3){pontos.push('Sem estudo há '+semEstudo+' dias (último em '+dBr(ultimo)+').');risco+=25}
+  if(atras>=10){pontos.push(atras+' sessões atrasadas: sugerir "Replanejar plano" e ajustar a carga diária.');risco+=30}else if(atras>=4){pontos.push(atras+' sessões atrasadas.');risco+=12}
+  if(_prova&&fimPlano&&fimPlano>_prova){pontos.push('O plano termina em '+dBr(fimPlano)+', depois da prova ('+dBr(_prova)+'). Precisa aumentar o ritmo ou cortar o que não cai.');risco+=30}
+  else if(_prova&&previsto&&previsto>_prova){pontos.push('No ritmo das últimas 3 semanas, termina em '+dBr(previsto)+', depois da prova ('+dBr(_prova)+').');risco+=20}
+  const piores=disc.filter(function(x){return x.tot>=3&&x.pct<(pct||0)-15}).slice(0,3)
+  if(piores.length)pontos.push('Disciplinas mais atrasadas no cronograma: '+piores.map(function(x){return x.nome+' ('+x.pct+'%)'}).join(', ')+'.')
+  const melhores=disc.slice().sort(function(x,y){return y.pct-x.pct}).filter(function(x){return x.tot>=3&&x.pct>=(pct||0)+10}).slice(0,2)
+  if(melhores.length)pontos.push('Mais adiantadas: '+melhores.map(function(x){return x.nome+' ('+x.pct+'%)'}).join(', ')+'.')
+  if(qa!=null&&qf>=30&&qa<60){pontos.push('Acerto geral de '+qa+'% nas questões: reforçar a teoria antes de aumentar o volume.');risco+=15}
+  if(fracos.length)pontos.push('Assuntos com mais erro: '+fracos.map(function(r){return r.a+' ('+r.p+'%)'}).join(', ')+'.')
+  if(total&&qf<30){pontos.push('Poucas questões no período ('+qf+'). Fechar cada teoria com questões.');risco+=10}
+  if(!pontos.length||(risco<10&&!concluido))pontos.push('✅ Em dia: manter o ritmo. Bom momento para um elogio.')
+  const cls=risco>=50?'r':risco>=20?'a':'v'
+  return {id:a.id,nome:a.nome||a.email||'Aluno',email:a.email,tel:tel,ativo:ativo,total:total,feitas:feitas,pct:pct,atras:atras,pendentes:pend.length,fimPlano:fimPlano,
+    ultimo:ultimo,semEstudo:semEstudo,min21:min21,dias21:Object.keys(dias21).length,previsto:previsto,temasTot:temasTot,temasFeitos:temasFeitos,
+    disc:disc,qf:qf,qa:qa,fracos:fracos,concluido:concluido,pontos:pontos,risco:risco,cls:cls}
+}
+
+const CLS={r:['Crítico','#f07171'],a:['Atenção','#e8b04b'],v:['Em dia','#6ddba0']}
+function renderTopo(){
+  const n=_res.length,com=_res.filter(function(x){return x.total})
+  const media=com.length?Math.round(com.reduce(function(t,x){return t+(x.pct||0)},0)/com.length):0
+  const cont={r:0,a:0,v:0};_res.forEach(function(x){cont[x.cls]++})
+  const sem=_res.filter(function(x){return x.semEstudo==null||x.semEstudo>=3}).length
+  const fim=_res.filter(function(x){return x.concluido}).length
+  const dp=_prova?dias(hoje(),_prova):null
+  document.getElementById('topo').innerHTML='<div class="tiles">'
+    +'<div class="tile"><b>'+n+'</b><span>alunos na turma</span></div>'
+    +'<div class="tile"><b>'+media+'%</b><span>cronograma cumprido (média)</span></div>'
+    +'<div class="tile"><b style="color:#f07171">'+cont.r+'</b><span>críticos</span></div>'
+    +'<div class="tile"><b>'+sem+'</b><span>sem estudar há 3+ dias</span></div>'
+    +'<div class="tile"><b>'+fim+'</b><span>já fecharam o cronograma</span></div>'
+    +(dp!=null?'<div class="tile"><b>'+(dp>=0?dp:'—')+'</b><span>'+(dp>=0?'dias até a prova ('+dBr(_prova)+')':'prova já passou')+'</span></div>':'')
+    +'</div><div class="fil no-print">'
+    +[['todos','Todos '+n],['r','🔴 Críticos '+cont.r],['a','🟡 Atenção '+cont.a],['v','🟢 Em dia '+cont.v],['fim','🏁 Fecharam o cronograma '+fim]].map(function(f){return '<span class="fb'+(_fil===f[0]?' on':'')+'" onclick="_fil=\''+f[0]+'\';renderTopo();render()">'+f[1]+'</span>'}).join('')
+    +'<span class="fb" onclick="abrirTodos(true)">Abrir todos</span><span class="fb" onclick="abrirTodos(false)">Fechar todos</span></div>'
+}
+function render(){
+  const l=_res.filter(function(x){return _fil==='todos'||(_fil==='fim'?x.concluido:x.cls===_fil)})
+  document.getElementById('lista').innerHTML=l.length?l.map(cartao).join(''):'<div class="vazio">Nenhum aluno neste filtro.</div>'
+}
+function abrirTodos(v){document.querySelectorAll('.al').forEach(function(e){e.classList.toggle('aberto',v)})}
+function cartao(x){
+  const c=CLS[x.cls][1]
+  const wa=x.tel?String(x.tel).replace(/\D/g,''):''
+  const waN=wa?(wa.length<=11?'55'+wa:wa):''
+  return '<div class="al" style="--c:'+c+'" id="al-'+x.id+'"><div class="al-h" onclick="this.parentNode.classList.toggle(\'aberto\')"><div>'
+    +'<div class="al-n">'+esc(x.nome)+'<span class="st">'+CLS[x.cls][0]+'</span>'+(x.concluido?'<span class="st" style="--c:var(--ouro)">100%</span>':'')+(x.ativo?'':'<span class="st" style="--c:var(--tx3)">sem acesso</span>')+'</div>'
+    +'<div class="al-s">'+(x.total?x.feitas+' de '+x.total+' sessões · '+x.temasFeitos+' de '+x.temasTot+' assuntos de teoria · ':'sem cronograma · ')
+    +(x.semEstudo==null?'nunca concluiu sessão':x.semEstudo===0?'estudou hoje':'último estudo há '+x.semEstudo+' dia(s)')
+    +(x.atras?' · <b style="color:#f07171">'+x.atras+' atrasadas</b>':'')+'</div>'
+    +'<div class="bar" style="margin-top:8px;max-width:520px"><i style="width:'+(x.pct||0)+'%;background:'+c+'"></i></div></div>'
+    +'<div class="al-p"><b>'+(x.pct==null?'—':x.pct+'%')+'</b><small>do cronograma</small></div></div>'
+    +'<div class="al-c">'
+    +'<div class="nums">'
+      +'<div class="num"><small>Últimos 21 dias</small><b>'+hrs(x.min21)+'</b> <span style="color:var(--tx3);font-size:12px">em '+x.dias21+' dia(s)</span></div>'
+      +'<div class="num"><small>Questões no período</small><b>'+x.qf+'</b> <span style="color:'+cp(x.qa)+';font-size:12px;font-weight:700">'+(x.qa==null?'':x.qa+'%')+'</span></div>'
+      +'<div class="num"><small>Faltam no plano</small><b>'+x.pendentes+'</b> <span style="color:var(--tx3);font-size:12px">sessões</span></div>'
+      +'<div class="num"><small>Plano termina</small><b>'+dBr(x.fimPlano)+'</b></div>'
+      +'<div class="num"><small>No ritmo atual, termina</small><b style="color:'+(_prova&&x.previsto&&x.previsto>_prova?'#f07171':'inherit')+'">'+(x.concluido?'concluído':dBr(x.previsto))+'</b></div>'
+    +'</div>'
+    +'<div class="sub">🎙️ Pontos para o seu áudio</div><div class="pts">'+x.pontos.map(function(p){return '<div>• '+esc(p)+'</div>'}).join('')+'</div>'
+    +(x.disc.length?'<div class="sub">📚 Cronograma por disciplina (menor % primeiro)</div>'
+      +x.disc.map(function(d){
+        return '<div class="dis"><div><b>'+esc(d.nome)+'</b><div style="font-size:11.5px;color:var(--tx3)">'+d.ok+' de '+d.tot+' sessões'+(d.atr?' · <span style="color:#f07171">'+d.atr+' atrasadas</span>':'')+'</div></div>'
+          +'<div class="bar"><i style="width:'+d.pct+'%;background:'+cp(d.pct)+'"></i></div><div class="pct" style="color:'+cp(d.pct)+'">'+d.pct+'%</div>'
+          +'<div class="qa">'+(d.qa==null?'sem questões':d.qf+' q · <b style="color:'+cp(d.qa)+'">'+d.qa+'%</b>')+'</div>'
+          +(d.pendT.length?'<div class="pend">Falta a teoria de: '+esc(d.pendT.slice(0,8).join(' · '))+(d.pendT.length>8?' <i>e mais '+(d.pendT.length-8)+'</i>':'')+'</div>':(d.tot?'<div class="pend" style="color:#6ddba0">Teoria completa nesta disciplina.</div>':''))
+          +'</div>'}).join(''):'')
+    +(x.fracos.length?'<div class="sub">🎯 Assuntos com mais erro nas questões</div><div style="font-size:13px;line-height:1.7">'+x.fracos.map(function(r){return '<div><b style="color:'+cp(r.p)+'">'+r.p+'%</b> '+esc(r.a)+' <span style="color:var(--tx3)">('+esc(r.d)+', '+r.f+' questões)</span></div>'}).join('')+'</div>':'')
+    +'<div class="acs">'+(waN?'<a class="wa" href="https://wa.me/'+waN+'" target="_blank" rel="noopener">💬 Abrir WhatsApp</a>':'')
+    +'<a href="cronograma.html?aluno='+encodeURIComponent(x.id)+'" target="_blank">📅 Ver cronograma do aluno</a>'
+    +'<button class="bt sec" onclick="copiar(\''+x.id+'\',this)">📋 Copiar resumo</button></div>'
+    +'</div></div>'
+}
+function copiar(id,bt){
+  const x=_res.find(function(r){return r.id===id});if(!x)return
+  const L=['*'+x.nome+'* — '+((_conc[document.getElementById('conc').value]||{}).nome||''),
+    'Cronograma: '+(x.pct==null?'sem plano':x.pct+'% ('+x.feitas+' de '+x.total+' sessões)')+(x.atras?' · '+x.atras+' atrasadas':''),
+    'Teoria: '+x.temasFeitos+' de '+x.temasTot+' assuntos · Questões: '+x.qf+(x.qa==null?'':' ('+x.qa+'% de acerto)'),
+    'Último estudo: '+(x.ultimo?dBr(x.ultimo):'nenhum'),'',
+    'Por disciplina:'].concat(x.disc.map(function(d){return '- '+d.nome+': '+d.pct+'%'+(d.qa==null?'':' · questões '+d.qa+'%')+(d.pendT.length?' (falta: '+d.pendT.slice(0,4).join(', ')+(d.pendT.length>4?'...':'')+')':'')}))
+    .concat(['','Pontos:']).concat(x.pontos.map(function(p){return '- '+p}))
+  const t=L.join('\n')
+  const ok=function(){bt.textContent='✓ Copiado';setTimeout(function(){bt.textContent='📋 Copiar resumo'},1800)}
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){aviso('Não consegui copiar.')})
+}
+init()
+</script>
+<script src="menu-admin.js"></script>
+</body>
+</html>
