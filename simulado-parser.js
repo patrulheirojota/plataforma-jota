@@ -303,7 +303,7 @@
         if (pend.length) {
           ativo = pend; pend = []; novo = true
           // "texto para as questoes 3 a 5": vale so para essas
-          var mr = ativo.join(' ').match(/quest(?:[õo]es|[ãa]o)\s+(\d{1,3})\s*(?:a|e|at[ée]|[-–])\s*(\d{1,3})/i)
+          var mr = ativo.join(' ').match(/(?:quest(?:[õo]es|[ãa]o)|itens)\s+(?:de\s+|das\s+|dos\s+|n[ºo°.]*s?\s*)?(\d{1,3})\s*(?:a|e|at[ée]|[-–])\s*(\d{1,3})/i)
           faixa = mr ? [parseInt(mr[1], 10), parseInt(mr[2], 10)] : null
         }
         cur = { numero: n, linhas: [], alts: [], gab: null, com: [], comMode: false, ativo: ativo, novoAtivo: novo, faixa: faixa, disc: '', ass: '' }

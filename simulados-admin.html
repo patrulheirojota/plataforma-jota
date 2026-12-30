@@ -125,7 +125,7 @@
             <div style="font-weight:700;margin-top:6px">Toque para escolher o arquivo do simulado</div>
             <div style="color:var(--tx3);font-size:12.5px;margin-top:4px">Word (.docx) funciona melhor. PDF tambem (precisa ter texto selecionavel, nao pode ser foto).<br>Pode ser o caderno com o gabarito no final ou o gabarito comentado.</div>
           </div>
-          <input type="file" id="arq-sim" accept=".docx,.pdf,.txt" style="display:none" onchange="lerArquivoSim(this.files[0]);this.value=''">
+          <input type="file" id="arq-sim" accept=".json,.docx,.pdf,.txt" style="display:none" onchange="lerArquivoSim(this.files[0]);this.value=''">
           <details style="margin-top:10px;color:var(--tx3);font-size:12.5px"><summary style="cursor:pointer">O que o leitor entende</summary>
             <div style="line-height:1.7;margin-top:6px">• Itens numerados: "1.", "1)", "1 -", "Questao 1", "Item 1"<br>• Alternativas "A)", "(A)", "a)" — sem alternativas vira Certo/Errado<br>• "Gabarito: Certo" e "Comentario" dentro da questao, ou secao "GABARITO" no final ("1 C 2 E", "01-A", tabela)<br>• Texto de apoio antes de um bloco de itens ("Texto CG1A1", "Julgue os itens...")<br>• Titulos de disciplina em MAIUSCULAS (LINGUA PORTUGUESA)<br>Sempre confira a previa antes de salvar.</div></details>
         </div>
@@ -421,6 +421,7 @@ function modoImp(m){
 async function lerArquivoSim(file){
   if(!file)return
   const box=document.getElementById('prev-imp')
+  if(/\.json$/i.test(file.name)){const t=await file.text();lerJsonSim(t);return}
   box.innerHTML='<p style="color:var(--tx3);font-size:13px">Lendo '+esc(file.name)+'...</p>'
   try{
     const ps=await lerArquivoParagrafos(file)
@@ -460,21 +461,63 @@ function copiarPromptSim(){
   const t=document.createElement('textarea');t.value=PROMPT_SIM;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()
   alert('Prompt copiado! Cole num chat de IA e anexe o arquivo do simulado.')
 }
-function lerJsonSim(){
+/* Aceita os dois formatos de JSON:
+   1) o do prompt desta tela (texto_apoio, alternativas em lista)
+   2) o do banco de questões gerado no Claude ({simulado:{...}, questoes:[...]} ou lista),
+      com texto_base, alternativas {A:..,E:..}, formato, numero_no_simulado, fundamento, bizu */
+function _txtSim(v){return v==null?'':String(v).trim()}
+function normalizarQuestaoSim(q,i){
+  q=q||{}
+  let alts=null, tipo=null
+  const formato=_txtSim(q.formato||q.tipo).toLowerCase()
+  const A=q.alternativas||q.opcoes||q.alternativa||null
+  if(Array.isArray(A)&&A.length>=2)alts=A.map(function(x){return typeof x==='object'&&x?_txtSim(x.texto||x.text||x.valor):_txtSim(x)})
+  else if(A&&typeof A==='object'){
+    const ks=Object.keys(A).map(function(k){return k.trim().toUpperCase()})
+    const soCE=ks.length<=2&&ks.every(function(k){return k==='C'||k==='E'||k==='CERTO'||k==='ERRADO'})
+    if(!soCE){alts=Object.keys(A).filter(function(k){return /^[A-Ea-e]$/.test(k.trim())}).sort(function(x,y){return x.trim().toUpperCase().localeCompare(y.trim().toUpperCase())}).map(function(k){return _txtSim(A[k])})
+      if(alts.length<2)alts=null}
+  }
+  if(/certo|errado|^ce$|c\/e/.test(formato))alts=null
+  tipo=alts?'multipla':'certo_errado'
+  let g=_txtSim(q.gabarito||q.resposta).toUpperCase(); if(g==='CERTO')g='C'; if(g==='ERRADO')g='E'
+  g=g?g.charAt(0):null
+  if(g&&tipo==='certo_errado'&&'CE'.indexOf(g)<0)g=null
+  let apoio=_txtSim(q.texto_apoio||q.texto_base||q.textoBase||q.texto||q.suporte)
+  const fonte=_txtSim(q.texto_base_fonte||q.fonte_texto)
+  if(apoio&&fonte&&apoio.indexOf(fonte)<0)apoio+='\n\nFonte: '+fonte
+  let com=_txtSim(q.comentario||q.explicacao)
+  const dis=q.distratores
+  if(dis&&typeof dis==='object'&&!Array.isArray(dis)){
+    const lin=Object.keys(dis).sort().filter(function(k){const v=dis[k];return v&&typeof v==='object'&&v.mecanismo!=='GABARITO'&&_txtSim(v.por_que_atrai)}).map(function(k){return k+') '+_txtSim(dis[k].por_que_atrai)})
+    if(lin.length)com+=(com?'\n\n':'')+(alts?'Por que as outras alternativas enganam:\n':'Por que a outra opcao engana:\n')+lin.join('\n')
+  }
+  const fund=_txtSim(q.fundamento)
+  if(fund&&com.indexOf(fund)<0)com=(com?com+'\n\n':'')+'Fundamento: '+fund
+  return {numero:parseInt(q.numero_no_simulado||q.numero||q.n)||i+1,disciplina:_txtSim(q.disciplina)||'Geral',
+    assunto:_txtSim(q.assunto||q.subtopico||q.topico_edital),tipo:tipo,texto_apoio:apoio||null,
+    enunciado:_txtSim(q.enunciado||q.pergunta||q.item),alternativas:alts,gabarito:g,comentario:com||null,bizu:_txtSim(q.bizu)||null,anulada:!!q.anulada}
+}
+function lerJsonSim(texto){
   const box=document.getElementById('prev-imp')
-  let arr
-  try{arr=JSON.parse(document.getElementById('json-sim').value.trim().replace(/^```json/i,'').replace(/```$/,'').trim())}
+  let arr,meta=null
+  try{arr=JSON.parse(String(texto!=null?texto:document.getElementById('json-sim').value).trim().replace(/^```json/i,'').replace(/^```/,'').replace(/```$/,'').trim())}
   catch(e){box.innerHTML='<div class="aviso" style="border-color:var(--erro)">JSON invalido: '+esc(e.message)+'</div>';return}
-  if(!Array.isArray(arr)&&arr&&Array.isArray(arr.questoes))arr=arr.questoes
-  if(!Array.isArray(arr)){box.innerHTML='<div class="aviso">O JSON precisa ser uma lista de questoes.</div>';return}
-  const itens=arr.map(function(q,i){
-    const alts=Array.isArray(q.alternativas)&&q.alternativas.length>=2?q.alternativas.map(String):null
-    let g=String(q.gabarito||'').trim().toUpperCase(); if(g==='CERTO')g='C'; if(g==='ERRADO')g='E'
-    return {numero:parseInt(q.numero)||i+1,disciplina:q.disciplina||'Geral',assunto:q.assunto||'',tipo:alts?'multipla':'certo_errado',texto_apoio:q.texto_apoio||null,
-      enunciado:String(q.enunciado||'').trim(),alternativas:alts,gabarito:g?g.charAt(0):null,comentario:q.comentario||null,bizu:q.bizu||null,anulada:!!q.anulada}
-  })
+  if(!Array.isArray(arr)&&arr&&typeof arr==='object'){meta=arr.simulado||arr.meta||null;arr=arr.questoes||arr.itens||arr.items}
+  if(!Array.isArray(arr)){box.innerHTML='<div class="aviso">O JSON precisa ser uma lista de questoes (ou ter a lista em "questoes").</div>';return}
+  const itens=arr.map(normalizarQuestaoSim).sort(function(a,b){return a.numero-b.numero})
   const av=[]
   itens.forEach(function(q){if(!q.gabarito)av.push('Questao '+q.numero+' sem gabarito.');if(!q.enunciado)av.push('Questao '+q.numero+' sem enunciado.')})
+  // dados do simulado vindos do arquivo: preenche o que ainda esta no padrao
+  if(meta){
+    const n=document.getElementById('s-nome'),t=document.getElementById('s-tempo'),bn=document.getElementById('s-banca'),ins=document.getElementById('s-instr'),mo=document.getElementById('s-modelo')
+    if(n&&(!n.value.trim()||/^novo simulado$/i.test(n.value.trim()))&&meta.titulo)n.value=meta.titulo
+    if(t&&meta.duracao_minutos)t.value=meta.duracao_minutos
+    if(bn&&!bn.value.trim()&&meta.banca)bn.value=meta.banca
+    if(ins&&!ins.value.trim()&&(meta.instrucoes||meta.correcao))ins.value=[meta.instrucoes,meta.correcao].filter(Boolean).join('\n')
+    if(mo){const tem=itens.some(function(q){return q.tipo==='multipla'}),ce=itens.some(function(q){return q.tipo==='certo_errado'});mo.value=tem&&ce?'misto':tem?'multipla':'cebraspe'}
+    av.push('Dados do simulado (nome, tempo, banca, instrucoes e modelo) preenchidos pelo arquivo: confira e clique em Salvar na aba Dados.')
+  }
   mostrarPrevia(itens,av,'JSON')
 }
 function mostrarPrevia(itens,avisos,origem){
@@ -527,6 +570,17 @@ async function salvarPrevia(modo){
     const r=await _supabase.from('sim_gabaritos').insert(gabs.slice(i,i+200))
     if(r.error){box.innerHTML='<div class="aviso" style="border-color:var(--erro)">Questoes salvas, mas o gabarito deu erro: '+esc(r.error.message)+'</div>';return}
   }
+  // ajusta o modelo do simulado ao tipo das questoes (evita multipla escolha virar Certo/Errado)
+  try{
+    const todos=(modo==='adicionar'?_itens:[]).concat(_previa)
+    const tm=todos.some(function(q){return q.tipo==='multipla'}),tc=todos.some(function(q){return q.tipo!=='multipla'})
+    const mod=tm&&tc?'misto':tm?'multipla':'cebraspe'
+    if(_sim&&_sim.modelo!==mod){
+      const up={modelo:mod};if(mod==='multipla')up.penaliza=false;if(mod==='cebraspe')up.penaliza=true
+      const ru=await _supabase.from('sim_banca').update(up).eq('id',_sim.id)
+      if(!ru.error){Object.assign(_sim,up);const mo=document.getElementById('s-modelo'),pe=document.getElementById('s-pen');if(mo)mo.value=mod;if(pe)pe.checked=!!up.penaliza}
+    }
+  }catch(e){}
   _previa=null
   box.innerHTML='<p style="color:var(--ok);font-size:13px;font-weight:700">✓ '+linhas.length+' questoes salvas'+(gabs.length<linhas.length?' ('+(linhas.length-gabs.length)+' sem gabarito: use o Gabarito rapido)':'')+'.</p>'
   await carregarItens()
