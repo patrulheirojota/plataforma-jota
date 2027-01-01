@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista de bônus — Mentor</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.setAttribute("data-tema",localStorage.getItem("tema")||"escuro")</script>
+<style>
+  .lin{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .lin label.l{color:var(--tx3);font-size:11.5px;display:block;margin-bottom:3px}
+  .lin select,.lin input{margin:0}
+  .bt{width:auto;margin:0;padding:9px 14px;font-size:13px}
+  .bt.sec{background:transparent;border:1px solid var(--bd2);color:var(--tx2)}
+  .bt.ok{background:#2e9e62;border-color:#2e9e62;color:#fff}
+  .bt.perigo{background:transparent;border:1px solid #f07171;color:#f07171}
+  .caixa{border-radius:10px;padding:11px 13px;margin:10px 0;font-size:13px;line-height:1.55}
+  .caixa.erro{background:rgba(240,113,113,.1);border:1px solid rgba(240,113,113,.5)}
+  .caixa.info{background:rgba(201,168,60,.07);border:1px solid rgba(201,168,60,.5)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:14px 0}
+  .tile{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:center;cursor:pointer}
+  .tile.on{border-color:var(--ouro);box-shadow:0 0 0 1px var(--ouro) inset}
+  .tile b{display:block;font-family:'Oswald',sans-serif;font-size:26px;color:var(--ouro);line-height:1.1}
+  .tile span{font-size:11.5px;color:var(--tx3)}
+  .acs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+  .tab{width:100%;border-collapse:collapse;font-size:13px}
+  .tab th{text-align:left;color:var(--tx3);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:8px 6px;border-bottom:1px solid var(--bd)}
+  .tab td{padding:8px 6px;border-bottom:1px solid var(--bd);vertical-align:top}
+  .tab td.em{word-break:break-all}
+  .st{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:20px;padding:2px 9px;border:1px solid var(--c);color:var(--c);white-space:nowrap}
+  .vazio{color:var(--tx3);font-size:13px;text-align:center;padding:24px}
+  .peq{color:var(--tx3);font-size:12px}
+  @media (max-width:640px){.tab .mob-esc{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="marca-j365.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <div><h2>Lista de bônus</h2><div style="color:var(--tx3);font-size:13px">E-mails dos alunos ativos para liberar um bônus (ex.: assinatura Plus do Fardou)</div></div>
+    <button onclick="location.href='admin.html'" style="width:auto;padding:8px 14px">Painel Admin</button>
+  </header>
+  <div id="aviso" class="caixa erro" style="display:none"></div>
+  <div id="semTabela" class="caixa info" style="display:none">Para a plataforma lembrar <b>quem já recebeu</b> o bônus, rode uma vez no Supabase o arquivo <b>supabase/atualizacao-lista-bonus.sql</b>. Enquanto isso, a lista de ativos e o download já funcionam.</div>
+
+  <div class="card">
+    <div class="lin">
+      <div style="flex:1;min-width:170px"><label class="l">Bônus</label><input id="bonus" value="Fardou Plus" onchange="salvarPref();carregar()"></div>
+      <div style="flex:1;min-width:200px"><label class="l">Turma</label><select id="conc" onchange="salvarPref();montar()"><option value="">Todas as turmas</option></select></div>
+      <div><label class="l">Usou a plataforma nos últimos</label><select id="uso" onchange="salvarPref();montar()"><option value="0">Qualquer data</option><option value="7">7 dias</option><option value="15">15 dias</option><option value="30">30 dias</option><option value="60">60 dias</option></select></div>
+    </div>
+    <div class="peq" style="margin-top:8px">Aluno ativo = acesso liberado (não bloqueado e dentro da validade). Mentores ficam de fora. Cada e-mail aparece uma vez só.</div>
+  </div>
+
+  <div id="topo"></div>
+  <div id="acoes"></div>
+  <div id="lista"><div class="vazio">Carregando...</div></div>
+</div>
+<script src="config.js"></script>
+<script src="comum.js"></script>
+<script>
+let _alunos=[],_conc={},_multi={},_ent={},_temTabela=true,_vis='novos',_atual=[]
+const RX_EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function hoje(){return ymd(new Date())}
+function dBr(k){k=k?String(k).slice(0,10):'';return k?k.slice(8,10)+'/'+k.slice(5,7)+'/'+k.slice(0,4):'—'}
+function em(s){return String(s||'').trim().toLowerCase()}
+function aviso(m){const a=document.getElementById('aviso');a.innerHTML=m;a.style.display='block'}
+function bonusNome(){return (document.getElementById('bonus').value||'').trim()||'Fardou Plus'}
+async function todas(fab){const out=[];let i=0;for(let g=0;g<200;g++){const r=await fab().range(i,i+999);if(r.error)throw r.error;const d=r.data||[];out.push.apply(out,d);if(d.length<1000)break;i+=1000}return out}
+function salvarPref(){try{localStorage.setItem('lb_pref',JSON.stringify({b:bonusNome(),c:document.getElementById('conc').value,u:document.getElementById('uso').value}))}catch(e){}}
+
+async function init(){
+  const { data:{user} }=await _supabase.auth.getUser()
+  if(!user){location.href='index.html';return}
+  try{const p=JSON.parse(localStorage.getItem('lb_pref')||'{}');if(p.b)document.getElementById('bonus').value=p.b;if(p.u)document.getElementById('uso').value=p.u;window._prefConc=p.c||''}catch(e){}
+  const c=await _supabase.from('concursos').select('id,nome').order('nome')
+  ;(c.data||[]).forEach(function(x){_conc[x.id]=x})
+  const sel=document.getElementById('conc')
+  sel.innerHTML='<option value="">Todas as turmas</option>'+(c.data||[]).map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.nome)+'</option>'}).join('')
+  if(window._prefConc&&_conc[window._prefConc])sel.value=window._prefConc
+  // alunos (uma vez so)
+  try{
+    _alunos=await todas(function(){return _supabase.from('alunos').select('id,nome,email,concurso_id,data_expiracao,bloqueado_inatividade,ultimo_acesso').order('id')})
+  }catch(e){aviso('Erro ao buscar alunos: '+esc(e.message));document.getElementById('lista').innerHTML='';return}
+  try{const adm=await _supabase.from('admins').select('user_id');const sa={};(adm.data||[]).forEach(function(x){sa[x.user_id]=1});_alunos=_alunos.filter(function(a){return !sa[a.id]})}catch(e){}
+  try{const ac=await todas(function(){return _supabase.from('aluno_concursos').select('aluno_id,concurso_id').order('aluno_id')});ac.forEach(function(x){(_multi[x.aluno_id]=_multi[x.aluno_id]||{})[x.concurso_id]=1})}catch(e){}
+  carregar()
+}
+
+async function carregar(){
+  _ent={};_temTabela=true
+  try{
+    const b=bonusNome()
+    const r=await todas(function(){return _supabase.from('bonus_entregas').select('email,nome,entregue_em,removido_em').eq('bonus',b).order('id')})
+    r.forEach(function(x){_ent[em(x.email)]=x})
+  }catch(e){_temTabela=false}
+  document.getElementById('semTabela').style.display=_temTabela?'none':'block'
+  montar()
+}
+
+function ativo(a){const hj=hoje();return !a.bloqueado_inatividade&&(!a.data_expiracao||String(a.data_expiracao).slice(0,10)>=hj)}
+function usou(a,dias){if(!dias)return true;if(!a.ultimo_acesso)return false;return (Date.now()-new Date(a.ultimo_acesso).getTime())<=dias*864e5}
+function naTurma(a,cid){return !cid||a.concurso_id===cid||!!(_multi[a.id]&&_multi[a.id][cid])}
+function recebeu(e){const x=_ent[e];return !!(x&&!x.removido_em)}
+
+function montar(){
+  const cid=document.getElementById('conc').value, dias=parseInt(document.getElementById('uso').value,10)||0
+  // ativos de todas as turmas (para saber quem perdeu o acesso)
+  const ativosGlobal={}
+  _alunos.forEach(function(a){const e=em(a.email);if(RX_EMAIL.test(e)&&ativo(a))ativosGlobal[e]=1})
+  const vistos={},ativos=[];let semEmail=0
+  _alunos.forEach(function(a){
+    if(!naTurma(a,cid)||!ativo(a)||!usou(a,dias))return
+    const e=em(a.email)
+    if(!RX_EMAIL.test(e)){semEmail++;return}
+    if(vistos[e])return
+    vistos[e]=1;ativos.push({email:e,nome:(a.nome||'').trim(),turma:(_conc[a.concurso_id]||{}).nome||'',validade:a.data_expiracao,acesso:a.ultimo_acesso})
+  })
+  ativos.sort(function(x,y){return x.nome.localeCompare(y.nome,'pt-BR')})
+  const novos=ativos.filter(function(x){return !recebeu(x.email)})
+  const ja=ativos.filter(function(x){return recebeu(x.email)})
+  // perderam o acesso: receberam o bonus e hoje nao estao ativos em nenhuma turma
+  const porEmail={};_alunos.forEach(function(a){const e=em(a.email);if(e&&!porEmail[e])porEmail[e]=a})
+  const remover=Object.keys(_ent).filter(function(e){return recebeu(e)&&!ativosGlobal[e]&&(!cid||(porEmail[e]&&naTurma(porEmail[e],cid)))}).map(function(e){const a=porEmail[e]||{};return {email:e,nome:(a.nome||_ent[e].nome||'').trim(),turma:(_conc[a.concurso_id]||{}).nome||'',validade:a.data_expiracao,acesso:a.ultimo_acesso,entregue:_ent[e].entregue_em}})
+  const ultima=Object.keys(_ent).map(function(e){return _ent[e].entregue_em}).filter(Boolean).sort().pop()
+  const G={novos:novos,ativos:ativos,ja:ja,remover:remover}
+  if(!_temTabela&&(_vis==='ja'||_vis==='remover'))_vis='ativos'
+  _atual=G[_vis]||novos
+  const T=function(k,n,t){return '<div class="tile'+(_vis===k?' on':'')+'" onclick="_vis=\''+k+'\';montar()"><b>'+n+'</b><span>'+t+'</span></div>'}
+  document.getElementById('topo').innerHTML='<div class="tiles">'
+    +(_temTabela?T('novos',novos.length,'Novos: ainda não receberam'):'')
+    +T('ativos',ativos.length,'Ativos com e-mail')
+    +(_temTabela?T('ja',ja.length,'Já receberam'):'')
+    +(_temTabela?T('remover',remover.length,'Perderam o acesso (tirar o bônus)'):'')
+    +'</div>'
+    +(semEmail?'<div class="peq">'+semEmail+' aluno(s) ativo(s) sem e-mail válido no cadastro ficaram de fora.</div>':'')
+    +(_temTabela&&ultima?'<div class="peq">Última entrega marcada: '+dBr(ultima)+'.</div>':'')
+  const TIT={novos:'Novos: liberar o '+esc(bonusNome()),ativos:'Todos os alunos ativos',ja:'Já receberam o '+esc(bonusNome()),remover:'Receberam, mas perderam o acesso: tirar o '+esc(bonusNome())}
+  let ac='<div class="card"><div style="font-weight:800;margin-bottom:8px">'+TIT[_vis]+' <span class="peq">('+_atual.length+')</span></div><div class="acs">'
+  if(_atual.length){
+    ac+='<button class="bt" onclick="baixar(\'csv\')">⬇️ Baixar CSV (e-mail e nome)</button>'
+      +'<button class="bt sec" onclick="baixar(\'txt\')">⬇️ Só e-mails (.csv)</button>'
+      +'<button class="bt sec" onclick="copiar()">📋 Copiar e-mails</button>'
+    if(_temTabela&&(_vis==='novos'||_vis==='ativos'))ac+='<button class="bt ok" onclick="marcarEntregues()">✅ Já liberei: marcar como entregues</button>'
+    if(_temTabela&&_vis==='remover')ac+='<button class="bt perigo" onclick="marcarRemovidos()">Já tirei: marcar como removidos</button>'
+  }
+  ac+='</div><div class="peq" id="msg"></div></div>'
+  document.getElementById('acoes').innerHTML=ac
+  if(!_atual.length){document.getElementById('lista').innerHTML='<div class="vazio">'+(_vis==='novos'?'Ninguém novo: todos os ativos já receberam.':'Nenhum aluno nesta lista.')+'</div>';return}
+  document.getElementById('lista').innerHTML='<div class="card" style="overflow-x:auto"><table class="tab"><thead><tr><th>Aluno</th><th>E-mail</th><th class="mob-esc">Turma</th><th class="mob-esc">Válido até</th><th class="mob-esc">Último acesso</th>'+(_temTabela?'<th>Bônus</th>':'')+'</tr></thead><tbody>'
+    +_atual.map(function(x){
+      const r=recebeu(x.email)
+      const st=!_temTabela?'':_vis==='remover'?'<span class="st" style="--c:#f07171">tirar</span>':r?'<span class="st" style="--c:#6ddba0">recebeu '+dBr(_ent[x.email].entregue_em).slice(0,5)+'</span>':'<span class="st" style="--c:var(--ouro)">novo</span>'
+      return '<tr><td>'+esc(x.nome||'—')+'</td><td class="em">'+esc(x.email)+'</td><td class="mob-esc">'+esc(x.turma||'—')+'</td><td class="mob-esc">'+(x.validade?dBr(x.validade):'sem data')+'</td><td class="mob-esc">'+dBr(x.acesso)+'</td>'+(_temTabela?'<td>'+st+'</td>':'')+'</tr>'
+    }).join('')+'</tbody></table></div>'
+}
+
+function csvCampo(s){s=String(s==null?'':s);return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function baixar(tipo){
+  const linhas=tipo==='csv'?['email,nome'].concat(_atual.map(function(x){return csvCampo(x.email)+','+csvCampo(x.nome)})):['email'].concat(_atual.map(function(x){return x.email}))
+  const blob=new Blob(['\ufeff'+linhas.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'})
+  const nomeT=document.getElementById('conc').value?((_conc[document.getElementById('conc').value]||{}).nome||'turma'):'todas'
+  const slug=function(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=slug(bonusNome())+'-'+{novos:'novos',ativos:'ativos',ja:'ja-receberam',remover:'remover'}[_vis]+'-'+slug(nomeT)+'-'+hoje()+'.csv'
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)
+}
+async function copiar(){
+  const t=_atual.map(function(x){return x.email}).join('\n')
+  try{await navigator.clipboard.writeText(t);msg(_atual.length+' e-mails copiados (um por linha).')}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){};ta.remove();msg('E-mails copiados.')}
+}
+function msg(m,erro){const el=document.getElementById('msg');if(el){el.style.color=erro?'#f07171':'';el.textContent=m}}
+let _conf=0
+async function marcarEntregues(){
+  const alvo=_atual.filter(function(x){return !recebeu(x.email)})
+  if(!alvo.length){msg('Todos desta lista já estão marcados.');return}
+  if(Date.now()-_conf>6000){_conf=Date.now();msg('Toque de novo para confirmar: marcar '+alvo.length+' aluno(s) como tendo recebido o '+bonusNome()+'.');return}
+  _conf=0
+  const b=bonusNome(),agora=new Date().toISOString()
+  const porEmail={};_alunos.forEach(function(a){const e=em(a.email);if(e&&!porEmail[e])porEmail[e]=a})
+  const linhas=alvo.map(function(x){const a=porEmail[x.email]||{};return {bonus:b,email:x.email,nome:x.nome||null,aluno_id:a.id||null,concurso_id:a.concurso_id||null,entregue_em:agora,removido_em:null}})
+  msg('Salvando...')
+  for(let i=0;i<linhas.length;i+=200){
+    const r=await _supabase.from('bonus_entregas').upsert(linhas.slice(i,i+200),{onConflict:'bonus,email'})
+    if(r.error){msg('Erro ao salvar: '+r.error.message,true);return}
+  }
+  await carregar();_vis='ja';montar();msg(linhas.length+' aluno(s) marcados como entregues.')
+}
+async function marcarRemovidos(){
+  if(Date.now()-_conf>6000){_conf=Date.now();msg('Toque de novo para confirmar: marcar '+_atual.length+' aluno(s) como bônus removido.');return}
+  _conf=0
+  const b=bonusNome(),agora=new Date().toISOString(),lista=_atual.map(function(x){return x.email})
+  msg('Salvando...')
+  for(let i=0;i<lista.length;i+=100){
+    const r=await _supabase.from('bonus_entregas').update({removido_em:agora}).eq('bonus',b).in('email',lista.slice(i,i+100))
+    if(r.error){msg('Erro ao salvar: '+r.error.message,true);return}
+  }
+  const n=lista.length;await carregar();msg(n+' aluno(s) marcados como removidos. Se voltarem a ficar ativos, aparecem de novo em Novos.')
+}
+init()
+</script>
+</body>
+</html>

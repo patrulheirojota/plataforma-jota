@@ -46,6 +46,7 @@
     ['🗓️','Relatorio 21 dias','aba-ciclos'],
     ['📮','Relatorios automaticos','relatorios-admin.html','NOVO'],
     ['👥','Relatorio da turma','relatorio-turma.html','NOVO'],
+    ['🎁','Lista de bonus (Fardou)','lista-bonus.html','NOVO'],
     ['📑','Relatorios','relatorio.html'],
     ['Ajustes'],
     ['🎨','Marca','marca.html']
